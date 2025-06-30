@@ -4,7 +4,7 @@ import 'package:sample_latest/features/daily_tracker/core/services/session_manag
 import '../../../../analytics_exception_handler/exception_handler.dart';
 import '../../../../core/data/utils/service_enums_typedef.dart';
 import '../../shared/params/user_credentails.dart';
-import '../repository/AuthRepository.dart';
+import '../repository/authRepository.dart';
 
 class AuthUseCase {
   final AuthRepository _authRepository;

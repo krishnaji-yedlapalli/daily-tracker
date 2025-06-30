@@ -3,7 +3,7 @@ import 'package:sample_latest/features/daily_tracker/shared/params/user_credenta
 
 import '../../../../core/data/base_service.dart';
 import '../../../../core/data/utils/service_enums_typedef.dart';
-import '../../domain/repository/AuthRepository.dart';
+import '../../domain/repository/authRepository.dart';
 import '../model/auth/user_auth_dto.dart';
 
 class AuthRepositoryImpl implements AuthRepository {

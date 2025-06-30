@@ -4,7 +4,7 @@ import 'package:sample_latest/features/daily_tracker/core/services/session_manag
 import 'package:sample_latest/features/daily_tracker/data/repository/auth_repository_impl.dart';
 import 'package:sample_latest/features/daily_tracker/data/repository/events_repos_impl.dart';
 import 'package:sample_latest/features/daily_tracker/data/repository/profiles_repo_impl.dart';
-import 'package:sample_latest/features/daily_tracker/domain/repository/AuthRepository.dart';
+import 'package:sample_latest/features/daily_tracker/domain/repository/authRepository.dart';
 import 'package:sample_latest/features/daily_tracker/domain/repository/events_repository.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/auth_use_case.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/check_in_usecase.dart';
@@ -17,6 +17,7 @@ import 'package:sample_latest/features/daily_tracker/features/authentication/pre
 import 'package:sample_latest/features/daily_tracker/shared/models/profiles_executed_task.dart';
 
 import '../data/repository/checkIn_status_repo_impl.dart';
+import '../domain/repository/authRepository.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
 import '../domain/usecases/check_in_status_useCase.dart';
