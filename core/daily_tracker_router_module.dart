@@ -24,6 +24,9 @@ class DailyTrackerRouterModule {
   static const dailyTrackerDashboardPath =
       '${Routing.home}/$_dailyTrackerDashboardPage';
 
+  /// TO handle the import when daily tracker package was not present.
+  static const isStub = false;
+
   static ShellRoute dailyTrackerRoute() {
     return ShellRoute(
       navigatorKey: _dailyTrackerShellNavigatorKey,
