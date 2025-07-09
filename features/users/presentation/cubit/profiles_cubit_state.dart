@@ -22,3 +22,5 @@ class ProfilesStateLoaded extends ProfilesState {
 class ProfilesStateFailed extends ProfilesState {
   const ProfilesStateFailed();
 }
+
+class ProfileSelectionConfirmed extends ProfilesState {}
