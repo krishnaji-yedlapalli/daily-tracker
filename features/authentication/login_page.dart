@@ -21,6 +21,11 @@ class _LoginFormState extends State<LoginForm> {
   final TextEditingController _passwordController =
       TextEditingController(text: '123456');
 
+  @override
+  void initState() {
+    super.initState();
+  }
+
   void _login() async {
     if (_formKey.currentState!.validate()) {
       // Perform login logic

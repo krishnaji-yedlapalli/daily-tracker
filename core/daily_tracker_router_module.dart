@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/features/daily_tracker/core/daily_tracker_wrapper_page.dart';
 import 'package:sample_latest/features/daily_tracker/features/authentication/login_page.dart';
 import 'package:sample_latest/features/daily_tracker/features/users/presentation/profiles_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/routing.dart';
+import '../features/authentication/presentation/cubit/auth_cubit.dart';
 import '../features/dashboard/presentation/page/daily_tracker_home.dart';
 
 class DailyTrackerRouterModule {
@@ -42,9 +44,12 @@ class DailyTrackerRouterModule {
               return const NoTransitionPage(child: LoginForm());
             },
             redirect: (context, state) async {
-              const storage = FlutterSecureStorage();
-              if (await storage.containsKey(key: 'loginDetails') &&
+              final storage = SharedPreferencesAsync();
+              if (await storage.containsKey('loginDetails') &&
                   (state.path?.contains(_loginPage) ?? false)) {
+                if(await storage.containsKey('selected_profile_id')){
+                  return dailyTrackerDashboardPath;
+                }
                 return profilesPath;
               }
               return null;

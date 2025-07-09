@@ -1,3 +1,4 @@
+import 'package:sample_latest/features/daily_tracker/core/cubit/initialization_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sample_latest/core/data/base_service.dart';
 import 'package:sample_latest/features/daily_tracker/core/services/session_manager.dart';
@@ -15,6 +16,7 @@ import 'package:sample_latest/features/daily_tracker/domain/usecases/events_usec
 import 'package:sample_latest/features/daily_tracker/domain/usecases/update_today_event_useCase.dart';
 import 'package:sample_latest/features/daily_tracker/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:sample_latest/features/daily_tracker/shared/models/profiles_executed_task.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repository/checkIn_status_repo_impl.dart';
 import '../domain/repository/authRepository.dart';
@@ -83,7 +85,7 @@ class DailyTrackerInjectionModule {
 
   void _registerBlocs() {
     injector
-      ..registerFactory<AuthCubit>(() => AuthCubit(injector()))
+      ..registerFactory<AuthCubit>(() => AuthCubit(injector(), injector()))
       ..registerFactory<ProfilesCubit>(
           () => ProfilesCubit(injector(), injector()))
       ..registerFactory<CheckInStatusCubit>(
@@ -94,16 +96,23 @@ class DailyTrackerInjectionModule {
               injector<EventsUseCase>(),
               injector<CreateUpdateEventUseCase>(),
               injector(),
-              injector()));
+              injector()))
+      ..registerFactory<InitializationCubit>(
+          () => InitializationCubit(injector(), injector()));
   }
 
   void _registerExecutedCacheManager() {
+
+    if (!injector.isRegistered<SharedPreferencesAsync>()) {
+      injector.registerLazySingleton<SharedPreferencesAsync>(() => SharedPreferencesAsync());
+    }
+
     if (!injector.isRegistered<ProfileExecutedTask>()) {
       injector.registerSingleton<ProfileExecutedTask>(ProfileExecutedTask());
     }
 
     if (!injector.isRegistered<SessionManager>()) {
-      injector.registerSingleton<SessionManager>(SessionManager());
+      injector.registerSingleton<SessionManager>(SessionManager(injector<SharedPreferencesAsync>()));
     }
 
     if (!injector.isRegistered<ProfilesExecutedTask>()) {
@@ -150,6 +159,12 @@ class DailyTrackerInjectionModule {
     }
     if (injector.isRegistered<ProfilesExecutedTask>()) {
       injector.unregister<ProfilesExecutedTask>();
+    }
+     if (injector.isRegistered<SharedPreferencesAsync>()) {
+      injector.unregister<SharedPreferencesAsync>();
+    }
+    if (injector.isRegistered<InitializationCubit>()) {
+      injector.unregister<InitializationCubit>();
     }
   }
 }
