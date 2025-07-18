@@ -5,16 +5,20 @@ class TimeOfDayMessage extends StatefulWidget {
   final String title;
   final ({double top, double left}) position;
   final VoidCallback callback;
+  final VoidCallback onSettingsTap;
   final Size textSizeDetails;
   final AnimationController controller;
+  final Key? buttonKey;
 
   const TimeOfDayMessage(
       {super.key,
       required this.title,
       required this.position,
       required this.callback,
+      required this.onSettingsTap,
       required this.textSizeDetails,
-      required this.controller});
+      required this.controller,
+      this.buttonKey});
 
   @override
   State<TimeOfDayMessage> createState() => _TimeOfDayMessageState();
@@ -57,9 +61,10 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
                       width: 200,
                       alignment: Alignment.center,
                       child: ElevatedButton.icon(
-                          onPressed: () {},
-                          label: const Text('Events'),
-                          icon: const Icon(Icons.event))));
+                          key: widget.buttonKey,
+                          onPressed: widget.onSettingsTap,
+                          label: const Text('Settings'),
+                          icon: const Icon(Icons.settings))));
         });
   }
 }

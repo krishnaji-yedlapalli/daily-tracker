@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sample_latest/core/common/logger/debug_log.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/loaders.dart';
+import 'package:sample_latest/features/daily_tracker/core/daily_tracker_router_module.dart';
+import 'package:sample_latest/features/daily_tracker/core/services/session_manager.dart';
 import 'package:sample_latest/features/daily_tracker/features/dashboard/presentation/widgets/check_in_btn.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/create_tracker_event.dart';
 import 'package:sample_latest/features/daily_tracker/features/dashboard/presentation/widgets/digital_clock.dart';
@@ -26,6 +30,9 @@ class DailyTrackerHome extends StatefulWidget {
 class _DailyTrackerHomeState extends State<DailyTrackerHome>
     with TickerProviderStateMixin, Loaders, CustomDialogs {
   final player = AudioPlayer();
+
+  final GlobalKey _fabKey = GlobalKey();
+  final GlobalKey _settingsButtonKey = GlobalKey();
 
   late final AnimationController controller = AnimationController(
     duration: const Duration(seconds: 1),
@@ -50,10 +57,21 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => onCreateOfEvent(context),
-          label: const Text('Create Event'),
-          icon: const Icon(Icons.add)),
+      floatingActionButton: BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
+        builder: (context, state) {
+          if (state is CheckInStatusWithChecked) {
+            return FloatingActionButton.extended(
+                onPressed: () => onCreateOfEvent(context),
+                label: const Text('Create Event'),
+                icon: const Icon(Icons.add));
+          }
+          return FloatingActionButton(
+            key: _fabKey,
+            onPressed: () => _showSettingsMenu(_fabKey),
+            child: const Icon(Icons.settings),
+          );
+        },
+      ),
       body: _buildTimeOfDay(),
     );
   }
@@ -128,8 +146,11 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
                 left: size.width / 2 - textPainter.size.width / 2
               ),
               callback: () {},
+              onSettingsTap: () => _showSettingsMenu(_settingsButtonKey),
               textSizeDetails: textPainter.size,
-              controller: controller),
+              controller: controller,
+              buttonKey: _settingsButtonKey,
+          ),
           CheckInBtn(
             position: (
               top: firstItemTopPosition + timerHeight + textInHeight + 20,
@@ -171,4 +192,50 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   void showEvents() {
     adaptiveDialog(context, ExistingEventsView(context));
   }
+
+  void _showSettingsMenu(GlobalKey buttonKey) {
+    final RenderBox renderBox =
+        buttonKey.currentContext!.findRenderObject() as RenderBox;
+    final position = renderBox.localToGlobal(Offset.zero);
+    final size = renderBox.size;
+
+    showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - size.height * 2.5,
+        position.dx + size.width,
+        position.dy,
+      ),
+      items: [
+        const PopupMenuItem(
+          value: 'profile',
+          child: Text('Change Profile'),
+        ),
+        const PopupMenuItem(
+          value: 'logout',
+          child: Text('Logout'),
+        ),
+      ],
+    ).then((value) {
+      if (value == 'profile') {
+        _onProfileChange();
+      } else if (value == 'logout') {
+        _onLogout();
+      }
+    });
+  }
+
+  void _onProfileChange() {
+    context.go(DailyTrackerRouterModule.profilesPath);
+  }
+
+  void _onLogout() async {
+    await GetIt.instance<SessionManager>().clear();
+    if (mounted) {
+      context.go(DailyTrackerRouterModule.logInPath);
+    }
+  }
 }
+
+
