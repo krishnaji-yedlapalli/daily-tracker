@@ -10,6 +10,7 @@ import 'package:sample_latest/features/daily_tracker/presentation/screens/remind
 import 'package:sample_latest/features/daily_tracker/presentation/screens/selected_event.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 
+import '../../../../core/device/widgets/adaptive_layout_builder.dart';
 import '../../features/events/presentation/widgets/no_events.dart';
 
 class TodayEventsView extends StatefulWidget {
@@ -64,76 +65,78 @@ class _AnimatedListExampleState extends State<TodayEventsView>
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-    return SizedBox(
-      height: size.height - 200,
-      width: size.width - 100,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text('Today Events',
-                      style: Theme.of(context).textTheme.titleLarge),
-                ),
-                Expanded(
-                    flex: 1,
-                    child: DefaultTabController(
-                        length: 2,
-                        child: Column(
-                          children: [
-                            TabBar(
-                              controller: controller,
-                              dividerColor: Colors.orange,
-                              indicatorColor: Colors.orange,
-                              labelColor: Colors.orange,
-                              unselectedLabelColor: Colors.white,
-                              tabs: const [
-                                Tab(text: 'Reminders'),
-                                Tab(text: 'Action Checklist'),
-                              ],
-                            ),
-                            Expanded(
-                              child:
-                                  TabBarView(controller: controller, children: [
-                                ActionsChecklistView(
-                                    key: const Key('0'),
-                                    _reminders,
-                                    onSelectionOfEvent),
-                                ActionsChecklistView(
-                                    key: const Key('1'),
-                                    _actions,
-                                    onSelectionOfEvent),
-                              ]),
-                            ),
-                          ],
-                        ))),
-              ],
-            ),
-          ),
-          if (widget.todayEvents.isNotEmpty)
+    return AdaptiveLayoutBuilder(
+      builder: (context, deviceType) => SizedBox(
+        height: size.height - 200,
+        width: size.width - 100,
+        child: Row(
+          children: [
             Expanded(
-              flex: 2,
-              child: ValueListenableBuilder(
-                valueListenable: tabChangeNotifier,
-                builder: (context, value, child) => FadeTransition(
-                  opacity: _opacityAnimation,
-                  child: SizeTransition(
-                    sizeFactor: _sizeAnimation,
-                    axisAlignment: 0.0,
-                    child: isNotEmpty(value) ?  SelectedEventView(
-                        key: UniqueKey(),
-                        value == 0
-                            ? _reminders.elementAt(selectedIndex)
-                            : _actions.elementAt(selectedIndex),
-                        onDeleteOrEditOrComplete) : const NoEventsToDisplay(),
+              child: Column(
+                children: [
+                  Container(
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text('Today Events',
+                        style: Theme.of(context).textTheme.titleLarge),
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: DefaultTabController(
+                          length: 2,
+                          child: Column(
+                            children: [
+                              TabBar(
+                                controller: controller,
+                                dividerColor: Colors.orange,
+                                indicatorColor: Colors.orange,
+                                labelColor: Colors.orange,
+                                unselectedLabelColor: Colors.white,
+                                tabs: const [
+                                  Tab(text: 'Reminders'),
+                                  Tab(text: 'Action Checklist'),
+                                ],
+                              ),
+                              Expanded(
+                                child:
+                                    TabBarView(controller: controller, children: [
+                                  ActionsChecklistView(
+                                      key: const Key('0'),
+                                      _reminders,
+                                      onSelectionOfEvent),
+                                  ActionsChecklistView(
+                                      key: const Key('1'),
+                                      _actions,
+                                      onSelectionOfEvent),
+                                ]),
+                              ),
+                            ],
+                          ))),
+                ],
+              ),
+            ),
+            if (widget.todayEvents.isNotEmpty)
+              Expanded(
+                flex: 2,
+                child: ValueListenableBuilder(
+                  valueListenable: tabChangeNotifier,
+                  builder: (context, value, child) => FadeTransition(
+                    opacity: _opacityAnimation,
+                    child: SizeTransition(
+                      sizeFactor: _sizeAnimation,
+                      axisAlignment: 0.0,
+                      child: isNotEmpty(value) ?  SelectedEventView(
+                          key: UniqueKey(),
+                          value == 0
+                              ? _reminders.elementAt(selectedIndex)
+                              : _actions.elementAt(selectedIndex),
+                          onDeleteOrEditOrComplete) : const NoEventsToDisplay(),
+                    ),
                   ),
                 ),
-              ),
-            )
-        ],
+              )
+          ],
+        ),
       ),
     );
   }

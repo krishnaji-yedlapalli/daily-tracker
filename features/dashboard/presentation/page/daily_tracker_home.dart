@@ -16,6 +16,8 @@ import 'package:sample_latest/features/daily_tracker/features/events/presentatio
 import 'package:sample_latest/features/daily_tracker/presentation/screens/today_events.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 
+import '../../../../../../core/device/enums/device_enums.dart';
+import '../../../../../../core/device/widgets/adaptive_layout_builder.dart';
 import '../../../../domain/entities/event_entity.dart';
 import '../widgets/time_of_day_message.dart';
 import '../../../greetings/presentation/cubit/check_in_status_cubit.dart';
@@ -77,27 +79,29 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   Widget _buildTimeOfDay() {
-    return BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
-        buildWhen: (oldState, currentState) {
-      if (currentState is CheckInStatusWithChecked) {
-        controller.reverse();
-      }
-      return true;
-    }, builder: (context, CheckInStatusState trackState) {
-      if (trackState is CheckInStatusWithChecked) {
-        return _buildGreetingStatus(
-            true, PartsOfDay.afternoon, trackState.events);
-      } else if (trackState is CheckInStatusNotYetChecked) {
-        return _buildGreetingStatus(
-            false, trackState.timeOfDay, <EventEntity>[]);
-      } else {
-        return circularLoader();
-      }
-    });
+    return AdaptiveLayoutBuilder(
+      builder: (context, deviceType) => BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
+          buildWhen: (oldState, currentState) {
+        if (currentState is CheckInStatusWithChecked) {
+          controller.reverse();
+        }
+        return true;
+      }, builder: (context, CheckInStatusState trackState) {
+        if (trackState is CheckInStatusWithChecked) {
+          return _buildGreetingStatus(
+              true, PartsOfDay.afternoon, trackState.events, resolutionType: deviceType);
+        } else if (trackState is CheckInStatusNotYetChecked) {
+          return _buildGreetingStatus(
+              false, trackState.timeOfDay, <EventEntity>[], resolutionType: deviceType);
+        } else {
+          return circularLoader();
+        }
+      }),
+    );
   }
 
   Widget _buildGreetingStatus(
-      bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events) {
+      bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events, {DeviceResolutionType resolutionType = DeviceResolutionType.mobile}) {
     LogData.print('##** ${events.length}');
     var greetingText = greeting(timeOfDay);
     TextPainter textPainter = TextPainter(
@@ -125,14 +129,14 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     return Container(
       height: MediaQuery.of(context).size.height,
       width: MediaQuery.of(context).size.width,
-      decoration: const BoxDecoration(
+      decoration:  BoxDecoration(
         image: DecorationImage(
             image:
-                AssetImage('asset/daily_tracker/pre_checkin_background.png')),
+                AssetImage(resolutionType == DeviceResolutionType.mobile ? 'asset/daily_tracker/pre_checkin_potrait.png' : 'asset/daily_tracker/pre_checkin_background.png')),
       ),
-      child: Stack(
-        children: [
-          DailyTrackerDigitalClock(
+        child: Stack(
+          children: [
+            DailyTrackerDigitalClock(
             position: (
               top: firstItemTopPosition,
               left: size.width / 2 - checkInHeight / 2,
