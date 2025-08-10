@@ -80,8 +80,9 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
 
   Widget _buildTimeOfDay() {
     return AdaptiveLayoutBuilder(
-      builder: (context, deviceType) => BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
-          buildWhen: (oldState, currentState) {
+      builder: (context, deviceType) =>
+          BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
+              buildWhen: (oldState, currentState) {
         if (currentState is CheckInStatusWithChecked) {
           controller.reverse();
         }
@@ -89,10 +90,12 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       }, builder: (context, CheckInStatusState trackState) {
         if (trackState is CheckInStatusWithChecked) {
           return _buildGreetingStatus(
-              true, PartsOfDay.afternoon, trackState.events, resolutionType: deviceType);
+              true, PartsOfDay.afternoon, trackState.events,
+              resolutionType: deviceType);
         } else if (trackState is CheckInStatusNotYetChecked) {
           return _buildGreetingStatus(
-              false, trackState.timeOfDay, <EventEntity>[], resolutionType: deviceType);
+              false, trackState.timeOfDay, <EventEntity>[],
+              resolutionType: deviceType);
         } else {
           return circularLoader();
         }
@@ -101,14 +104,14 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   Widget _buildGreetingStatus(
-      bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events, {DeviceResolutionType resolutionType = DeviceResolutionType.mobile}) {
-    LogData.print('##** ${events.length}');
+      bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events,
+      {DeviceResolutionType resolutionType = DeviceResolutionType.mobile}) {
     var greetingText = greeting(timeOfDay);
     TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: greetingText,
         style: Theme.of(context).textTheme.displayLarge?.apply(
-            fontSizeDelta: 40,
+            fontSizeDelta: 30,
             color: Colors.white,
             fontFamily: GoogleFonts.notoSerif().fontFamily),
       ),
@@ -127,16 +130,18 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     var firstItemTopPosition = (size.height - totalHeight) / 2;
 
     return Container(
-      height: MediaQuery.of(context).size.height,
-      width: MediaQuery.of(context).size.width,
-      decoration:  BoxDecoration(
+      height: double.infinity,
+      width: double.infinity,
+      decoration: BoxDecoration(
         image: DecorationImage(
-            image:
-                AssetImage(resolutionType == DeviceResolutionType.mobile ? 'asset/daily_tracker/pre_checkin_potrait.png' : 'asset/daily_tracker/pre_checkin_background.png')),
+          fit: BoxFit.fill,
+            image: AssetImage(resolutionType == DeviceResolutionType.mobile
+                ? 'asset/daily_tracker/pre_checkin_potrait.png'
+                : 'asset/daily_tracker/pre_checkin_background.png')),
       ),
-        child: Stack(
-          children: [
-            DailyTrackerDigitalClock(
+      child: Stack(
+        children: [
+          DailyTrackerDigitalClock(
             position: (
               top: firstItemTopPosition,
               left: size.width / 2 - checkInHeight / 2,
@@ -144,16 +149,16 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
             controller: controller,
           ),
           TimeOfDayMessage(
-              title: greetingText,
-              position: (
-                top: firstItemTopPosition + timerHeight + 10,
-                left: size.width / 2 - textPainter.size.width / 2
-              ),
-              callback: () {},
-              onSettingsTap: () => _showSettingsMenu(_settingsButtonKey),
-              textSizeDetails: textPainter.size,
-              controller: controller,
-              buttonKey: _settingsButtonKey,
+            title: greetingText,
+            position: (
+              top: firstItemTopPosition + timerHeight + 10,
+              left: size.width / 2 - textPainter.size.width / 2
+            ),
+            callback: () {},
+            onSettingsTap: () => _showSettingsMenu(_settingsButtonKey),
+            textSizeDetails: textPainter.size,
+            controller: controller,
+            buttonKey: _settingsButtonKey,
           ),
           CheckInBtn(
             position: (
@@ -241,5 +246,3 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     }
   }
 }
-
-
