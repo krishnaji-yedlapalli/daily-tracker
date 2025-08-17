@@ -19,46 +19,86 @@ class TodayEventsView extends StatefulWidget {
   const TodayEventsView(this.todayEvents, {super.key});
 
   @override
-   createState() => _AnimatedListExampleState();
+  createState() => _TodayEventsViewState();
 }
 
-class _AnimatedListExampleState extends State<TodayEventsView>
+class _TodayEventsViewState extends State<TodayEventsView>
     with TickerProviderStateMixin, HelperWidget, CustomDialogs {
   late List<EventEntity> _reminders;
   late List<EventEntity> _actions;
-  late AnimationController _controller;
+  late AnimationController _animationController;
   late Animation<double> _opacityAnimation;
   late Animation<double> _sizeAnimation;
   int selectedIndex = 0;
-  late TabController controller;
-  var tabChangeNotifier = ValueNotifier<int>(0);
+  late TabController _tabController;
+  final ValueNotifier<int> _tabChangeNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
+    super.initState();
     LogData.print('## Today events lengths ${widget.todayEvents.length}');
 
-    super.initState();
-    setEvents();
-    controller.addListener(() {
-      selectedIndex = 0;
-      tabChangeNotifier.value = controller.index;
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        setState(() {
+          selectedIndex = 0;
+        });
+        _tabChangeNotifier.value = _tabController.index;
+      }
     });
+
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
+
+    _sizeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+
+    _updateEvents();
+    _animationController.forward();
   }
 
   @override
-  didUpdateWidget(state) {
+  void didUpdateWidget(TodayEventsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
     LogData.print('## did update widget - Today events lengths  ${widget.todayEvents.length}');
 
-    if (state.todayEvents.isNotEmpty /*&&
-        state.todayEvents.length != widget.todayEvents.length*/) {
-      setEvents();
+    if (widget.todayEvents != oldWidget.todayEvents) {
+      _updateEvents();
+      // Reset and forward animation if you want to animate changes
+      _animationController.reset();
+      _animationController.forward();
     }
-    super.didUpdateWidget(state);
+  }
+
+  void _updateEvents() {
+    _reminders = widget.todayEvents
+        .where((e) => e.eventType != EventDayType.action.name)
+        .toList();
+    _actions = widget.todayEvents
+        .where((e) => e.eventType == EventDayType.action.name)
+        .toList();
+
+    // Ensure selectedIndex is not out of bounds
+    if (_tabController.index == 0 && selectedIndex >= _reminders.length) {
+      selectedIndex = _reminders.isNotEmpty ? _reminders.length - 1 : 0;
+    } else if (_tabController.index == 1 && selectedIndex >= _actions.length) {
+      selectedIndex = _actions.isNotEmpty ? _actions.length - 1 : 0;
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _tabController.dispose();
+    _animationController.dispose();
+    _tabChangeNotifier.dispose();
     super.dispose();
   }
 
@@ -67,8 +107,8 @@ class _AnimatedListExampleState extends State<TodayEventsView>
     var size = MediaQuery.of(context).size;
     return AdaptiveLayoutBuilder(
       builder: (context, deviceType) => SizedBox(
-        height: size.height - 200,
-        width: size.width - 100,
+        height: size.height - 150,
+        width: size.width - 30,
         child: Row(
           children: [
             Expanded(
@@ -81,58 +121,63 @@ class _AnimatedListExampleState extends State<TodayEventsView>
                         style: Theme.of(context).textTheme.titleLarge),
                   ),
                   Expanded(
-                      flex: 1,
-                      child: DefaultTabController(
-                          length: 2,
-                          child: Column(
+                    child: Column(
+                      children: [
+                        TabBar(
+                          controller: _tabController,
+                          dividerColor: Colors.orange,
+                          indicatorColor: Colors.orange,
+                          labelColor: Colors.orange,
+                          unselectedLabelColor: Colors.white,
+                          tabs: const [
+                            Tab(text: 'Reminders'),
+                            Tab(text: 'Action Checklist'),
+                          ],
+                        ),
+                        Expanded(
+                          child: TabBarView(
+                            controller: _tabController,
                             children: [
-                              TabBar(
-                                controller: controller,
-                                dividerColor: Colors.orange,
-                                indicatorColor: Colors.orange,
-                                labelColor: Colors.orange,
-                                unselectedLabelColor: Colors.white,
-                                tabs: const [
-                                  Tab(text: 'Reminders'),
-                                  Tab(text: 'Action Checklist'),
-                                ],
-                              ),
-                              Expanded(
-                                child:
-                                    TabBarView(controller: controller, children: [
-                                  ActionsChecklistView(
-                                      key: const Key('0'),
-                                      _reminders,
-                                      onSelectionOfEvent),
-                                  ActionsChecklistView(
-                                      key: const Key('1'),
-                                      _actions,
-                                      onSelectionOfEvent),
-                                ]),
-                              ),
+                              ActionsChecklistView(
+                                  key: const Key('reminders'),
+                                  _reminders,
+                                  onSelectionOfEvent),
+                              ActionsChecklistView(
+                                  key: const Key('actions'),
+                                  _actions,
+                                  onSelectionOfEvent),
                             ],
-                          ))),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
             if (widget.todayEvents.isNotEmpty)
               Expanded(
                 flex: 2,
-                child: ValueListenableBuilder(
-                  valueListenable: tabChangeNotifier,
-                  builder: (context, value, child) => FadeTransition(
-                    opacity: _opacityAnimation,
-                    child: SizeTransition(
-                      sizeFactor: _sizeAnimation,
-                      axisAlignment: 0.0,
-                      child: isNotEmpty(value) ?  SelectedEventView(
-                          key: UniqueKey(),
-                          value == 0
-                              ? _reminders.elementAt(selectedIndex)
-                              : _actions.elementAt(selectedIndex),
-                          onDeleteOrEditOrComplete) : const NoEventsToDisplay(),
-                    ),
-                  ),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _tabChangeNotifier,
+                  builder: (context, tabIndex, child) {
+                    final bool hasEvents = isNotEmpty(tabIndex);
+                    return FadeTransition(
+                      opacity: _opacityAnimation,
+                      child: SizeTransition(
+                        sizeFactor: _sizeAnimation,
+                        axisAlignment: 0.0,
+                        child: hasEvents
+                            ? SelectedEventView(
+                                key: UniqueKey(),
+                                tabIndex == 0
+                                    ? _reminders[selectedIndex]
+                                    : _actions[selectedIndex],
+                                onDeleteOrEditOrComplete)
+                            : const NoEventsToDisplay(),
+                      ),
+                    );
+                  },
                 ),
               )
           ],
@@ -142,48 +187,40 @@ class _AnimatedListExampleState extends State<TodayEventsView>
   }
 
   bool isNotEmpty(int index) {
-    return index == 0 ? selectedIndex < _reminders.length : selectedIndex < _actions.length;
+    return index == 0
+        ? _reminders.isNotEmpty && selectedIndex < _reminders.length
+        : _actions.isNotEmpty && selectedIndex < _actions.length;
   }
 
   void onDeleteOrEditOrComplete(EventActionType actionType) {
-    var events = controller.index == 0 ? _reminders : _actions;
+    var events = _tabController.index == 0 ? _reminders : _actions;
+    if (selectedIndex >= events.length) return;
+
+    var eventToUpdate = events[selectedIndex];
+
     switch (actionType) {
       case EventActionType.edit:
         adaptiveDialog(
             context,
             CreateDailyTrackerEvent(context,
-                event: events.elementAt(selectedIndex)));
+                event: eventToUpdate));
+        break;
       case EventActionType.completed:
-        events[selectedIndex]
-          ..status = EventActionType.completed.name
+        eventToUpdate
+          ..status = EventStatus.completed.name
           ..endDateTime = DateTime.now().millisecondsSinceEpoch;
-
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(events[selectedIndex]);
-        setState(() {});
-
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
       case EventActionType.skip:
-        events[selectedIndex].status = actionType == EventActionType.completed
-            ? EventStatus.completed.name
-            : EventStatus.skip.name;
-
-        /// updating status
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(events[selectedIndex]);
-
-        setState(() {});
-
+        eventToUpdate.status = EventStatus.skip.name;
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
       case EventActionType.inProgress:
-        events[selectedIndex]
-          ..status = EventActionType.inProgress.name
+        eventToUpdate
+          ..status = EventStatus.inProgress.name
           ..startDateTime = DateTime.now().millisecondsSinceEpoch;
-
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(events[selectedIndex]);
-        setState(() {});
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
     }
   }
 
@@ -191,31 +228,5 @@ class _AnimatedListExampleState extends State<TodayEventsView>
     setState(() {
       selectedIndex = index;
     });
-  }
-
-  void setEvents() {
-    controller = TabController(length: 2, vsync: this);
-
-    _reminders = widget.todayEvents
-        .where((e) => e.eventType != EventDayType.action.name)
-        .toList();
-    _actions = widget.todayEvents
-        .where((e) => e.eventType == EventDayType.action.name)
-        .toList();
-
-    _controller = AnimationController(
-      duration: const Duration(seconds: 2),
-      vsync: this,
-    );
-
-    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
-
-    _sizeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-
-    _controller.forward();
   }
 }

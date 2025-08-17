@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/delete_event_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/events_usecase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/update_events_order_usecase.dart';
 
 import '../../../../../../core/mixins/date_formats.dart';
 import '../../../../domain/usecases/create_update_event_usecase.dart';
@@ -22,12 +23,15 @@ class EventsCubit extends Cubit<EventsState> with DateFormats {
 
   final DeleteEventUseCase _deleteEventUseCase;
 
+  final UpdateEventsOrderUseCase _updateEventsOrderUseCase;
+
   EventsCubit(
       this._checkInStatusCubit,
       this.eventsUseCase,
       this._createUpdateEventUseCase,
       this._todayEventUseCase,
-      this._deleteEventUseCase)
+      this._deleteEventUseCase,
+      this._updateEventsOrderUseCase)
       : super(EventsStateLoading());
 
   Future<void> loadEventsBasedOnTheUser() async {
@@ -56,6 +60,19 @@ class EventsCubit extends Cubit<EventsState> with DateFormats {
       _todayEventUseCase.call(currentDateInFormatted, e.updatedEvent);
       emit(EventsStateLoaded(e.userEvents));
     });
+  }
+
+  void updateEventsOrder(List<EventEntity> events) async {
+    var res = await _updateEventsOrderUseCase.call(events);
+    res.fold(
+      (updatedEvents) {
+        emit(EventsStateLoaded(updatedEvents));
+      },
+      (failure) {
+        print(failure);
+        loadEventsBasedOnTheUser(); // Revert on failure
+      },
+    );
   }
 
   Future<void> updateTodayEventDetails(EventEntity selectedEvent) async {

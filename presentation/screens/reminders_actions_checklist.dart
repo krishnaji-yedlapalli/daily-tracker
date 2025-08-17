@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
-import 'package:sample_latest/core/mixins/helper_methods.dart';
 import 'package:sample_latest/core/mixins/helper_widgets_mixin.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/create_tracker_event.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/events_cubit.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:sample_latest/features/daily_tracker/presentation/widgets/event_list_item.dart';
 
 import '../../domain/entities/event_entity.dart';
 
@@ -29,78 +28,56 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
         DateFormats,
         AutomaticKeepAliveClientMixin<ActionsChecklistView> {
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-  late List<EventEntity> _items;
-  late AnimationController _controller;
-  late Animation<double> _opacityAnimation;
-  late Animation<double> _sizeAnimation;
+  final List<EventEntity> _items = [];
   int selectedIndex = 0;
 
   @override
   void initState() {
-    print('## init state ${widget.todayEvents.length}');
-
     super.initState();
-
-    _items = [];
-    _controller = AnimationController(
-      duration: const Duration(seconds: 2),
-      vsync: this,
-    );
-
-    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
-
-    _sizeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-
-    _controller.forward(); // Start the animation
-
-    WidgetsBinding.instance.addPostFrameCallback((duration) {
-      _addItemsWithDelay();
-    });
+    _items.addAll(widget.todayEvents);
   }
 
   @override
-  didUpdateWidget(state) {
-    addItemsNewItems();
-    super.didUpdateWidget(state);
+  void didUpdateWidget(ActionsChecklistView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.todayEvents != widget.todayEvents) {
+      _syncItems();
+    }
   }
 
-  Future<void> addItemsNewItems() async {
-    for (var event in widget.todayEvents) {
-      var index =
-          _items.indexWhere((displayedEvent) => event.id == displayedEvent.id);
+  void _syncItems() {
+    var newItems = widget.todayEvents;
+    var oldItems = List<EventEntity>.from(_items);
 
-      if (index == -1) {
-        var length = _items.length;
-        _items.insert(length, event);
-        await Future.delayed(const Duration(milliseconds: 300));
-        _listKey.currentState?.insertItem(length);
+    // Remove items
+    for (int i = oldItems.length - 1; i >= 0; i--) {
+      if (!newItems.any((item) => item.id == oldItems[i].id)) {
+        var removedItem = _items.removeAt(i);
+        _listKey.currentState?.removeItem(
+          i,
+          (context, animation) =>
+              _buildItem(context, removedItem, animation),
+        );
       }
     }
-    print(_items.length);
-  }
 
-  Future<void> _addItemsWithDelay() async {
-    for (var i = 0; i < widget.todayEvents.length; i++) {
-      _items.insert(i, widget.todayEvents[i]);
-      await Future.delayed(const Duration(milliseconds: 300));
-      _listKey.currentState?.insertItem(i);
+    // Add and update items
+    for (int i = 0; i < newItems.length; i++) {
+      var newItem = newItems[i];
+      int oldIndex = oldItems.indexWhere((item) => item.id == newItem.id);
+      if (oldIndex == -1) {
+        _items.insert(i, newItem);
+        _listKey.currentState?.insertItem(i);
+      } else {
+        // If item exists, update it.
+        _items[i] = newItem;
+      }
     }
-
-    print(_items.length);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     var size = MediaQuery.of(context).size;
     return SizedBox(
       height: size.height - 200,
@@ -109,18 +86,17 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
           ? emptyMessage('No Events')
           : AnimatedList(
               key: _listKey,
-              shrinkWrap: true,
               initialItemCount: _items.length,
               itemBuilder: (context, index, animation) {
-                return _buildItem(context, index, animation);
+                return _buildItem(context, _items[index], animation);
               },
             ),
     );
   }
 
   Widget _buildItem(
-      BuildContext context, int index, Animation<double> animation) {
-    var event = _items.elementAt(index);
+      BuildContext context, EventEntity event, Animation<double> animation) {
+    int index = _items.indexOf(event);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: FadeTransition(
@@ -130,146 +106,52 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
           axisAlignment: 0.0,
           child: Material(
             color: Colors.white.withOpacity(0.8),
-            child: _buildListItem(event, index),
+            child: EventListItem(
+              event: event,
+              isSelected: selectedIndex == index,
+              onTap: () => onSelectionOfEvent(index),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildListItem(EventEntity event, int index) {
-    bool isSelected = selectedIndex == index;
-    var statusConfig = geStatus(event.status, isSelected: isSelected);
-    var time = getDateFromMillisecondsSinceEpoch(event.selectedDateTime)
-        .$2
-        .format(context);
-    var listItem = ListTile(
-        onTap: () => onSelectionOfEvent(index),
-        enabled: true,
-        selected: isSelected,
-        selectedTileColor: Colors.green,
-        selectedColor: Colors.black,
-        horizontalTitleGap: 3,
-        isThreeLine: false,
-        title: Text(event.title,
-            style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w600)),
-        leading: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: const Icon(Icons.event)),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-          decoration: BoxDecoration(
-              color: statusConfig.bgColor,
-              borderRadius: const BorderRadius.all(Radius.circular(15)),
-              border: Border.all(color: statusConfig.borderColor)),
-          child: Text(statusConfig.label,
-              style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.black,
-                  fontWeight: FontWeight.w600)),
-        ),
-        subtitle: RichText(
-            text: TextSpan(
-                style:
-                    TextStyle(color: isSelected ? Colors.white : Colors.black),
-                children: [
-              TextSpan(text: event.description),
-              const TextSpan(text: ' - '),
-              TextSpan(text: time == '12:00 AM' ? 'All day' : time),
-            ])));
-
-    return event.status != EventStatus.inProgress.name
-        ? listItem
-        : Shimmer.fromColors(
-            baseColor: Colors.red,
-            highlightColor: Colors.yellow,
-            child: listItem,
-          );
-  }
-
   void onDeleteOrEditOrComplete(EventActionType actionType) {
+    if (selectedIndex < 0 || selectedIndex >= _items.length) return;
+
+    var eventToUpdate = _items[selectedIndex];
+
     switch (actionType) {
       case EventActionType.edit:
-        adaptiveDialog(
-            context,
-            CreateDailyTrackerEvent(context,
-                event: _items.elementAt(selectedIndex)));
+        adaptiveDialog(context,
+            CreateDailyTrackerEvent(context, event: eventToUpdate));
+        break;
       case EventActionType.completed:
-        _items[selectedIndex]
-          ..status = EventActionType.completed.name
+        eventToUpdate
+          ..status = EventStatus.completed.name
           ..endDateTime = DateTime.now().millisecondsSinceEpoch;
-
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(_items[selectedIndex]);
-        setState(() {});
-
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
       case EventActionType.skip:
-        _items[selectedIndex].status = actionType == EventActionType.completed
-            ? EventStatus.completed.name
-            : EventStatus.skip.name;
-
-        /// updating status
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(_items[selectedIndex]);
-
-        setState(() {});
-
+        eventToUpdate.status = EventStatus.skip.name;
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
       case EventActionType.inProgress:
-        _items[selectedIndex]
-          ..status = EventActionType.inProgress.name
+        eventToUpdate
+          ..status = EventStatus.inProgress.name
           ..startDateTime = DateTime.now().millisecondsSinceEpoch;
-
-        context
-            .read<EventsCubit>()
-            .updateTodayEventDetails(_items[selectedIndex]);
-        setState(() {});
+        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+        break;
     }
+    setState(() {});
   }
 
   void onSelectionOfEvent(int index) {
-    selectedIndex = index;
+    setState(() {
+      selectedIndex = index;
+    });
     widget.callBack(index);
-    // setState(() {
-    // });
-  }
-
-  ({String label, Color borderColor, Color bgColor}) geStatus(String status,
-      {bool isSelected = false}) {
-    EventStatus? eventStatus =
-        HelperMethods.enumFromString(EventStatus.values, status);
-
-    return switch (eventStatus) {
-      EventStatus.pending => (
-          label: 'Pending',
-          borderColor: isSelected ? Colors.white : Colors.blue,
-          bgColor: Colors.blue.withOpacity(0.3)
-        ),
-      EventStatus.inProgress => (
-          label: 'InProgress',
-          borderColor: isSelected ? Colors.white : Colors.orange,
-          bgColor: Colors.orange.withOpacity(0.3)
-        ),
-      EventStatus.completed => (
-          label: 'Completed',
-          borderColor: isSelected ? Colors.white : Colors.green,
-          bgColor: isSelected
-              ? Colors.red.withOpacity(0.1)
-              : Colors.green.withOpacity(0.3)
-        ),
-      EventStatus.skip => (
-          label: 'Omitted',
-          borderColor: Colors.red,
-          bgColor: Colors.red.withOpacity(0.3)
-        ),
-      _ => (
-          label: 'Omitted',
-          borderColor: Colors.red,
-          bgColor: Colors.red.withOpacity(0.3)
-        )
-    };
   }
 
   @override

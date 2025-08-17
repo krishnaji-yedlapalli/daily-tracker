@@ -54,7 +54,7 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
               child: _rectAnimation.value!.top > 100
                   ? Text(widget.title,
                       style: Theme.of(context).textTheme.displayLarge?.apply(
-                          fontSizeDelta: 40,
+                          fontSizeDelta: 25,
                           color: Colors.white,
                           fontFamily: GoogleFonts.notoSerif().fontFamily))
                   : Container(

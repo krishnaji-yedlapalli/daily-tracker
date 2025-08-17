@@ -111,7 +111,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       text: TextSpan(
         text: greetingText,
         style: Theme.of(context).textTheme.displayLarge?.apply(
-            fontSizeDelta: 30,
+            fontSizeDelta: 25,
             color: Colors.white,
             fontFamily: GoogleFonts.notoSerif().fontFamily),
       ),
@@ -169,7 +169,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
             controller: controller,
           ),
           if (isCheckedIn)
-            Positioned(top: 100, left: 50, child: TodayEventsView(events))
+            Positioned(top: 100, left:16, child: TodayEventsView(events))
         ],
       ),
     );

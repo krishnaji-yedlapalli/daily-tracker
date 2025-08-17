@@ -23,6 +23,7 @@ import '../domain/repository/authRepository.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
 import '../domain/usecases/check_in_status_useCase.dart';
+import '../domain/usecases/update_events_order_usecase.dart';
 import '../domain/usecases/users_useCase.dart';
 import '../features/events/presentation/cubit/events_cubit.dart';
 import '../features/greetings/presentation/cubit/check_in_status_cubit.dart';
@@ -80,7 +81,10 @@ class DailyTrackerInjectionModule {
       ..registerFactory<CreateOrEditProfileUseCase>(
           () => CreateOrEditProfileUseCase(injector(), injector()))
       ..registerFactory<DeleteEventUseCase>(
-          () => DeleteEventUseCase(injector(), injector()));
+          () => DeleteEventUseCase(injector(), injector()))
+          ..registerFactory<UpdateEventsOrderUseCase>(
+          () => UpdateEventsOrderUseCase(injector(),),
+      );
   }
 
   void _registerBlocs() {
@@ -96,7 +100,7 @@ class DailyTrackerInjectionModule {
               injector<EventsUseCase>(),
               injector<CreateUpdateEventUseCase>(),
               injector(),
-              injector()))
+              injector(), injector()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector()));
   }
