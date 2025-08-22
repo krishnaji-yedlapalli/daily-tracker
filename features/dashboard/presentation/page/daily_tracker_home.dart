@@ -191,11 +191,11 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   void onCheckIn() async {
+    await controller.reverse();
+    if (mounted) context.read<CheckInStatusCubit>().checkIn();
     final duration = await player.setAsset(// Load a URL
         'asset/sound_effects/check_in.mp3');
     player.play();
-    await controller.reverse();
-    if (mounted) context.read<CheckInStatusCubit>().checkIn();
   }
 
   void showEvents() {
