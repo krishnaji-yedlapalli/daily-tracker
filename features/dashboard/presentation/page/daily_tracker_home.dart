@@ -105,7 +105,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
 
   Widget _buildGreetingStatus(
       bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events,
-      {DeviceResolutionType resolutionType = DeviceResolutionType.mobile}) {
+      {DeviceResolutionType resolutionType = DeviceResolutionType.mobilePortrait}) {
     var greetingText = greeting(timeOfDay);
     TextPainter textPainter = TextPainter(
       text: TextSpan(
@@ -135,7 +135,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       decoration: BoxDecoration(
         image: DecorationImage(
           fit: BoxFit.fill,
-            image: AssetImage(resolutionType == DeviceResolutionType.mobile
+            image: AssetImage(resolutionType == DeviceResolutionType.mobilePortrait
                 ? 'asset/daily_tracker/pre_checkin_potrait.png'
                 : 'asset/daily_tracker/pre_checkin_background.png')),
       ),

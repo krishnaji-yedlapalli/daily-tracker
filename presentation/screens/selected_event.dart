@@ -6,6 +6,7 @@ import 'package:sample_latest/features/daily_tracker/domain/entities/event_entit
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:stop_watch_timer/stop_watch_timer.dart';
 
+import '../../../../core/device/widgets/responsive_widgets.dart';
 import '../../../../core/utils/enums_type_def.dart';
 
 class SelectedEventView extends StatefulWidget {
@@ -95,16 +96,16 @@ class _SelectedEventViewState extends State<SelectedEventView>
       },
       children: [
         TableRow(children: [
-          Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text('Title', style: labelStyle)),
+          const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: ResponsiveSubtitle('Title', fontWeight: FontWeight.w600,)),
           const Text(':'),
-          Text(widget.selectedEvent.title, style: valueStyle)
+          ResponsiveText(widget.selectedEvent.title)
         ]),
         TableRow(children: [
-          Text('Description', style: labelStyle),
+          const ResponsiveSubtitle('Description', fontWeight: FontWeight.w600,),
           const Text(':'),
-          Text(widget.selectedEvent.description, style: valueStyle)
+          ResponsiveText(widget.selectedEvent.description,)
         ]),
         if (eventStatus == EventStatus.completed)
           TableRow(children: [

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../../../core/device/widgets/buttons/adaptive_responsive_button.dart';
+
 class TimeOfDayMessage extends StatefulWidget {
   final String title;
   final ({double top, double left}) position;
@@ -58,13 +60,13 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
                           color: Colors.white,
                           fontFamily: GoogleFonts.notoSerif().fontFamily))
                   : Container(
-                      width: 200,
+                      // width: 200,
                       alignment: Alignment.center,
-                      child: ElevatedButton.icon(
+                      child: AdaptiveResponsiveButton(
                           key: widget.buttonKey,
                           onPressed: widget.onSettingsTap,
-                          label: const Text('Settings'),
-                          icon: const Icon(Icons.settings))));
+                          text: 'Settings',
+                          icon:  Icons.settings)));
         });
   }
 }

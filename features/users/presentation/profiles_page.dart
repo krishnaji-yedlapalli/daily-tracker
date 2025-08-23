@@ -112,7 +112,7 @@ class _ProfilesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AdaptiveLayoutBuilder(builder: (context, deviceResolutionType) {
-      final isMobile = deviceResolutionType == DeviceResolutionType.mobile;
+      final isMobile = deviceResolutionType == DeviceResolutionType.mobilePortrait;
 
       if (isMobile) {
         return SingleChildScrollView(
