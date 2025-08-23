@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sample_latest/core/device/widgets/buttons/buttons.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 
 class CheckInBtn extends StatefulWidget {
@@ -55,10 +56,13 @@ class CheckInBtnState extends State<CheckInBtn> {
                             )),
                       ),
                     )
-                  : ElevatedButton.icon(
-                      onPressed: widget.callback,
-                      label: const Text('Events'),
-                      icon: const Icon(Icons.event)));
+                  : Container(
+                    alignment: Alignment.center,
+                    child: AdaptiveResponsiveButton(
+                        onPressed: widget.callback,
+                        text: 'Events',
+                        icon: Icons.event,),
+                  ));
         });
   }
 }

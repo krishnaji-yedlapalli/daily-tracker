@@ -7,7 +7,6 @@ import 'package:sample_latest/features/daily_tracker/features/users/presentation
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/routing.dart';
-import '../features/authentication/presentation/cubit/auth_cubit.dart';
 import '../features/dashboard/presentation/page/daily_tracker_home.dart';
 
 class DailyTrackerRouterModule {

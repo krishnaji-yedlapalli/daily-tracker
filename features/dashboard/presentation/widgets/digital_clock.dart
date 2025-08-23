@@ -26,8 +26,6 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
       parent: widget.controller,
       curve: Curves.easeInOut,
     ));
-
-    super.initState();
   }
 
 
@@ -36,16 +34,23 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
     return AnimatedBuilder(
         animation: widget.controller,
         builder: (context, child) {
+          final rect = _rectAnimation.value;
+          if (rect == null) {
+            return const SizedBox.shrink();
+          }
+
+          final switchPoint = 10 + (widget.position.top - 10) / 2;
+
           return Positioned.fromRect(
-              rect: _rectAnimation.value!,
-              child: _rectAnimation.value!.top > 100
+              rect: rect,
+              child: rect.top > switchPoint
                   ? AnalogClock(
                       decoration: BoxDecoration(
                           border: Border.all(width: 3.0, color: Colors.black),
                           color: Colors.transparent,
                           shape: BoxShape.circle),
-                      width: 200.0,
-                      height: 200.0,
+                      width: 80.0,
+                      height: 80.0,
                       isLive: true,
                       hourHandColor: Colors.black,
                       minuteHandColor: Colors.black,
@@ -53,7 +58,7 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
                       numberColor: Colors.black87,
                       showNumbers: true,
                       showAllNumbers: false,
-                      textScaleFactor: 1.4,
+                      textScaleFactor: 1,
                       showTicks: true,
                       showDigitalClock: true,
                       // datetime: DateTime(2019, 1, 1, 9, 12, 15),

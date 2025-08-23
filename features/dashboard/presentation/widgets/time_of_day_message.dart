@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../../../core/device/widgets/buttons/adaptive_responsive_button.dart';
+
 class TimeOfDayMessage extends StatefulWidget {
   final String title;
   final ({double top, double left}) position;
   final VoidCallback callback;
+  final VoidCallback onSettingsTap;
   final Size textSizeDetails;
   final AnimationController controller;
+  final Key? buttonKey;
 
   const TimeOfDayMessage(
       {super.key,
       required this.title,
       required this.position,
       required this.callback,
+      required this.onSettingsTap,
       required this.textSizeDetails,
-      required this.controller});
+      required this.controller,
+      this.buttonKey});
 
   @override
   State<TimeOfDayMessage> createState() => _TimeOfDayMessageState();
@@ -50,16 +56,17 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
               child: _rectAnimation.value!.top > 100
                   ? Text(widget.title,
                       style: Theme.of(context).textTheme.displayLarge?.apply(
-                          fontSizeDelta: 40,
+                          fontSizeDelta: 25,
                           color: Colors.white,
                           fontFamily: GoogleFonts.notoSerif().fontFamily))
                   : Container(
-                      width: 200,
+                      // width: 200,
                       alignment: Alignment.center,
-                      child: ElevatedButton.icon(
-                          onPressed: () {},
-                          label: const Text('Events'),
-                          icon: const Icon(Icons.event))));
+                      child: AdaptiveResponsiveButton(
+                          key: widget.buttonKey,
+                          onPressed: widget.onSettingsTap,
+                          text: 'Settings',
+                          icon:  Icons.settings)));
         });
   }
 }

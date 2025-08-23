@@ -72,4 +72,20 @@ class EventRepositoryImpl implements EventsRepository {
     }
     return false;
   }
+
+  @override
+  Future<List<EventEntity>> updateEventList(
+      List<EventEntity> events) async {
+    var body =  { for (var event in events) event.id : event.toJson() };
+
+    var response = await _baseService.makeRequest(
+        url: '${Urls.events}.json', body: body, method: RequestType.patch);
+    if (response != null && response is Map && response.keys.isNotEmpty) {
+      events = response.entries
+          .map<EventEntity>(
+              (json) => EventEntity.fromJson(json.value))
+          .toList();
+    }
+    return events;
+  }
 }

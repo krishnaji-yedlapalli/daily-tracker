@@ -18,27 +18,37 @@ class ExistingEventsView extends StatefulWidget {
 
 class _ExistingEventsViewState extends State<ExistingEventsView>
     with Loaders, CustomDialogs {
+  final List<EventEntity> _events = [];
+
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((duration) {});
     super.initState();
+    // Load events once when the widget is initialized.
+    widget.parentContext.read<EventsCubit>().loadEventsBasedOnTheUser();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: widget.parentContext.read<EventsCubit>(),
-      child: Builder(builder: (context) {
-        context.read<EventsCubit>().loadEventsBasedOnTheUser();
-        return BlocBuilder<EventsCubit, EventsState>(
+      child: BlocListener<EventsCubit, EventsState>(
+        listener: (context, state) {
+          if (state is EventsStateLoaded) {
+            setState(() {
+              // Update local list when bloc state changes
+              _events.clear();
+              _events.addAll(state.events);
+            });
+          }
+        },
+        child: BlocBuilder<EventsCubit, EventsState>(
             builder: (context, EventsState trackState) {
-          if (trackState is EventsStateLoaded) {
-            return _buildEvents(context, trackState.events);
-          } else {
+          if (trackState is EventsStateLoading) {
             return circularLoader();
           }
-        });
-      }),
+          return _buildEvents(context, _events);
+        }),
+      ),
     );
   }
 
@@ -47,33 +57,52 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
         title: 'Existing Events',
         content: _buildList(context, events),
         actions: ['Close', 'Create Event'],
-        callBack: onClose);
+        callBack: (index) => onClose(context, index));
   }
 
   Widget _buildList(BuildContext context, List<EventEntity> events) {
-    return ListView.builder(
-        itemCount: events.length,
-        shrinkWrap: true,
-        itemBuilder: (context, index) {
-          var event = events.elementAt(index);
-          return ListTile(
-            title: Text(event.title),
-            subtitle: Text(event.description),
-            isThreeLine: true,
-            trailing: Wrap(
-              children: [
-                IconButton(
-                    icon: const Icon(Icons.edit), onPressed: () => onEdit(event)),
-                IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () => onDelete(context, event)),
-              ],
-            ),
-          );
-        });
+    if (events.isEmpty) {
+      return const Center(child: Text('No events found.'));
+    }
+    return SizedBox(
+      width: double.maxFinite,
+      child: ReorderableListView.builder(
+          itemCount: events.length,
+          shrinkWrap: true,
+          itemBuilder: (context, index) {
+            var event = events[index];
+            return ListTile(
+              key: ValueKey(event.id),
+              title: Text(event.title),
+              subtitle: Text(event.description),
+              isThreeLine: true,
+              trailing: Wrap(
+                children: [
+                  IconButton(
+                      icon: const Icon(Icons.edit), onPressed: () => onEdit(event)),
+                  IconButton(
+                      icon: const Icon(Icons.delete),
+                      onPressed: () => onDelete(context, event)),
+                ],
+              ),
+            );
+          },
+          onReorder: (int oldIndex, int newIndex) {
+            setState(() {
+              if (newIndex > oldIndex) {
+                newIndex -= 1;
+              }
+              final EventEntity item = events.removeAt(oldIndex);
+              events.insert(newIndex, item);
+            });
+            // Persist the new order
+            context.read<EventsCubit>().updateEventsOrder(events);
+          },
+        ),
+    );
   }
 
-  void onClose(int index) {
+  void onClose(BuildContext context, int index) {
     if (index == 0) {
       GoRouter.of(context).pop();
     } else if (index == 1) {
