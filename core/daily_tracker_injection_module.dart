@@ -25,7 +25,8 @@ import '../domain/repository/profiles_repository.dart';
 import '../domain/usecases/check_in_status_useCase.dart';
 import '../domain/usecases/update_events_order_usecase.dart';
 import '../domain/usecases/users_useCase.dart';
-import '../features/events/presentation/cubit/events_cubit.dart';
+import '../features/events/presentation/cubit/today_events_cubit.dart';
+import '../features/events/presentation/cubit/existing_events_cubit.dart';
 import '../features/greetings/presentation/cubit/check_in_status_cubit.dart';
 import '../features/users/presentation/cubit/profiles_cubit.dart';
 import '../shared/models/profile_executed_task.dart';
@@ -94,13 +95,14 @@ class DailyTrackerInjectionModule {
           () => ProfilesCubit(injector(), injector()))
       ..registerFactory<CheckInStatusCubit>(
           () => CheckInStatusCubit(injector(), injector(), injector()))
-      ..registerFactoryParam<EventsCubit, CheckInStatusCubit, void>(
-          (checkInStatusCubit, _) => EventsCubit(
-              checkInStatusCubit,
+      ..registerFactory<ExistingEventsCubit>(
+              () => ExistingEventsCubit(injector<EventsUseCase>(), injector<CreateUpdateEventUseCase>(), injector<DeleteEventUseCase>(), injector<UpdateEventsOrderUseCase>()))
+      ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
+          (checkInStatusCubit, _) => TodayEventsCubit(
               injector<EventsUseCase>(),
               injector<CreateUpdateEventUseCase>(),
-              injector(),
-              injector(), injector()))
+              injector<UpdateTodayEventUseCase>(),
+              injector<DeleteEventUseCase>(), injector<UpdateEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector()));
   }
@@ -130,7 +132,7 @@ class DailyTrackerInjectionModule {
       ..unregister<AuthCubit>()
       ..unregister<ProfilesCubit>()
       ..unregister<CheckInStatusCubit>()
-      ..unregister<EventsCubit>();
+      ..unregister<TodayEventsCubit>();
 
     // Unregister Use Cases
     injector

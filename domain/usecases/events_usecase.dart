@@ -20,7 +20,7 @@ class EventsUseCase {
           .fetchEventsBasedOnProfile(_profileExecutedTask.profileId);
 
       var todayEvents = EventSortHelper().getTodaySortedEvent(events);
-      _profileExecutedTask.userEvents = todayEvents;
+      _profileExecutedTask.todayEvents = todayEvents;
       return Right(todayEvents);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));

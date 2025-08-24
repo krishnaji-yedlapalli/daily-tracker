@@ -41,9 +41,25 @@ class EventSortHelper with HelperMethods, DateFormats {
       }
     } catch (e) {}
 
-    todayEvents.sort((a, b) => EventStatus.values
-        .indexWhere((e) => a.status == e.name)
-        .compareTo(EventStatus.values.indexWhere((e) => a.status == e.name)));
+    todayEvents.sort((a, b) {
+      final aIndex =
+          EventStatus.values.indexWhere((status) => status.name == a.status);
+      final bIndex =
+          EventStatus.values.indexWhere((status) => status.name == b.status);
+
+      if (aIndex != bIndex) {
+        return aIndex.compareTo(bIndex);
+      }
+
+      // If both are 'completed', sort by endDateTime in ascending order.
+      if (a.status == EventStatus.completed.name) {
+        final aDate = a.endDateTime ?? 0;
+        final bDate = b.endDateTime ?? 0;
+        return aDate.compareTo(bDate);
+      }
+
+      return 0;
+    });
 
     return todayEvents;
   }

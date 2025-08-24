@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/loaders.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/create_tracker_event.dart';
-import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/events_cubit.dart';
+
+import 'cubit/today_events_cubit.dart';
+import 'cubit/existing_events_cubit.dart';
 
 class ExistingEventsView extends StatefulWidget {
   final BuildContext parentContext;
@@ -23,32 +26,28 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
   @override
   void initState() {
     super.initState();
-    // Load events once when the widget is initialized.
-    widget.parentContext.read<EventsCubit>().loadEventsBasedOnTheUser();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: widget.parentContext.read<EventsCubit>(),
-      child: BlocListener<EventsCubit, EventsState>(
-        listener: (context, state) {
-          if (state is EventsStateLoaded) {
-            setState(() {
-              // Update local list when bloc state changes
-              _events.clear();
-              _events.addAll(state.events);
-            });
-          }
-        },
-        child: BlocBuilder<EventsCubit, EventsState>(
-            builder: (context, EventsState trackState) {
-          if (trackState is EventsStateLoading) {
-            return circularLoader();
-          }
-          return _buildEvents(context, _events);
-        }),
-      ),
+    return BlocProvider(
+      create: (_) => GetIt.instance.get<ExistingEventsCubit>()
+        ..loadEventsBasedOnTheProfile(),
+      child: BlocConsumer<ExistingEventsCubit, ExistingEventsState>(
+          listener: (context, state) {
+        if (state is ExistingEventsStateLoaded) {
+          setState(() {
+            // Update local list when bloc state changes
+            _events.clear();
+            _events.addAll(state.events);
+          });
+        }
+      }, builder: (context, ExistingEventsState trackState) {
+        if (trackState is ExistingEventsStateLoading) {
+          return circularLoader();
+        }
+        return _buildEvents(context, _events);
+      }),
     );
   }
 
@@ -67,38 +66,39 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
     return SizedBox(
       width: double.maxFinite,
       child: ReorderableListView.builder(
-          itemCount: events.length,
-          shrinkWrap: true,
-          itemBuilder: (context, index) {
-            var event = events[index];
-            return ListTile(
-              key: ValueKey(event.id),
-              title: Text(event.title),
-              subtitle: Text(event.description),
-              isThreeLine: true,
-              trailing: Wrap(
-                children: [
-                  IconButton(
-                      icon: const Icon(Icons.edit), onPressed: () => onEdit(event)),
-                  IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => onDelete(context, event)),
-                ],
-              ),
-            );
-          },
-          onReorder: (int oldIndex, int newIndex) {
-            setState(() {
-              if (newIndex > oldIndex) {
-                newIndex -= 1;
-              }
-              final EventEntity item = events.removeAt(oldIndex);
-              events.insert(newIndex, item);
-            });
-            // Persist the new order
-            context.read<EventsCubit>().updateEventsOrder(events);
-          },
-        ),
+        itemCount: events.length,
+        shrinkWrap: true,
+        itemBuilder: (context, index) {
+          var event = events[index];
+          return ListTile(
+            key: ValueKey(event.id),
+            title: Text(event.title),
+            subtitle: Text(event.description),
+            isThreeLine: true,
+            trailing: Wrap(
+              children: [
+                IconButton(
+                    icon: const Icon(Icons.edit),
+                    onPressed: () => onEdit(event)),
+                IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () => onDelete(context, event)),
+              ],
+            ),
+          );
+        },
+        onReorder: (int oldIndex, int newIndex) {
+          setState(() {
+            if (newIndex > oldIndex) {
+              newIndex -= 1;
+            }
+            final EventEntity item = events.removeAt(oldIndex);
+            events.insert(newIndex, item);
+          });
+          // Persist the new order
+          context.read<ExistingEventsCubit>().updateEventsOrder(events);
+        },
+      ),
     );
   }
 
@@ -106,16 +106,22 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
     if (index == 0) {
       GoRouter.of(context).pop();
     } else if (index == 1) {
-      adaptiveDialog(context, CreateDailyTrackerEvent(widget.parentContext));
+      adaptiveDialog(context, CreateDailyTrackerEvent(onCreateOrUpdateEvent: (e) => onCreateOrUpdateEvent(context, e),));
     }
   }
 
   void onDelete(BuildContext context, EventEntity event) {
-    context.read<EventsCubit>().deleteEvent(event);
+    context.read<ExistingEventsCubit>().deleteEvent(event);
   }
 
   void onEdit(EventEntity event) {
     adaptiveDialog(widget.parentContext,
-        CreateDailyTrackerEvent(widget.parentContext, event: event));
+        CreateDailyTrackerEvent(event: event, onCreateOrUpdateEvent: (e) => onCreateOrUpdateEvent(context, e)));
+  }
+
+  void onCreateOrUpdateEvent(BuildContext context, EventEntity event) async {
+    // final todayTrackerCubit = context.read<TodayEventsCubit>();
+    await context.read<ExistingEventsCubit>().createOrUpdateEvent(event);
+    // todayTrackerCubit.updateEvents();
   }
 }

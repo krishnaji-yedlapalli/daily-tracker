@@ -7,7 +7,7 @@ import 'package:sample_latest/features/daily_tracker/domain/entities/event_entit
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_widgets_mixin.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/create_tracker_event.dart';
-import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/events_cubit.dart';
+import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/today_events_cubit.dart';
 import 'package:sample_latest/features/daily_tracker/presentation/screens/reminders_actions_checklist.dart';
 import 'package:sample_latest/features/daily_tracker/presentation/screens/selected_event.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
@@ -16,7 +16,7 @@ import '../../../../core/device/widgets/adaptive_layout_builder.dart';
 import '../../features/events/presentation/widgets/no_events.dart';
 
 class TodayEventsView extends StatefulWidget {
-  final List<EventEntity> todayEvents;
+  final CategorizedEvents todayEvents;
 
   const TodayEventsView(this.todayEvents, {super.key});
 
@@ -38,7 +38,8 @@ class _TodayEventsViewState extends State<TodayEventsView>
   @override
   void initState() {
     super.initState();
-    LogData.print('## Today events lengths ${widget.todayEvents.length}');
+    LogData.print(
+        '## Today events lengths ${widget.todayEvents.reminders.length + widget.todayEvents.actions.length}');
 
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
@@ -70,7 +71,8 @@ class _TodayEventsViewState extends State<TodayEventsView>
   @override
   void didUpdateWidget(TodayEventsView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    LogData.print('## did update widget - Today events lengths  ${widget.todayEvents.length}');
+    LogData.print(
+        '## did update widget - Today events lengths  ${widget.todayEvents.reminders.length + widget.todayEvents.actions.length}');
 
     if (widget.todayEvents != oldWidget.todayEvents) {
       _updateEvents();
@@ -81,12 +83,8 @@ class _TodayEventsViewState extends State<TodayEventsView>
   }
 
   void _updateEvents() {
-    _reminders = widget.todayEvents
-        .where((e) => e.eventType != EventDayType.action.name)
-        .toList();
-    _actions = widget.todayEvents
-        .where((e) => e.eventType == EventDayType.action.name)
-        .toList();
+    _reminders = widget.todayEvents.reminders;
+    _actions = widget.todayEvents.actions;
 
     // Ensure selectedIndex is not out of bounds
     if (_tabController.index == 0 && selectedIndex >= _reminders.length) {
@@ -108,77 +106,82 @@ class _TodayEventsViewState extends State<TodayEventsView>
   Widget build(BuildContext context) {
     return AdaptiveLayoutBuilder(
       builder: (context, deviceType) => Row(
-          children: [
-            Expanded(
-              flex: 5,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: DeviceConfiguration.getResponsivePadding(base: 8.0),
-                    child: const ResponsiveTitle('Today Events', fontWeight: FontWeight.bold, baseFontSize: 14,),
+        children: [
+          Expanded(
+            flex: 5,
+            child: Column(
+              children: [
+                Padding(
+                  padding: DeviceConfiguration.getResponsivePadding(base: 8.0),
+                  child: const ResponsiveTitle(
+                    'Today Events',
+                    fontWeight: FontWeight.bold,
+                    baseFontSize: 14,
                   ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        TabBar(
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      TabBar(
+                        controller: _tabController,
+                        dividerColor: Colors.orange,
+                        indicatorColor: Colors.orange,
+                        labelColor: Colors.orange,
+                        unselectedLabelColor: Colors.white,
+                        tabs: const [
+                          Tab(text: 'Reminders'),
+                          Tab(text: 'Action Checklist'),
+                        ],
+                      ),
+                      Expanded(
+                        child: TabBarView(
                           controller: _tabController,
-                          dividerColor: Colors.orange,
-                          indicatorColor: Colors.orange,
-                          labelColor: Colors.orange,
-                          unselectedLabelColor: Colors.white,
-                          tabs: const [
-                            Tab(text: 'Reminders'),
-                            Tab(text: 'Action Checklist'),
+                          children: [
+                            ActionsChecklistView(
+                                key: const Key('reminders'),
+                                _reminders,
+                                onSelectionOfEvent),
+                            ActionsChecklistView(
+                                key: const Key('actions'),
+                                _actions,
+                                onSelectionOfEvent),
                           ],
                         ),
-                        Expanded(
-                          child: TabBarView(
-                            controller: _tabController,
-                            children: [
-                              ActionsChecklistView(
-                                  key: const Key('reminders'),
-                                  _reminders,
-                                  onSelectionOfEvent),
-                              ActionsChecklistView(
-                                  key: const Key('actions'),
-                                  _actions,
-                                  onSelectionOfEvent),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (widget.todayEvents.isNotEmpty)
-              Expanded(
-                flex: 7,
-                child: ValueListenableBuilder<int>(
-                  valueListenable: _tabChangeNotifier,
-                  builder: (context, tabIndex, child) {
-                    final bool hasEvents = isNotEmpty(tabIndex);
-                    return FadeTransition(
-                      opacity: _opacityAnimation,
-                      child: SizeTransition(
-                        sizeFactor: _sizeAnimation,
-                        axisAlignment: 0.0,
-                        child: hasEvents
-                            ? SelectedEventView(
-                                key: UniqueKey(),
-                                tabIndex == 0
-                                    ? _reminders[selectedIndex]
-                                    : _actions[selectedIndex],
-                                onDeleteOrEditOrComplete)
-                            : const NoEventsToDisplay(),
                       ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
-              )
-          ],
-        ),
+              ],
+            ),
+          ),
+          if (widget.todayEvents.reminders.isNotEmpty ||
+              widget.todayEvents.actions.isNotEmpty)
+            Expanded(
+              flex: 7,
+              child: ValueListenableBuilder<int>(
+                valueListenable: _tabChangeNotifier,
+                builder: (context, tabIndex, child) {
+                  final bool hasEvents = isNotEmpty(tabIndex);
+                  return FadeTransition(
+                    opacity: _opacityAnimation,
+                    child: SizeTransition(
+                      sizeFactor: _sizeAnimation,
+                      axisAlignment: 0.0,
+                      child: hasEvents
+                          ? SelectedEventView(
+                              key: UniqueKey(),
+                              tabIndex == 0
+                                  ? _reminders[selectedIndex]
+                                  : _actions[selectedIndex],
+                              onDeleteOrEditOrComplete)
+                          : const NoEventsToDisplay(),
+                    ),
+                  );
+                },
+              ),
+            )
+        ],
+      ),
     );
   }
 
@@ -194,33 +197,15 @@ class _TodayEventsViewState extends State<TodayEventsView>
 
     var eventToUpdate = events[selectedIndex];
 
-    switch (actionType) {
-      case EventActionType.edit:
-        adaptiveDialog(
-            context,
-            CreateDailyTrackerEvent(context,
-                event: eventToUpdate));
-        break;
-      case EventActionType.completed:
-        eventToUpdate
-          ..status = EventStatus.completed.name
-          ..endDateTime = DateTime.now().millisecondsSinceEpoch;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
-      case EventActionType.skip:
-        eventToUpdate.status = EventStatus.skip.name;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
-      case EventActionType.inProgress:
-        eventToUpdate
-          ..status = EventStatus.inProgress.name
-          ..startDateTime = DateTime.now().millisecondsSinceEpoch;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
+    if (actionType == EventActionType.edit) {
+      adaptiveDialog(context, CreateDailyTrackerEvent(event: eventToUpdate));
+    } else {
+      context
+          .read<TodayEventsCubit>()
+          .onPerformAction(actionType, eventToUpdate);
     }
-    setState(() {
 
-    });
+    setState(() {});
   }
 
   void onSelectionOfEvent(int index) {

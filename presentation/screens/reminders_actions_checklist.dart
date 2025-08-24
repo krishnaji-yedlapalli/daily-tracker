@@ -5,7 +5,7 @@ import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_widgets_mixin.dart';
 import 'package:sample_latest/features/daily_tracker/features/events/presentation/create_tracker_event.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
-import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/events_cubit.dart';
+import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/today_events_cubit.dart';
 import 'package:sample_latest/features/daily_tracker/presentation/widgets/event_list_item.dart';
 
 import '../../domain/entities/event_entity.dart';

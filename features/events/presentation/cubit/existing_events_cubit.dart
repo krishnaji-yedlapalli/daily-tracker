@@ -1,105 +1,85 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/delete_event_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/events_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/update_events_order_usecase.dart';
+import 'package:sample_latest/global_variables.dart';
 
 import '../../../../../../core/mixins/date_formats.dart';
 import '../../../../domain/usecases/create_update_event_usecase.dart';
 import '../../../../domain/usecases/update_today_event_useCase.dart';
 import '../../../greetings/presentation/cubit/check_in_status_cubit.dart';
 
-part 'event_cubit_state.dart';
+part 'existing_events_state.dart';
 
-class EventsCubit extends Cubit<EventsState> with DateFormats {
-  final CheckInStatusCubit _checkInStatusCubit;
+class ExistingEventsCubit extends Cubit<ExistingEventsState> with DateFormats {
 
   final EventsUseCase eventsUseCase;
 
   final CreateUpdateEventUseCase _createUpdateEventUseCase;
 
-  final UpdateTodayEventUseCase _todayEventUseCase;
-
   final DeleteEventUseCase _deleteEventUseCase;
 
   final UpdateEventsOrderUseCase _updateEventsOrderUseCase;
 
-  EventsCubit(
-      this._checkInStatusCubit,
+  ExistingEventsCubit(
       this.eventsUseCase,
       this._createUpdateEventUseCase,
-      this._todayEventUseCase,
       this._deleteEventUseCase,
       this._updateEventsOrderUseCase)
-      : super(EventsStateLoading());
+      : super(ExistingEventsStateLoading());
 
-  Future<void> loadEventsBasedOnTheUser() async {
-    emit(EventsStateLoading());
+  Future<void> loadEventsBasedOnTheProfile() async {
+    emit(ExistingEventsStateLoading());
 
     var res = await eventsUseCase.call();
 
     res.fold(
-      (failure) {
+          (failure) {
         // Handle the left (error) case here
         // emit(CheckInStatusFailed(failure.message));
       },
-      (events) {
-        emit(EventsStateLoaded(events));
+          (events) {
+        emit(ExistingEventsStateLoaded(events));
       },
     );
   }
 
-  void createOrUpdateEvent(EventEntity event) async {
-    emit(EventsStateLoading());
+  Future<void> createOrUpdateEvent(EventEntity event) async {
+    navigatorKey.currentContext?.loaderOverlay.show();
     var res = await _createUpdateEventUseCase.call(event);
     res.fold((failure) {
+      navigatorKey.currentContext?.loaderOverlay.hide();
       print(failure);
     }, (e) {
-      _checkInStatusCubit.updateEvents(e.todayEvents);
-      _todayEventUseCase.call(currentDateInFormatted, e.updatedEvent);
-      emit(EventsStateLoaded(e.userEvents));
+      navigatorKey.currentContext?.loaderOverlay.hide();
+      emit(ExistingEventsStateLoaded(e.userEvents));
     });
   }
 
   void updateEventsOrder(List<EventEntity> events) async {
     var res = await _updateEventsOrderUseCase.call(events);
     res.fold(
-      (updatedEvents) {
-        emit(EventsStateLoaded(updatedEvents));
+          (updatedEvents) {
+        emit(ExistingEventsStateLoaded(updatedEvents));
       },
-      (failure) {
+          (failure) {
         print(failure);
-        loadEventsBasedOnTheUser(); // Revert on failure
+        // loadEventsBasedOnTheProfile(); // Revert on failure
       },
     );
   }
 
-  Future<void> updateTodayEventDetails(EventEntity selectedEvent) async {
-    _todayEventUseCase.call(currentDateInFormatted, selectedEvent);
-  }
-
   Future<void> deleteEvent(EventEntity selectedEvent) async {
+    navigatorKey.currentContext?.loaderOverlay.show();
     var res = await _deleteEventUseCase.call(selectedEvent.id!);
     res.fold((events) {
-      emit(EventsStateLoading());
-      Future.delayed(const Duration(seconds: 1));
-      emit(EventsStateLoaded(events));
-    }, (error) {});
-  }
-
-  void onCompleteEvent(){
-    // eventToUpdate
-    //   ..status = EventStatus.completed.name
-    //   ..endDateTime = DateTime.now().millisecondsSinceEpoch;
-    // context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-  }
-
-  void onSkipEvent(){
-
-  }
-
-  void onInProgressEvent(){
-
+      navigatorKey.currentContext?.loaderOverlay.hide();
+      emit(ExistingEventsStateLoaded(events));
+    }, (error) {
+      navigatorKey.currentContext?.loaderOverlay.hide();
+    });
   }
 }

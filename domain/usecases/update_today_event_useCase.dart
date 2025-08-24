@@ -4,6 +4,7 @@ import 'package:sample_latest/features/daily_tracker/shared/models/profile_execu
 
 import '../../../../analytics_exception_handler/exception_handler.dart';
 import '../../shared/params/today_event_update_param.dart';
+import '../../shared/utils/event_sorter_converter.dart';
 import '../entities/event_entity.dart';
 import '../repository/events_repository.dart';
 
@@ -14,7 +15,7 @@ class UpdateTodayEventUseCase {
 
   final ProfileExecutedTask profileExecutedTask;
 
-  Future<Either<ErrorDetails, bool>> call(
+  Future<Either<ErrorDetails, List<EventEntity>>> call(
       String date, EventEntity event) async {
     try {
       var params = TodayEventParam(profileExecutedTask.profileId, event, date);
@@ -23,8 +24,13 @@ class UpdateTodayEventUseCase {
       if (index != -1) {
         profileExecutedTask.todayEvents[index] = event;
       }
+
       var status = await _eventRepositoryImpl.updateTodayEvents(params);
-      return Right(status);
+
+      var todayEvents = EventSortHelper().getTodaySortedEvent(profileExecutedTask.todayEvents);
+      profileExecutedTask.todayEvents = todayEvents;
+
+      return Right(todayEvents);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));
     }

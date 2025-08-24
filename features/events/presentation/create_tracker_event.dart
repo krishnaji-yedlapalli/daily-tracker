@@ -8,14 +8,15 @@ import 'package:sample_latest/features/daily_tracker/data/model/action_event.dar
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 import 'package:sample_latest/core/widgets/custom_dropdown.dart';
 import 'package:sample_latest/core/widgets/text_field.dart';
-import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/events_cubit.dart';
+import 'package:sample_latest/features/daily_tracker/features/events/presentation/cubit/today_events_cubit.dart';
 
 import '../../../domain/entities/event_entity.dart';
+import 'cubit/existing_events_cubit.dart';
 
 class CreateDailyTrackerEvent extends StatefulWidget {
   final EventEntity? event;
-  final BuildContext parentContext;
-  const CreateDailyTrackerEvent(this.parentContext, {this.event, super.key});
+  final void Function(EventEntity)? onCreateOrUpdateEvent;
+  const CreateDailyTrackerEvent({super.key, this.event, this.onCreateOrUpdateEvent, });
 
   @override
   State<CreateDailyTrackerEvent> createState() =>
@@ -294,22 +295,22 @@ class _CreateDailyTrackerEventState extends State<CreateDailyTrackerEvent>
           var selectedDateTime =
               mergeDateTimeAndTimeOfDay(selectedDate!, selectedTime!);
 
-          widget.parentContext
-              .read<EventsCubit>()
-              .createOrUpdateEvent(EventEntity(
-                id: widget.event?.id,
-                eventType: selectedEvent.name,
-                title: titleCtrl.text.trim(),
-                description: descriptionCtrl.text.trim(),
-                createdDate: widget.event?.createdDate ??
-                    DateTime.now().millisecondsSinceEpoch,
-                selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
-                actionCheckList: actions
-                    .map(
-                        (action) => ActionEventModel(action.text.trim(), false))
-                    .toList(),
-                updatedDate: DateTime.now().millisecondsSinceEpoch,
-              ));
+          final event = EventEntity(
+            id: widget.event?.id,
+            eventType: selectedEvent.name,
+            title: titleCtrl.text.trim(),
+            description: descriptionCtrl.text.trim(),
+            createdDate: widget.event?.createdDate ??
+                DateTime.now().millisecondsSinceEpoch,
+            selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
+            actionCheckList: actions
+                .map(
+                    (action) => ActionEventModel(action.text.trim(), false))
+                .toList(),
+            updatedDate: DateTime.now().millisecondsSinceEpoch,
+          );
+
+          widget.onCreateOrUpdateEvent?.call(event);
           GoRouter.of(context).pop();
         }
         break;

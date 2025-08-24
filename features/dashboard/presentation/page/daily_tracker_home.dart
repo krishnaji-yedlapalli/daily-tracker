@@ -20,6 +20,7 @@ import 'package:sample_latest/core/utils/enums_type_def.dart';
 import '../../../../../../core/device/enums/device_enums.dart';
 import '../../../../../../core/device/widgets/adaptive_layout_builder.dart';
 import '../../../../domain/entities/event_entity.dart';
+import '../../../../presentation/screens/today_events_page.dart';
 import '../widgets/time_of_day_message.dart';
 import '../../../greetings/presentation/cubit/check_in_status_cubit.dart';
 
@@ -173,7 +174,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
             controller: controller,
           ),
           if (isCheckedIn)
-            Positioned(top: 60, left:16, right: 16, bottom: 10, child: TodayEventsView(events))
+            Positioned(top: 60, left:16, right: 16, bottom: 10, child: TodayEventsPage(events))
         ],
       ),
     );
@@ -191,7 +192,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   void onCreateOfEvent(BuildContext context) {
-    adaptiveDialog(context, CreateDailyTrackerEvent(context));
+    adaptiveDialog(context, const CreateDailyTrackerEvent());
   }
 
   void onCheckIn() async {
