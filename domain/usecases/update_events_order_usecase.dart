@@ -1,0 +1,20 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:sample_latest/analytics_exception_handler/exception_handler.dart';
+import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
+import 'package:sample_latest/features/daily_tracker/domain/repository/events_repository.dart';
+
+import '../../../../core/data/utils/service_enums_typedef.dart';
+
+class UpdateEventsOrderUseCase {
+  final EventsRepository repository;
+
+  UpdateEventsOrderUseCase(this.repository);
+
+  Future<Either<List<EventEntity>, ErrorDetails>> call(List<EventEntity> events) async {
+    try {
+      return Left(await repository.updateEventList(events));
+    } catch (e, s) {
+      return Right(ExceptionHandler().handleException(e, s));
+    }
+  }
+}

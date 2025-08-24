@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sample_latest/core/common/logger/debug_log.dart';
+import 'package:sample_latest/core/device/config/device_configurations.dart';
+import 'package:sample_latest/core/device/widgets/responsive_widgets.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_widgets_mixin.dart';
@@ -104,21 +106,16 @@ class _TodayEventsViewState extends State<TodayEventsView>
 
   @override
   Widget build(BuildContext context) {
-    var size = MediaQuery.of(context).size;
     return AdaptiveLayoutBuilder(
-      builder: (context, deviceType) => SizedBox(
-        height: size.height - 150,
-        width: size.width - 30,
-        child: Row(
+      builder: (context, deviceType) => Row(
           children: [
             Expanded(
+              flex: 5,
               child: Column(
                 children: [
-                  Container(
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text('Today Events',
-                        style: Theme.of(context).textTheme.titleLarge),
+                  Padding(
+                    padding: DeviceConfiguration.getResponsivePadding(base: 8.0),
+                    child: const ResponsiveTitle('Today Events', fontWeight: FontWeight.bold, baseFontSize: 14,),
                   ),
                   Expanded(
                     child: Column(
@@ -157,7 +154,7 @@ class _TodayEventsViewState extends State<TodayEventsView>
             ),
             if (widget.todayEvents.isNotEmpty)
               Expanded(
-                flex: 2,
+                flex: 7,
                 child: ValueListenableBuilder<int>(
                   valueListenable: _tabChangeNotifier,
                   builder: (context, tabIndex, child) {
@@ -182,7 +179,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
               )
           ],
         ),
-      ),
     );
   }
 
@@ -222,6 +218,9 @@ class _TodayEventsViewState extends State<TodayEventsView>
         context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
         break;
     }
+    setState(() {
+
+    });
   }
 
   void onSelectionOfEvent(int index) {

@@ -117,35 +117,35 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
     );
   }
 
-  void onDeleteOrEditOrComplete(EventActionType actionType) {
-    if (selectedIndex < 0 || selectedIndex >= _items.length) return;
-
-    var eventToUpdate = _items[selectedIndex];
-
-    switch (actionType) {
-      case EventActionType.edit:
-        adaptiveDialog(context,
-            CreateDailyTrackerEvent(context, event: eventToUpdate));
-        break;
-      case EventActionType.completed:
-        eventToUpdate
-          ..status = EventStatus.completed.name
-          ..endDateTime = DateTime.now().millisecondsSinceEpoch;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
-      case EventActionType.skip:
-        eventToUpdate.status = EventStatus.skip.name;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
-      case EventActionType.inProgress:
-        eventToUpdate
-          ..status = EventStatus.inProgress.name
-          ..startDateTime = DateTime.now().millisecondsSinceEpoch;
-        context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
-        break;
-    }
-    setState(() {});
-  }
+  // void onDeleteOrEditOrComplete(EventActionType actionType) {
+  //   if (selectedIndex < 0 || selectedIndex >= _items.length) return;
+  //
+  //   var eventToUpdate = _items[selectedIndex];
+  //
+  //   switch (actionType) {
+  //     case EventActionType.edit:
+  //       adaptiveDialog(context,
+  //           CreateDailyTrackerEvent(context, event: eventToUpdate));
+  //       break;
+  //     case EventActionType.completed:
+  //       eventToUpdate
+  //         ..status = EventStatus.completed.name
+  //         ..endDateTime = DateTime.now().millisecondsSinceEpoch;
+  //       context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+  //       break;
+  //     case EventActionType.skip:
+  //       eventToUpdate.status = EventStatus.skip.name;
+  //       context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+  //       break;
+  //     case EventActionType.inProgress:
+  //       eventToUpdate
+  //         ..status = EventStatus.inProgress.name
+  //         ..startDateTime = DateTime.now().millisecondsSinceEpoch;
+  //       context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+  //       break;
+  //   }
+  //   setState(() {});
+  // }
 
   void onSelectionOfEvent(int index) {
     setState(() {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sample_latest/core/device/config/device_configurations.dart';
 
 import '../../../../../../core/device/widgets/buttons/adaptive_responsive_button.dart';
 
@@ -40,7 +41,7 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
     _rectAnimation = RectTween(
-      begin: Rect.fromLTWH(size.width / 2 - 100, 20, 300, 50),
+      begin: Rect.fromLTWH(size.width / 2 - 100, 5, 300, 50),
       end: Rect.fromLTWH(widget.position.left, widget.position.top,
           widget.textSizeDetails.width, widget.textSizeDetails.height),
     ).animate(CurvedAnimation(
@@ -55,8 +56,9 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
               rect: _rectAnimation.value!,
               child: _rectAnimation.value!.top > 100
                   ? Text(widget.title,
-                      style: Theme.of(context).textTheme.displayLarge?.apply(
-                          fontSizeDelta: 25,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                          fontSize: DeviceConfiguration.getResponsiveFontSize(40),
                           color: Colors.white,
                           fontFamily: GoogleFonts.notoSerif().fontFamily))
                   : Container(
@@ -65,6 +67,7 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
                       child: AdaptiveResponsiveButton(
                           key: widget.buttonKey,
                           onPressed: widget.onSettingsTap,
+                          baseFontSize: 14,
                           text: 'Settings',
                           icon:  Icons.settings)));
         });

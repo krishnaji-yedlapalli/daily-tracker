@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/device/widgets/buttons/buttons.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 
@@ -23,9 +24,11 @@ class CheckInBtnState extends State<CheckInBtn> {
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+    final checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(100);
+
     _rectAnimation = RectTween(
-      begin: Rect.fromLTWH(size.width - 170, 20, 150, 50),
-      end: Rect.fromLTWH(widget.position.left, widget.position.top, 150, 150),
+      begin: Rect.fromLTWH(size.width - 170, 5, 150, 50),
+      end: Rect.fromLTWH(widget.position.left, widget.position.top, checkInButtonSize, checkInButtonSize),
     ).animate(CurvedAnimation(
       parent: widget.controller,
       curve: Curves.easeInOut,
@@ -41,7 +44,7 @@ class CheckInBtnState extends State<CheckInBtn> {
                       color: Colors.lightGreenAccent,
                       delay: const Duration(milliseconds: 300),
                       repeat: true,
-                      minRadius: 75,
+                      minRadius: checkInButtonSize / 2,
                       ripplesCount: 6,
                       duration: const Duration(milliseconds: 6 * 300),
                       child: InkResponse(
@@ -51,8 +54,8 @@ class CheckInBtnState extends State<CheckInBtn> {
                                 color: Colors.white, shape: BoxShape.circle),
                             child: Image.asset(
                               'asset/daily_tracker/daily_tracker_check_in.png',
-                              height: 150,
-                              width: 150,
+                              height: checkInButtonSize,
+                              width: checkInButtonSize,
                             )),
                       ),
                     )
@@ -61,7 +64,9 @@ class CheckInBtnState extends State<CheckInBtn> {
                     child: AdaptiveResponsiveButton(
                         onPressed: widget.callback,
                         text: 'Events',
-                        icon: Icons.event,),
+                        icon: Icons.event,
+                        baseFontSize: 14,
+                    ),
                   ));
         });
   }

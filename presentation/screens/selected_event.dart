@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
 import 'package:sample_latest/core/mixins/helper_methods.dart';
 import 'package:sample_latest/features/daily_tracker/data/model/action_event.dart';
@@ -83,9 +84,11 @@ class _SelectedEventViewState extends State<SelectedEventView>
   }
 
   Widget _buildDetails() {
-    var labelStyle = const TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
+    // var labelStyle = const TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
+    //
+    // var valueStyle = const TextStyle(fontSize: 16, fontWeight: FontWeight.w300);
 
-    var valueStyle = const TextStyle(fontSize: 16, fontWeight: FontWeight.w300);
+    const baseFontSize = 14.0;
 
     return Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -96,25 +99,26 @@ class _SelectedEventViewState extends State<SelectedEventView>
       },
       children: [
         TableRow(children: [
-          const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: ResponsiveSubtitle('Title', fontWeight: FontWeight.w600,)),
+          const ResponsiveSubtitle('Title', fontWeight: FontWeight.w600,baseFontSize: baseFontSize,),
           const Text(':'),
           ResponsiveText(widget.selectedEvent.title)
         ]),
         TableRow(children: [
-          const ResponsiveSubtitle('Description', fontWeight: FontWeight.w600,),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 5),
+            child: ResponsiveSubtitle('Description', fontWeight: FontWeight.w600, baseFontSize: baseFontSize,),
+          ),
           const Text(':'),
           ResponsiveText(widget.selectedEvent.description,)
         ]),
         if (eventStatus == EventStatus.completed)
           TableRow(children: [
-            Text('Duration', style: labelStyle),
+            const ResponsiveSubtitle('Duration', fontWeight: FontWeight.w600, baseFontSize: baseFontSize,),
             const Text(':'),
-            Text(
+            ResponsiveText(
                 durationBetweenTwoDates(widget.selectedEvent.startDateTime,
                     widget.selectedEvent.endDateTime),
-                style: valueStyle)
+                )
           ]),
       ],
     );
@@ -142,11 +146,12 @@ class _SelectedEventViewState extends State<SelectedEventView>
 
   Widget _buildStartAndEnd() {
     var color = rippleColor;
+    final timerButtonSize = DeviceConfiguration.getResponsiveIconSize(120);
     return RippleAnimation(
       color: color,
       delay: const Duration(milliseconds: 300),
       repeat: true,
-      minRadius: 75,
+      minRadius: timerButtonSize / 2,
       ripplesCount: 6,
       duration: const Duration(milliseconds: 6 * 300),
       child: ColoredBox(
@@ -154,8 +159,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
         child: InkResponse(
           onTap: onTimerStartOrStop,
           child: Container(
-              height: 150,
-              width: 150,
+              height: timerButtonSize,
+              width: timerButtonSize,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                   color: Colors.white, shape: BoxShape.circle),
@@ -169,9 +174,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
                   spacing: 10,
                   children: [
                     _buildTimer(),
-                    Text(eventStatusTitle,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold))
+                    ResponsiveSubtitle(eventStatusTitle,
+                        fontWeight: FontWeight.bold)
                   ],
                 ),
               )),
@@ -188,9 +192,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
           final value = snap.data!;
           final displayTime = StopWatchTimer.getDisplayTime(value,
               hours: false, milliSecond: false);
-          return Text(displayTime,
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w600));
+          return ResponsiveSubtitle(displayTime,
+              fontWeight: FontWeight.w600);
         });
   }
 
@@ -198,25 +201,30 @@ class _SelectedEventViewState extends State<SelectedEventView>
     var isIgnore =
         eventStatus == EventStatus.completed || eventStatus == EventStatus.skip;
 
+    const baseFontSize = 12.0;
+
     return Wrap(
       spacing: 10,
       children: [
-        ElevatedButton.icon(
+        AdaptiveResponsiveButton(
             onPressed:
                 isIgnore ? null : () => widget.callBack(EventActionType.skip),
-            label: const Text('Skip'),
-            icon: const Icon(Icons.delete)),
-        ElevatedButton.icon(
+            text: 'Skip',
+            baseFontSize: baseFontSize,
+            icon: Icons.delete),
+        AdaptiveResponsiveButton(
             onPressed:
                 isIgnore ? null : () => widget.callBack(EventActionType.edit),
-            label: const Text('Edit'),
-            icon: const Icon(Icons.edit)),
-        ElevatedButton.icon(
+            text: 'Edit',
+            baseFontSize: baseFontSize,
+            icon: Icons.edit),
+        AdaptiveResponsiveButton(
             onPressed: isIgnore
                 ? null
                 : () => widget.callBack(EventActionType.completed),
-            label: const Text('Complete'),
-            icon: const Icon(Icons.disc_full)),
+            text: 'Complete',
+            baseFontSize: baseFontSize,
+            icon: Icons.disc_full),
       ],
     );
   }
@@ -235,7 +243,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
         widget.selectedEvent.status = EventStatus.inProgress.name;
       });
       widget.callBack(EventActionType.inProgress);
-    } else {
+    } else if(eventStatus == EventStatus.inProgress) {
       _stopWatchTimer.onStopTimer();
       setState(() {
         eventStatus = EventStatus.completed;

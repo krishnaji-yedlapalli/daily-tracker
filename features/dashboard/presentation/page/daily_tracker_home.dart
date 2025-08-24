@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sample_latest/core/common/logger/debug_log.dart';
+import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/loaders.dart';
 import 'package:sample_latest/features/daily_tracker/core/daily_tracker_router_module.dart';
@@ -62,10 +63,10 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       floatingActionButton: BlocBuilder<CheckInStatusCubit, CheckInStatusState>(
         builder: (context, state) {
           if (state is CheckInStatusWithChecked) {
-            return FloatingActionButton.extended(
+            return FloatingActionButton.small(
                 onPressed: () => onCreateOfEvent(context),
-                label: const Text('Create Event'),
-                icon: const Icon(Icons.add));
+                // : const Text('Create Event'),
+                child: const Icon(Icons.add));
           }
           return FloatingActionButton(
             key: _fabKey,
@@ -110,8 +111,8 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: greetingText,
-        style: Theme.of(context).textTheme.displayLarge?.apply(
-            fontSizeDelta: 25,
+        style: Theme.of(context).textTheme.displayLarge?.copyWith(
+            fontSize: DeviceConfiguration.getResponsiveFontSize(40),
             color: Colors.white,
             fontFamily: GoogleFonts.notoSerif().fontFamily),
       ),
@@ -122,10 +123,12 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     textPainter.layout(maxWidth: double.infinity);
 
     double timerHeight = 200;
-    double checkInHeight = 150;
     double textInHeight = textPainter.size.height;
 
-    var totalHeight = timerHeight + checkInHeight + textInHeight + 20;
+    var clockSize = DeviceConfiguration.getResponsiveIconSize(130);
+    var checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(150);
+
+    var totalHeight = timerHeight + checkInButtonSize + textInHeight + 20;
     var size = MediaQuery.of(context).size;
     var firstItemTopPosition = (size.height - totalHeight) / 2;
 
@@ -143,10 +146,11 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
         children: [
           DailyTrackerDigitalClock(
             position: (
-              top: firstItemTopPosition,
-              left: size.width / 2 - checkInHeight / 2,
+              top: 50,
+              left: (size.width / 2) - (clockSize / 2),
             ),
             controller: controller,
+            clockSize: clockSize,
           ),
           TimeOfDayMessage(
             title: greetingText,
@@ -163,13 +167,13 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
           CheckInBtn(
             position: (
               top: firstItemTopPosition + timerHeight + textInHeight + 20,
-              left: (size.width / 2) - (150 / 2)
+              left: (size.width / 2) - (checkInButtonSize / 2)
             ),
             callback: isCheckedIn ? showEvents : onCheckIn,
             controller: controller,
           ),
           if (isCheckedIn)
-            Positioned(top: 100, left:16, child: TodayEventsView(events))
+            Positioned(top: 60, left:16, right: 16, bottom: 10, child: TodayEventsView(events))
         ],
       ),
     );

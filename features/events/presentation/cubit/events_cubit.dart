@@ -87,4 +87,19 @@ class EventsCubit extends Cubit<EventsState> with DateFormats {
       emit(EventsStateLoaded(events));
     }, (error) {});
   }
+
+  void onCompleteEvent(){
+    // eventToUpdate
+    //   ..status = EventStatus.completed.name
+    //   ..endDateTime = DateTime.now().millisecondsSinceEpoch;
+    // context.read<EventsCubit>().updateTodayEventDetails(eventToUpdate);
+  }
+
+  void onSkipEvent(){
+
+  }
+
+  void onInProgressEvent(){
+
+  }
 }
