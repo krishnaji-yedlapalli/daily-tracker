@@ -79,8 +79,13 @@ class EventListItem extends StatelessWidget with DateFormats {
 
   bool _isTimeCrossed(EventEntity event) {
     if (event.selectedDateTime == 0) return false;
-    return DateTime.now()
-        .isAfter(DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime));
+
+    final now = DateTime.now();
+    final eventDateTime = DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
+
+    // This expression will be 'true' if the current time of day is after the event's time of day.
+     bool isTimePassed = (now.hour * 60 + now.minute) > (eventDateTime.hour * 60 + eventDateTime.minute);
+    return false;
   }
 
   ({String label, Color borderColor, Color bgColor}) _geStatus(String status,

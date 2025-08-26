@@ -69,8 +69,8 @@ class DailyTrackerInjectionModule {
       ..registerFactory<AuthUseCase>(() => AuthUseCase(injector(), injector()))
       ..registerFactory<ProfilesUseCase>(
           () => ProfilesUseCase(injector(), injector()))
-      ..registerFactory<EventsUseCase>(
-          () => EventsUseCase(injector(), injector()))
+      ..registerFactory<ExistingEventsUseCase>(
+          () => ExistingEventsUseCase(injector(), injector()))
       ..registerFactory<PerformUserCheckInUseCase>(
           () => PerformUserCheckInUseCase(injector(), injector()))
       ..registerFactory<CheckInStatusUseCase>(
@@ -83,8 +83,8 @@ class DailyTrackerInjectionModule {
           () => CreateOrEditProfileUseCase(injector(), injector()))
       ..registerFactory<DeleteEventUseCase>(
           () => DeleteEventUseCase(injector(), injector()))
-          ..registerFactory<UpdateEventsOrderUseCase>(
-          () => UpdateEventsOrderUseCase(injector(),),
+          ..registerFactory<UpdateExitingEventsOrderUseCase>(
+          () => UpdateExitingEventsOrderUseCase(injector(), injector<ProfileExecutedTask>()),
       );
   }
 
@@ -96,13 +96,10 @@ class DailyTrackerInjectionModule {
       ..registerFactory<CheckInStatusCubit>(
           () => CheckInStatusCubit(injector(), injector(), injector()))
       ..registerFactory<ExistingEventsCubit>(
-              () => ExistingEventsCubit(injector<EventsUseCase>(), injector<CreateUpdateEventUseCase>(), injector<DeleteEventUseCase>(), injector<UpdateEventsOrderUseCase>()))
+              () => ExistingEventsCubit(injector<ExistingEventsUseCase>(), injector<CreateUpdateEventUseCase>(), injector<DeleteEventUseCase>(), injector<UpdateExitingEventsOrderUseCase>()))
       ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
-              injector<EventsUseCase>(),
-              injector<CreateUpdateEventUseCase>(),
-              injector<UpdateTodayEventUseCase>(),
-              injector<DeleteEventUseCase>(), injector<UpdateEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>()))
+              injector<UpdateExitingEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector()));
   }
@@ -138,7 +135,7 @@ class DailyTrackerInjectionModule {
     injector
       ..unregister<AuthUseCase>()
       ..unregister<ProfilesUseCase>()
-      ..unregister<EventsUseCase>()
+      ..unregister<ExistingEventsUseCase>()
       ..unregister<PerformUserCheckInUseCase>()
       ..unregister<CheckInStatusUseCase>()
       ..unregister<CreateUpdateEventUseCase>()

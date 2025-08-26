@@ -22,7 +22,7 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
 
   final PerformUserCheckInUseCase performUserCheckInUseCase;
 
-  final EventsUseCase eventsUseCase;
+  final ExistingEventsUseCase eventsUseCase;
 
   void getCheckInStatus() async {
     emit(const CheckInStatusLoading());
@@ -52,10 +52,10 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
     });
   }
 
-  void updateEvents(List<EventEntity> events) async {
-    var list = events
-        .map<EventEntity>((e) => EventEntity.fromJson(e.toJson()))
-        .toList();
-    emit(CheckInStatusWithChecked(list));
-  }
+  // void updateEvents(List<EventEntity> events) async {
+  //   var list = events
+  //       .map<EventEntity>((e) => EventEntity.fromJson(e.toJson()))
+  //       .toList();
+  //   emit(CheckInStatusWithChecked(list));
+  // }
 }

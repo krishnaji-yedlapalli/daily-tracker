@@ -15,20 +15,16 @@ import '../../../greetings/presentation/cubit/check_in_status_cubit.dart';
 part 'existing_events_state.dart';
 
 class ExistingEventsCubit extends Cubit<ExistingEventsState> with DateFormats {
-
-  final EventsUseCase eventsUseCase;
+  final ExistingEventsUseCase eventsUseCase;
 
   final CreateUpdateEventUseCase _createUpdateEventUseCase;
 
   final DeleteEventUseCase _deleteEventUseCase;
 
-  final UpdateEventsOrderUseCase _updateEventsOrderUseCase;
+  final UpdateExitingEventsOrderUseCase _updateEventsOrderUseCase;
 
-  ExistingEventsCubit(
-      this.eventsUseCase,
-      this._createUpdateEventUseCase,
-      this._deleteEventUseCase,
-      this._updateEventsOrderUseCase)
+  ExistingEventsCubit(this.eventsUseCase, this._createUpdateEventUseCase,
+      this._deleteEventUseCase, this._updateEventsOrderUseCase)
       : super(ExistingEventsStateLoading());
 
   Future<void> loadEventsBasedOnTheProfile() async {
@@ -37,11 +33,11 @@ class ExistingEventsCubit extends Cubit<ExistingEventsState> with DateFormats {
     var res = await eventsUseCase.call();
 
     res.fold(
-          (failure) {
+      (failure) {
         // Handle the left (error) case here
         // emit(CheckInStatusFailed(failure.message));
       },
-          (events) {
+      (events) {
         emit(ExistingEventsStateLoaded(events));
       },
     );
@@ -60,12 +56,22 @@ class ExistingEventsCubit extends Cubit<ExistingEventsState> with DateFormats {
   }
 
   void updateEventsOrder(List<EventEntity> events) async {
+    ///set rank
+    for (var i = 0; i < events.length; i++) {
+      events[i].rank = i;
+    }
+
     var res = await _updateEventsOrderUseCase.call(events);
     res.fold(
-          (updatedEvents) {
+      (updatedEvents) {
+        updatedEvents.sort((a, b) {
+          final aRank = a.rank ?? 999999;
+          final bRank = b.rank ?? 999999;
+          return aRank.compareTo(bRank);
+        });
         emit(ExistingEventsStateLoaded(updatedEvents));
       },
-          (failure) {
+      (failure) {
         print(failure);
         // loadEventsBasedOnTheProfile(); // Revert on failure
       },

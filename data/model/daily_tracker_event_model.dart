@@ -10,7 +10,7 @@ part 'daily_tracker_event_model.g.dart';
 class DailyTrackerEventModel {
   DailyTrackerEventModel(this.id, this.eventType, this.title, this.description,
       this.createdDate, this.selectedDateTime, this.actionCheckList,
-      {this.updatedDate, this.startDateTime, this.endDateTime});
+      {this.updatedDate, this.startDateTime, this.endDateTime, this.rank});
 
   @JsonKey(required: true)
   final String id;
@@ -34,6 +34,8 @@ class DailyTrackerEventModel {
 
   int? endDateTime;
 
+  int? rank;
+
   String status = EventStatus.pending.name;
 
   factory DailyTrackerEventModel.fromJson(Map<String, dynamic> json) =>
@@ -54,6 +56,7 @@ class DailyTrackerEventModel {
       startDateTime: startDateTime,
       endDateTime: endDateTime,
       status: status,
+      rank: rank
     );
   }
 }

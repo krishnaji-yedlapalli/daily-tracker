@@ -25,6 +25,7 @@ DailyTrackerEventModel _$DailyTrackerEventModelFromJson(
     updatedDate: json['updatedDate'] as int?,
     startDateTime: json['startDateTime'] as int?,
     endDateTime: json['endDateTime'] as int?,
+    rank: json['rank'] as int?,
   )..status = json['status'] as String;
 }
 
@@ -42,5 +43,6 @@ Map<String, dynamic> _$DailyTrackerEventModelToJson(
           instance.actionCheckList.map((action) => action.toJson()).toList(),
       'startDateTime': instance.startDateTime,
       'endDateTime': instance.endDateTime,
+      'rank': instance.rank,
       'status': instance.status,
     };

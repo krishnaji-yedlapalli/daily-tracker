@@ -7,8 +7,8 @@ import '../../../../core/data/utils/service_enums_typedef.dart';
 import '../../shared/models/profile_executed_task.dart';
 import '../../shared/utils/event_sorter_converter.dart';
 
-class EventsUseCase {
-  EventsUseCase(this._repository, this._profileExecutedTask);
+class ExistingEventsUseCase {
+  ExistingEventsUseCase(this._repository, this._profileExecutedTask);
 
   final EventsRepository _repository;
 
@@ -19,9 +19,10 @@ class EventsUseCase {
       var events = await _repository
           .fetchEventsBasedOnProfile(_profileExecutedTask.profileId);
 
-      var todayEvents = EventSortHelper().getTodaySortedEvent(events);
-      _profileExecutedTask.todayEvents = todayEvents;
-      return Right(todayEvents);
+      var existingEvents = EventSortHelper().getTodaySortedEvent(events,);
+
+      _profileExecutedTask.userEvents = existingEvents;
+      return Right(existingEvents);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));
     }

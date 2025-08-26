@@ -46,7 +46,7 @@ class EventRepositoryImpl implements EventsRepository {
   }
 
   @override
-  Future<bool> updateTodayEvents(TodayEventParam params) async {
+  Future<bool> updateTodayEvent(TodayEventParam params) async {
     var body = {params.event.id: params.event.toJson()};
 
     var response = await _baseService.makeRequest(
@@ -75,11 +75,11 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<List<EventEntity>> updateEventList(
-      List<EventEntity> events) async {
+     String profileId, List<EventEntity> events) async {
     var body =  { for (var event in events) event.id : event.toJson() };
 
     var response = await _baseService.makeRequest(
-        url: '${Urls.events}.json', body: body, method: RequestType.patch);
+        url: '${Urls.events}/${_sessionManager.accountId}/$profileId.json', body: body, method: RequestType.patch);
     if (response != null && response is Map && response.keys.isNotEmpty) {
       events = response.entries
           .map<EventEntity>(

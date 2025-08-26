@@ -4,7 +4,7 @@ import '../../../../core/utils/enums_type_def.dart';
 import '../../domain/entities/event_entity.dart';
 
 class EventSortHelper with HelperMethods, DateFormats {
-  List<EventEntity> getTodaySortedEvent(List<EventEntity> events) {
+  List<EventEntity> getTodaySortedEvent(List<EventEntity> events,) {
     var todayEvents = <EventEntity>[];
 
     try {
@@ -40,6 +40,12 @@ class EventSortHelper with HelperMethods, DateFormats {
         }
       }
     } catch (e) {}
+
+    todayEvents.sort((a, b) {
+      final aRank = a.rank ?? 999999;
+      final bRank = b.rank ?? 999999;
+      return aRank.compareTo(bRank);
+    });
 
     todayEvents.sort((a, b) {
       final aIndex =

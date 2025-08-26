@@ -34,6 +34,7 @@ class PerformUserCheckInUseCase with DateFormats {
       var params = UserCheckInParams(
           profileExecutedTask.profileId, events, currentDateInFormatted);
       var res = await _checkInStatusRepository.submitUserCheckIn(params);
+      profileExecutedTask.todayEvents = events;
       return const Right(true);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));

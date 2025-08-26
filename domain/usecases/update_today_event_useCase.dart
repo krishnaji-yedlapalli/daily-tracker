@@ -25,7 +25,7 @@ class UpdateTodayEventUseCase {
         profileExecutedTask.todayEvents[index] = event;
       }
 
-      var status = await _eventRepositoryImpl.updateTodayEvents(params);
+      var status = await _eventRepositoryImpl.updateTodayEvent(params);
 
       var todayEvents = EventSortHelper().getTodaySortedEvent(profileExecutedTask.todayEvents);
       profileExecutedTask.todayEvents = todayEvents;
