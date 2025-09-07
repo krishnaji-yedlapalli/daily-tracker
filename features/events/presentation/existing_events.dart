@@ -120,8 +120,10 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
   }
 
   void onCreateOrUpdateEvent(BuildContext context, EventEntity event) async {
-    // final todayTrackerCubit = context.read<TodayEventsCubit>();
-    await context.read<ExistingEventsCubit>().createOrUpdateEvent(event);
-    // todayTrackerCubit.updateEvents();
+   final updatedEvent = await context.read<ExistingEventsCubit>().createOrUpdateEvent(event);
+    if(updatedEvent != null) {
+      final todayTrackerCubit = widget.parentContext.read<TodayEventsCubit>();
+      todayTrackerCubit.addNewEvent(updatedEvent);
+    }
   }
 }

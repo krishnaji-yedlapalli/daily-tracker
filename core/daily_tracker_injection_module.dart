@@ -22,6 +22,7 @@ import '../data/repository/checkIn_status_repo_impl.dart';
 import '../domain/repository/authRepository.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
+import '../domain/usecases/add_new_event_to_today_events_usecase.dart';
 import '../domain/usecases/check_in_status_useCase.dart';
 import '../domain/usecases/update_events_order_usecase.dart';
 import '../domain/usecases/users_useCase.dart';
@@ -84,7 +85,9 @@ class DailyTrackerInjectionModule {
       ..registerFactory<DeleteEventUseCase>(
           () => DeleteEventUseCase(injector(), injector()))
           ..registerFactory<UpdateExitingEventsOrderUseCase>(
-          () => UpdateExitingEventsOrderUseCase(injector(), injector<ProfileExecutedTask>()),
+          () => UpdateExitingEventsOrderUseCase(injector(), injector<ProfileExecutedTask>()))
+            ..registerFactory<AddNewEventToTodayEventUseCase>(
+                  () => AddNewEventToTodayEventUseCase(injector(), injector<ProfileExecutedTask>()),
       );
   }
 
@@ -99,7 +102,7 @@ class DailyTrackerInjectionModule {
               () => ExistingEventsCubit(injector<ExistingEventsUseCase>(), injector<CreateUpdateEventUseCase>(), injector<DeleteEventUseCase>(), injector<UpdateExitingEventsOrderUseCase>()))
       ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
-              injector<UpdateExitingEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>()))
+              injector<UpdateExitingEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>(), injector<AddNewEventToTodayEventUseCase>()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector()));
   }

@@ -9,7 +9,7 @@ import 'package:sample_latest/global_variables.dart';
 
 import '../../../../../../core/mixins/date_formats.dart';
 import '../../../../../../core/utils/enums_type_def.dart';
-import '../../../../domain/usecases/create_update_event_usecase.dart';
+import '../../../../domain/usecases/add_new_event_to_today_events_usecase.dart';
 import '../../../../domain/usecases/update_today_event_useCase.dart';
 
 part 'today_event_cubit_state.dart';
@@ -20,9 +20,12 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
 
   final UpdateTodayEventUseCase _updateTodayEventUseCase;
 
+  final AddNewEventToTodayEventUseCase _addNewEventToTodayEventUseCase;
+
   TodayEventsCubit(
       this._updateEventsOrderUseCase,
       this._updateTodayEventUseCase,
+      this._addNewEventToTodayEventUseCase,
       )
       : super(TodayEventsStateLoading());
 
@@ -40,6 +43,15 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
       navigatorKey.currentContext?.loaderOverlay.hide();
     }, (events) {
       navigatorKey.currentContext?.loaderOverlay.hide();
+      final segregatedEvents = _categorizedEvents(events);
+      emit(TodayEventsStateLoaded(events: events, categorizedEvents: segregatedEvents));    });
+  }
+
+  void addNewEvent(EventEntity event) async {
+    var res = await _addNewEventToTodayEventUseCase.call(currentDateInFormatted,event);
+    res.fold((failure) {
+      print(failure);
+    }, (events) {
       final segregatedEvents = _categorizedEvents(events);
       emit(TodayEventsStateLoaded(events: events, categorizedEvents: segregatedEvents));    });
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -43,16 +45,21 @@ class ExistingEventsCubit extends Cubit<ExistingEventsState> with DateFormats {
     );
   }
 
-  Future<void> createOrUpdateEvent(EventEntity event) async {
+  Future<EventEntity?> createOrUpdateEvent(EventEntity event) async {
+    final completer = Completer<EventEntity?>();
     navigatorKey.currentContext?.loaderOverlay.show();
     var res = await _createUpdateEventUseCase.call(event);
     res.fold((failure) {
       navigatorKey.currentContext?.loaderOverlay.hide();
+      completer.complete();
       print(failure);
     }, (e) {
+      completer.complete(e.updatedEvent);
       navigatorKey.currentContext?.loaderOverlay.hide();
       emit(ExistingEventsStateLoaded(e.userEvents));
     });
+
+    return await completer.future;
   }
 
   void updateEventsOrder(List<EventEntity> events) async {
