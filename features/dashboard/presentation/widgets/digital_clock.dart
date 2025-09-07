@@ -8,7 +8,10 @@ class DailyTrackerDigitalClock extends StatefulWidget {
   final double clockSize;
 
   const DailyTrackerDigitalClock(
-      {super.key, required this.position, required this.controller, required this.clockSize});
+      {super.key,
+      required this.position,
+      required this.controller,
+      required this.clockSize});
 
   @override
   State<DailyTrackerDigitalClock> createState() =>
@@ -23,14 +26,14 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
   void initState() {
     _rectAnimation = RectTween(
       begin: const Rect.fromLTWH(50, 5, 100, 50),
-      end: Rect.fromLTWH(widget.position.left, widget.position.top, widget.clockSize, widget.clockSize),
+      end: Rect.fromLTWH(widget.position.left, widget.position.top,
+          widget.clockSize, widget.clockSize),
     ).animate(CurvedAnimation(
       parent: widget.controller,
       curve: Curves.easeInOut,
     ));
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {

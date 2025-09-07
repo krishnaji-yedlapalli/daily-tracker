@@ -7,13 +7,11 @@ import 'package:sample_latest/features/daily_tracker/data/repository/events_repo
 import 'package:sample_latest/features/daily_tracker/data/repository/profiles_repo_impl.dart';
 import 'package:sample_latest/features/daily_tracker/domain/repository/authRepository.dart';
 import 'package:sample_latest/features/daily_tracker/domain/repository/events_repository.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/auth_use_case.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/check_in_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/create_edit_profile_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/create_update_event_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/delete_event_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/events_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/update_today_event_useCase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/check_in/check_in_usecase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/create_update_event_usecase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/delete_event_usecase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/profile_existing_events_usecase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/today_events/update_today_event_useCase.dart';
 import 'package:sample_latest/features/daily_tracker/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:sample_latest/features/daily_tracker/shared/models/profiles_executed_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,14 +20,16 @@ import '../data/repository/checkIn_status_repo_impl.dart';
 import '../domain/repository/authRepository.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
-import '../domain/usecases/add_new_event_to_today_events_usecase.dart';
-import '../domain/usecases/check_in_status_useCase.dart';
-import '../domain/usecases/update_events_order_usecase.dart';
-import '../domain/usecases/users_useCase.dart';
-import '../features/events/presentation/cubit/today_events_cubit.dart';
-import '../features/events/presentation/cubit/existing_events_cubit.dart';
-import '../features/greetings/presentation/cubit/check_in_status_cubit.dart';
-import '../features/users/presentation/cubit/profiles_cubit.dart';
+import '../domain/usecases/auth/auth_use_case.dart';
+import '../domain/usecases/check_in/check_in_status_use_case.dart';
+import '../domain/usecases/profile/create_edit_profile_usecase.dart';
+import '../domain/usecases/profile/profiles_use_case.dart';
+import '../domain/usecases/today_events/add_new_event_to_today_events_usecase.dart';
+import '../domain/usecases/today_events/update_profile_existing_events_order_usecase.dart';
+import '../features/dashboard/presentation/cubit/check_in_status_cubit.dart';
+import '../features/profile_events/presentation/cubit/profile_events_cubit.dart';
+import '../features/profiles/presentation/cubit/profiles_cubit.dart';
+import '../features/today_events/presentation/cubit/today_events_cubit.dart';
 import '../shared/models/profile_executed_task.dart';
 
 class DailyTrackerInjectionModule {
@@ -70,8 +70,8 @@ class DailyTrackerInjectionModule {
       ..registerFactory<AuthUseCase>(() => AuthUseCase(injector(), injector()))
       ..registerFactory<ProfilesUseCase>(
           () => ProfilesUseCase(injector(), injector()))
-      ..registerFactory<ExistingEventsUseCase>(
-          () => ExistingEventsUseCase(injector(), injector()))
+      ..registerFactory<ProfileExistingEventsUseCase>(
+          () => ProfileExistingEventsUseCase(injector(), injector()))
       ..registerFactory<PerformUserCheckInUseCase>(
           () => PerformUserCheckInUseCase(injector(), injector()))
       ..registerFactory<CheckInStatusUseCase>(
@@ -84,10 +84,12 @@ class DailyTrackerInjectionModule {
           () => CreateOrEditProfileUseCase(injector(), injector()))
       ..registerFactory<DeleteEventUseCase>(
           () => DeleteEventUseCase(injector(), injector()))
-          ..registerFactory<UpdateExitingEventsOrderUseCase>(
-          () => UpdateExitingEventsOrderUseCase(injector(), injector<ProfileExecutedTask>()))
-            ..registerFactory<AddNewEventToTodayEventUseCase>(
-                  () => AddNewEventToTodayEventUseCase(injector(), injector<ProfileExecutedTask>()),
+      ..registerFactory<UpdateProfileExistingEventsOrderUseCase>(() =>
+          UpdateProfileExistingEventsOrderUseCase(
+              injector(), injector<ProfileExecutedTask>()))
+      ..registerFactory<AddNewEventToTodayEventUseCase>(
+        () => AddNewEventToTodayEventUseCase(
+            injector(), injector<ProfileExecutedTask>()),
       );
   }
 
@@ -98,19 +100,24 @@ class DailyTrackerInjectionModule {
           () => ProfilesCubit(injector(), injector()))
       ..registerFactory<CheckInStatusCubit>(
           () => CheckInStatusCubit(injector(), injector(), injector()))
-      ..registerFactory<ExistingEventsCubit>(
-              () => ExistingEventsCubit(injector<ExistingEventsUseCase>(), injector<CreateUpdateEventUseCase>(), injector<DeleteEventUseCase>(), injector<UpdateExitingEventsOrderUseCase>()))
+      ..registerFactory<ProfileEventsCubit>(() => ProfileEventsCubit(
+          injector<ProfileExistingEventsUseCase>(),
+          injector<CreateUpdateEventUseCase>(),
+          injector<DeleteEventUseCase>(),
+          injector<UpdateProfileExistingEventsOrderUseCase>()))
       ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
-              injector<UpdateExitingEventsOrderUseCase>(), injector<UpdateTodayEventUseCase>(), injector<AddNewEventToTodayEventUseCase>()))
+              injector<UpdateProfileExistingEventsOrderUseCase>(),
+              injector<UpdateTodayEventUseCase>(),
+              injector<AddNewEventToTodayEventUseCase>()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector()));
   }
 
   void _registerExecutedCacheManager() {
-
     if (!injector.isRegistered<SharedPreferencesAsync>()) {
-      injector.registerLazySingleton<SharedPreferencesAsync>(() => SharedPreferencesAsync());
+      injector.registerLazySingleton<SharedPreferencesAsync>(
+          () => SharedPreferencesAsync());
     }
 
     if (!injector.isRegistered<ProfileExecutedTask>()) {
@@ -118,7 +125,8 @@ class DailyTrackerInjectionModule {
     }
 
     if (!injector.isRegistered<SessionManager>()) {
-      injector.registerSingleton<SessionManager>(SessionManager(injector<SharedPreferencesAsync>()));
+      injector.registerSingleton<SessionManager>(
+          SessionManager(injector<SharedPreferencesAsync>()));
     }
 
     if (!injector.isRegistered<ProfilesExecutedTask>()) {
@@ -138,7 +146,7 @@ class DailyTrackerInjectionModule {
     injector
       ..unregister<AuthUseCase>()
       ..unregister<ProfilesUseCase>()
-      ..unregister<ExistingEventsUseCase>()
+      ..unregister<ProfileExistingEventsUseCase>()
       ..unregister<PerformUserCheckInUseCase>()
       ..unregister<CheckInStatusUseCase>()
       ..unregister<CreateUpdateEventUseCase>()
@@ -166,7 +174,7 @@ class DailyTrackerInjectionModule {
     if (injector.isRegistered<ProfilesExecutedTask>()) {
       injector.unregister<ProfilesExecutedTask>();
     }
-     if (injector.isRegistered<SharedPreferencesAsync>()) {
+    if (injector.isRegistered<SharedPreferencesAsync>()) {
       injector.unregister<SharedPreferencesAsync>();
     }
     if (injector.isRegistered<InitializationCubit>()) {

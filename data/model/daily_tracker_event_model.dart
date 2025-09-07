@@ -45,18 +45,17 @@ class DailyTrackerEventModel {
 
   EventEntity toEntity() {
     return EventEntity(
-      id: id,
-      eventType: eventType,
-      title: title,
-      description: description,
-      createdDate: createdDate,
-      updatedDate: updatedDate,
-      selectedDateTime: selectedDateTime,
-      actionCheckList: actionCheckList,
-      startDateTime: startDateTime,
-      endDateTime: endDateTime,
-      status: status,
-      rank: rank
-    );
+        id: id,
+        eventType: eventType,
+        title: title,
+        description: description,
+        createdDate: createdDate,
+        updatedDate: updatedDate,
+        selectedDateTime: selectedDateTime,
+        actionCheckList: actionCheckList,
+        startDateTime: startDateTime,
+        endDateTime: endDateTime,
+        status: status,
+        rank: rank);
   }
 }

@@ -5,7 +5,6 @@ import 'package:sample_latest/features/daily_tracker/domain/entities/user_entity
 import 'package:shared_preferences/src/shared_preferences_async.dart';
 
 class SessionManager {
-
   SessionManager(this.sharedPreferencesAsync);
 
   final SharedPreferencesAsync sharedPreferencesAsync;
@@ -31,8 +30,9 @@ class SessionManager {
     try {
       status = await sharedPreferencesAsync.containsKey('loginDetails');
       if (status) {
-        var loginDetails = await sharedPreferencesAsync.getString('loginDetails');
-        if(loginDetails != null){
+        var loginDetails =
+            await sharedPreferencesAsync.getString('loginDetails');
+        if (loginDetails != null) {
           initialize(UserAuthEntity.fromJson(jsonDecode(loginDetails)));
           await _loadProfileFromStorage();
         }
@@ -49,8 +49,9 @@ class SessionManager {
     try {
       status = await sharedPreferencesAsync.containsKey('selected_profile_id');
       if (status) {
-        var profileDetails = await sharedPreferencesAsync.getString('selected_profile_id');
-        if(profileDetails != null){
+        var profileDetails =
+            await sharedPreferencesAsync.getString('selected_profile_id');
+        if (profileDetails != null) {
           _profile = ProfileEntity.toEntity(jsonDecode(profileDetails));
         }
       }
@@ -61,13 +62,11 @@ class SessionManager {
     return status;
   }
 
-
   Future<void> storeProfileDetails(ProfileEntity profile) async {
     try {
       final encodeDetails = jsonEncode(profile.toJson());
-      sharedPreferencesAsync.setString(
-          'selected_profile_id',  encodeDetails);
-      _profile =  profile;
+      sharedPreferencesAsync.setString('selected_profile_id', encodeDetails);
+      _profile = profile;
     } catch (e) {
       print('Error storing profile details');
     }
@@ -76,8 +75,7 @@ class SessionManager {
   Future<void> storeLoginDetails(UserAuthEntity userDetails) async {
     try {
       final encodeDetails = jsonEncode(userDetails.toJson());
-      sharedPreferencesAsync.setString(
-           'loginDetails',  encodeDetails);
+      sharedPreferencesAsync.setString('loginDetails', encodeDetails);
     } catch (e) {
       print('Error storing login details');
     }

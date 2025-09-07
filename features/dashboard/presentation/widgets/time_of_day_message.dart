@@ -36,7 +36,6 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
@@ -58,7 +57,8 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
                   ? Text(widget.title,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                          fontSize: DeviceConfiguration.getResponsiveFontSize(40),
+                          fontSize:
+                              DeviceConfiguration.getResponsiveFontSize(40),
                           color: Colors.white,
                           fontFamily: GoogleFonts.notoSerif().fontFamily))
                   : Container(
@@ -69,7 +69,7 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
                           onPressed: widget.onSettingsTap,
                           baseFontSize: 14,
                           text: 'Settings',
-                          icon:  Icons.settings)));
+                          icon: Icons.settings)));
         });
   }
 }

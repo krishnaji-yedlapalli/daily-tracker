@@ -12,5 +12,5 @@ abstract class EventsRepository {
   Future<bool> deleteEvent(String profileId, String eventId);
 
   Future<List<EventEntity>> updateEventList(
-     String profileId, List<EventEntity> events);
+      String profileId, List<EventEntity> events);
 }

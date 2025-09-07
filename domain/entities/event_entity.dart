@@ -41,7 +41,7 @@ class EventEntity {
       'actionCheckList': actionCheckList.map((e) => e.toJson()).toList(),
       'startDateTime': startDateTime,
       'endDateTime': endDateTime,
-      'rank' : rank,
+      'rank': rank,
       'status': status,
     };
   }

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/auth_use_case.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../core/mixins/notifiers.dart';
+import '../../../../domain/usecases/auth/auth_use_case.dart';
 
 part 'auth_state.dart';
 

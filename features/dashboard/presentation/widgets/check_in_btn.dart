@@ -28,7 +28,8 @@ class CheckInBtnState extends State<CheckInBtn> {
 
     _rectAnimation = RectTween(
       begin: Rect.fromLTWH(size.width - 170, 5, 150, 50),
-      end: Rect.fromLTWH(widget.position.left, widget.position.top, checkInButtonSize, checkInButtonSize),
+      end: Rect.fromLTWH(widget.position.left, widget.position.top,
+          checkInButtonSize, checkInButtonSize),
     ).animate(CurvedAnimation(
       parent: widget.controller,
       curve: Curves.easeInOut,
@@ -60,14 +61,14 @@ class CheckInBtnState extends State<CheckInBtn> {
                       ),
                     )
                   : Container(
-                    alignment: Alignment.center,
-                    child: AdaptiveResponsiveButton(
+                      alignment: Alignment.center,
+                      child: AdaptiveResponsiveButton(
                         onPressed: widget.callback,
                         text: 'Events',
                         icon: Icons.event,
                         baseFontSize: 14,
-                    ),
-                  ));
+                      ),
+                    ));
         });
   }
 }
