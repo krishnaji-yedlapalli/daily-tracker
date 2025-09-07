@@ -7,10 +7,10 @@ abstract class EventsRepository {
 
   Future<bool> updateOrCreateEvent(CreateUpdateEventParams params);
 
-  Future<bool> updateTodayEvents(TodayEventParam params);
+  Future<bool> updateTodayEvent(TodayEventParam params);
 
   Future<bool> deleteEvent(String profileId, String eventId);
 
   Future<List<EventEntity>> updateEventList(
-      List<EventEntity> events);
+      String profileId, List<EventEntity> events);
 }

@@ -4,9 +4,13 @@ import 'package:one_clock/one_clock.dart';
 class DailyTrackerDigitalClock extends StatefulWidget {
   final ({double top, double left}) position;
   final AnimationController controller;
+  final double clockSize;
 
   const DailyTrackerDigitalClock(
-      {super.key, required this.position, required this.controller});
+      {super.key,
+      required this.position,
+      required this.controller,
+      required this.clockSize});
 
   @override
   State<DailyTrackerDigitalClock> createState() =>
@@ -20,14 +24,15 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
   @override
   void initState() {
     _rectAnimation = RectTween(
-      begin: const Rect.fromLTWH(50, 10, 100, 50),
-      end: Rect.fromLTWH(widget.position.left, widget.position.top, 200, 200),
+      begin: const Rect.fromLTWH(50, 5, 100, 50),
+      end: Rect.fromLTWH(widget.position.left, widget.position.top,
+          widget.clockSize, widget.clockSize),
     ).animate(CurvedAnimation(
       parent: widget.controller,
       curve: Curves.easeInOut,
     ));
+    super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +54,8 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
                           border: Border.all(width: 3.0, color: Colors.black),
                           color: Colors.transparent,
                           shape: BoxShape.circle),
-                      width: 80.0,
-                      height: 80.0,
+                      width: widget.clockSize,
+                      height: widget.clockSize,
                       isLive: true,
                       hourHandColor: Colors.black,
                       minuteHandColor: Colors.black,
@@ -60,7 +65,7 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
                       showAllNumbers: false,
                       textScaleFactor: 1,
                       showTicks: true,
-                      showDigitalClock: true,
+                      showDigitalClock: false,
                       // datetime: DateTime(2019, 1, 1, 9, 12, 15),
                     )
                   : DigitalClock(

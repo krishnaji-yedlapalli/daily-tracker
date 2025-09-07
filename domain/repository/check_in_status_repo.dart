@@ -1,5 +1,5 @@
 import '../../shared/params/user_check_in_params.dart';
-import '../entities/checkIn_status_entity.dart';
+import '../entities/check_in_status_entity.dart';
 
 abstract class CheckInStatusRepository {
   Future<CheckInStatusEntity> isCheckedIn(UserCheckInParams params);

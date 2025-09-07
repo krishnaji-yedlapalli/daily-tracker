@@ -11,10 +11,10 @@ class ProfileEntity {
     return {'id': id, 'name': name};
   }
 
-  factory ProfileEntity.toEntity(Map<String, dynamic> json){
+  factory ProfileEntity.toEntity(Map<String, dynamic> json) {
     return ProfileEntity(
-       json['id'],
-       json['name'],
+      json['id'],
+      json['name'],
     );
   }
 }

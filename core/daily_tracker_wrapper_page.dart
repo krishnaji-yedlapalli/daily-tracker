@@ -7,9 +7,9 @@ import 'package:sample_latest/features/daily_tracker/core/cubit/initialization_c
 import 'package:sample_latest/features/daily_tracker/core/daily_tracker_injection_module.dart';
 
 import '../features/authentication/presentation/cubit/auth_cubit.dart';
-import '../features/events/presentation/cubit/events_cubit.dart';
-import '../features/greetings/presentation/cubit/check_in_status_cubit.dart';
-import '../features/users/presentation/cubit/profiles_cubit.dart';
+import '../features/dashboard/presentation/cubit/check_in_status_cubit.dart';
+import '../features/profiles/presentation/cubit/profiles_cubit.dart';
+import '../features/today_events/presentation/cubit/today_events_cubit.dart';
 
 class DailyTrackerWrapperPage extends StatefulWidget {
   const DailyTrackerWrapperPage({super.key, required this.child});
@@ -17,10 +17,12 @@ class DailyTrackerWrapperPage extends StatefulWidget {
   final Widget child;
 
   @override
-  State<DailyTrackerWrapperPage> createState() => _DailyTrackerWrapperPageState();
+  State<DailyTrackerWrapperPage> createState() =>
+      _DailyTrackerWrapperPageState();
 }
 
-class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage> with Loaders {
+class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage>
+    with Loaders {
   @override
   void initState() {
     DailyTrackerInjectionModule().registerDependencies();
@@ -40,21 +42,24 @@ class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage> with 
         child: BlocBuilder<InitializationCubit, InitializationState>(
           builder: (context, state) {
             if (state is Initialized) {
-              var injector = GetIt.instance;
+              final injector = GetIt.instance;
               return FeatureDiscovery.withProvider(
                 persistenceProvider: const NoPersistenceProvider(),
                 child: MultiBlocProvider(
                   providers: [
                     BlocProvider(
-                        create: (BuildContext context) => injector<ProfilesCubit>()),
+                        create: (BuildContext context) =>
+                            injector<ProfilesCubit>()),
                     BlocProvider(
                         create: (BuildContext context) =>
                             injector<CheckInStatusCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) => injector<AuthCubit>()),
+                        create: (BuildContext context) =>
+                            injector<AuthCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) => injector<EventsCubit>(
-                            param1: context.read<CheckInStatusCubit>())),
+                        create: (BuildContext context) =>
+                            injector<TodayEventsCubit>(
+                                param1: context.read<CheckInStatusCubit>())),
                   ],
                   child: widget.child,
                 ),

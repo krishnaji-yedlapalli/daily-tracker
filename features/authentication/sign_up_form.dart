@@ -1,11 +1,10 @@
-
 import 'package:flutter/material.dart';
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
 
   @override
-  _SignUpFormState createState() => _SignUpFormState();
+  State<SignUpForm> createState() => _SignUpFormState();
 }
 
 class _SignUpFormState extends State<SignUpForm> {
@@ -16,9 +15,8 @@ class _SignUpFormState extends State<SignUpForm> {
   void _login() {
     if (_formKey.currentState!.validate()) {
       // Perform login logic
-      String email = _emailController.text.trim();
-      String password = _passwordController.text.trim();
-      print("Logging in with: $email, $password");
+
+      // print('Logging in with: $email, $password');
     }
   }
 
@@ -35,18 +33,18 @@ class _SignUpFormState extends State<SignUpForm> {
             TextFormField(
               controller: _emailController,
               decoration: const InputDecoration(
-                labelText: "Email",
+                labelText: 'Email',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.email),
               ),
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return "Please enter your email";
+                  return 'Please enter your email';
                 }
-                if (!RegExp(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+                if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
                     .hasMatch(value)) {
-                  return "Enter a valid email";
+                  return 'Enter a valid email';
                 }
                 return null;
               },
@@ -57,17 +55,17 @@ class _SignUpFormState extends State<SignUpForm> {
             TextFormField(
               controller: _passwordController,
               decoration: const InputDecoration(
-                labelText: "Password",
+                labelText: 'Password',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.lock),
               ),
               obscureText: true,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return "Please enter your password";
+                  return 'Please enter your password';
                 }
                 if (value.length < 6) {
-                  return "Password must be at least 6 characters";
+                  return 'Password must be at least 6 characters';
                 }
                 return null;
               },
@@ -77,7 +75,7 @@ class _SignUpFormState extends State<SignUpForm> {
             // Login Button
             ElevatedButton(
               onPressed: _login,
-              child: const Text("Sign Up"),
+              child: const Text('Sign Up'),
             ),
           ],
         ),

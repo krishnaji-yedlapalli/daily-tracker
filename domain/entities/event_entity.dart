@@ -11,6 +11,7 @@ class EventEntity {
   final List<ActionEventModel> actionCheckList;
   int? startDateTime;
   int? endDateTime;
+  int? rank;
   String status;
 
   EventEntity({
@@ -24,6 +25,7 @@ class EventEntity {
     this.updatedDate,
     this.startDateTime,
     this.endDateTime,
+    this.rank,
     this.status = 'pending',
   });
 
@@ -39,6 +41,7 @@ class EventEntity {
       'actionCheckList': actionCheckList.map((e) => e.toJson()).toList(),
       'startDateTime': startDateTime,
       'endDateTime': endDateTime,
+      'rank': rank,
       'status': status,
     };
   }
@@ -57,6 +60,7 @@ class EventEntity {
           .toList(),
       startDateTime: json['startDateTime'] as int?,
       endDateTime: json['endDateTime'] as int?,
+      rank: json['rank'] as int?,
       status: json['status'] as String? ?? 'pending',
     );
   }
@@ -72,6 +76,7 @@ class EventEntity {
     List<ActionEventModel>? actionCheckList,
     int? startDateTime,
     int? endDateTime,
+    int? rank,
     String? status,
   }) {
     return EventEntity(
@@ -85,6 +90,7 @@ class EventEntity {
       actionCheckList: actionCheckList ?? this.actionCheckList,
       startDateTime: startDateTime ?? this.startDateTime,
       endDateTime: endDateTime ?? this.endDateTime,
+      rank: rank ?? this.rank,
       status: status ?? this.status,
     );
   }

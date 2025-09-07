@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/features/daily_tracker/core/daily_tracker_wrapper_page.dart';
 import 'package:sample_latest/features/daily_tracker/features/authentication/login_page.dart';
-import 'package:sample_latest/features/daily_tracker/features/users/presentation/profiles_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/routing.dart';
-import '../features/dashboard/presentation/page/daily_tracker_home.dart';
+import '../features/dashboard/presentation/page/daily_tracker_dashboard.dart';
+import '../features/profiles/presentation/profiles_page.dart';
 
 class DailyTrackerRouterModule {
   static final _dailyTrackerShellNavigatorKey = GlobalKey<NavigatorState>();
@@ -46,7 +45,7 @@ class DailyTrackerRouterModule {
               final storage = SharedPreferencesAsync();
               if (await storage.containsKey('loginDetails') &&
                   (state.path?.contains(_loginPage) ?? false)) {
-                if(await storage.containsKey('selected_profile_id')){
+                if (await storage.containsKey('selected_profile_id')) {
                   return dailyTrackerDashboardPath;
                 }
                 return profilesPath;
@@ -58,7 +57,7 @@ class DailyTrackerRouterModule {
             name: 'users page',
             parentNavigatorKey: _dailyTrackerShellNavigatorKey,
             pageBuilder: (BuildContext context, GoRouterState state) {
-              return const NoTransitionPage(child: UsersView());
+              return const NoTransitionPage(child: ProfilesView());
             }),
         GoRoute(
           path: _dailyTrackerDashboardPage,

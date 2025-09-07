@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +10,7 @@ class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
 
   @override
-  _LoginFormState createState() => _LoginFormState();
+  State<LoginForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<LoginForm> {
@@ -29,10 +28,10 @@ class _LoginFormState extends State<LoginForm> {
   void _login() async {
     if (_formKey.currentState!.validate()) {
       // Perform login logic
-      String email = _emailController.text.trim();
-      String password = _passwordController.text.trim();
+      final String email = _emailController.text.trim();
+      final String password = _passwordController.text.trim();
 
-      var status = await context
+      final status = await context
           .read<AuthCubit>()
           .validateUserCredentials(email, password);
       if (status && mounted) {
@@ -83,7 +82,7 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: _login,
-                  child: const Text("Login"),
+                  child: const Text('Login'),
                 ),
               ],
             ),
