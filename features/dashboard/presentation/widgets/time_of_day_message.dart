@@ -38,7 +38,7 @@ class _TimeOfDayMessageState extends State<TimeOfDayMessage>
 
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
+    final Size size = MediaQuery.of(context).size;
     _rectAnimation = RectTween(
       begin: Rect.fromLTWH(size.width / 2 - 100, 5, 300, 50),
       end: Rect.fromLTWH(widget.position.left, widget.position.top,

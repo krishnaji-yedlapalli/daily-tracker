@@ -17,7 +17,7 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
   Future<List<ProfileEntity>> fetchExistingProfiles() async {
     var users = <ProfileEntity>[];
 
-    var response = await baseService.makeRequest(
+    final response = await baseService.makeRequest(
         url: '${Urls.profiles}/${_sessionManager.accountId}/profiles.json');
     if (response != null && response is Map && response.keys.isNotEmpty) {
       users = response.entries
@@ -30,7 +30,7 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
 
   @override
   Future<ProfileEntity> createOrEditProfile(ProfileEntity profile) async {
-    var response = await baseService.makeRequest(
+    final response = await baseService.makeRequest(
         url:
             '${Urls.profiles}/${_sessionManager.accountId}/profiles/${profile.id}.json',
         body: profile.toJson(),

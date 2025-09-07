@@ -21,17 +21,18 @@ class EventListItem extends StatelessWidget with DateFormats {
 
   @override
   Widget build(BuildContext context) {
-    var statusConfig = _geStatus(event.status, isSelected: isSelected);
-    var time = getDateFromMillisecondsSinceEpoch(event.selectedDateTime)
+    final statusConfig = _geStatus(event.status, isSelected: isSelected);
+    final time = getDateFromMillisecondsSinceEpoch(event.selectedDateTime)
         .$2
         .format(context);
-    var listItem = ListTile(
+    final listItem = ListTile(
         onTap: onTap,
         enabled: true,
         selected: isSelected,
         selectedTileColor: Colors.green,
         selectedColor: Colors.black,
-        tileColor: _isTimeCrossed(event) ? Colors.red.withOpacity(0.2) : null,
+        tileColor:
+            _isTimeCrossed(event) ? Colors.red.withValues(alpha: 0.2) : null,
         horizontalTitleGap: 3,
         isThreeLine: false,
         contentPadding: DeviceConfiguration.getResponsivePadding(
@@ -86,48 +87,41 @@ class EventListItem extends StatelessWidget with DateFormats {
   bool _isTimeCrossed(EventEntity event) {
     if (event.selectedDateTime == 0) return false;
 
-    final now = DateTime.now();
-    final eventDateTime =
-        DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
-
-    // This expression will be 'true' if the current time of day is after the event's time of day.
-    bool isTimePassed = (now.hour * 60 + now.minute) >
-        (eventDateTime.hour * 60 + eventDateTime.minute);
     return false;
   }
 
   ({String label, Color borderColor, Color bgColor}) _geStatus(String status,
       {bool isSelected = false}) {
-    EventStatus? eventStatus =
+    final EventStatus? eventStatus =
         HelperMethods.enumFromString(EventStatus.values, status);
 
     return switch (eventStatus) {
       EventStatus.pending => (
           label: 'Pending',
           borderColor: isSelected ? Colors.white : Colors.blue,
-          bgColor: Colors.blue.withOpacity(0.3)
+          bgColor: Colors.blue.withValues(alpha: 0.3)
         ),
       EventStatus.inProgress => (
           label: 'InProgress',
           borderColor: isSelected ? Colors.white : Colors.orange,
-          bgColor: Colors.orange.withOpacity(0.3)
+          bgColor: Colors.orange.withValues(alpha: 0.3)
         ),
       EventStatus.completed => (
           label: 'Completed',
           borderColor: isSelected ? Colors.white : Colors.green,
           bgColor: isSelected
-              ? Colors.red.withOpacity(0.1)
-              : Colors.green.withOpacity(0.3)
+              ? Colors.red.withValues(alpha: 0.1)
+              : Colors.green.withValues(alpha: 0.3)
         ),
       EventStatus.skip => (
           label: 'Omitted',
           borderColor: Colors.red,
-          bgColor: Colors.red.withOpacity(0.3)
+          bgColor: Colors.red.withValues(alpha: 0.3)
         ),
       _ => (
           label: 'Omitted',
           borderColor: Colors.red,
-          bgColor: Colors.red.withOpacity(0.3)
+          bgColor: Colors.red.withValues(alpha: 0.3)
         )
     };
   }

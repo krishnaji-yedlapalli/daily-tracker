@@ -4,7 +4,7 @@ import 'package:sample_latest/features/daily_tracker/core/services/session_manag
 import '../../../../../analytics_exception_handler/exception_handler.dart';
 import '../../../../../core/data/utils/service_enums_typedef.dart';
 import '../../../shared/params/user_credentails.dart';
-import '../../repository/authRepository.dart';
+import '../../repository/auth_repository.dart';
 
 class AuthUseCase {
   final AuthRepository _authRepository;
@@ -14,8 +14,8 @@ class AuthUseCase {
 
   Future<Either<bool, ErrorDetails>> call(String email, String pwd) async {
     try {
-      var params = UserCredentialsParams(email, pwd);
-      var res = await _authRepository.validateTheUserLoginCredentials(params);
+      final params = UserCredentialsParams(email, pwd);
+      final res = await _authRepository.validateTheUserLoginCredentials(params);
       _sessionManager.initialize(res);
       return const Left(true);
     } catch (e, s) {

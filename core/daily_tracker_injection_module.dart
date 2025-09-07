@@ -5,19 +5,18 @@ import 'package:sample_latest/features/daily_tracker/core/services/session_manag
 import 'package:sample_latest/features/daily_tracker/data/repository/auth_repository_impl.dart';
 import 'package:sample_latest/features/daily_tracker/data/repository/events_repos_impl.dart';
 import 'package:sample_latest/features/daily_tracker/data/repository/profiles_repo_impl.dart';
-import 'package:sample_latest/features/daily_tracker/domain/repository/authRepository.dart';
+import 'package:sample_latest/features/daily_tracker/domain/repository/auth_repository.dart';
 import 'package:sample_latest/features/daily_tracker/domain/repository/events_repository.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/check_in/check_in_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/create_update_event_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/delete_event_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/profile_existing_events_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/today_events/update_today_event_useCase.dart';
+import 'package:sample_latest/features/daily_tracker/domain/usecases/today_events/update_today_event_use_case.dart';
 import 'package:sample_latest/features/daily_tracker/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:sample_latest/features/daily_tracker/shared/models/profiles_executed_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/repository/checkIn_status_repo_impl.dart';
-import '../domain/repository/authRepository.dart';
+import '../data/repository/check_in_status_repo_impl.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
 import '../domain/usecases/auth/auth_use_case.dart';
@@ -107,7 +106,6 @@ class DailyTrackerInjectionModule {
           injector<UpdateProfileExistingEventsOrderUseCase>()))
       ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
-              injector<UpdateProfileExistingEventsOrderUseCase>(),
               injector<UpdateTodayEventUseCase>(),
               injector<AddNewEventToTodayEventUseCase>()))
       ..registerFactory<InitializationCubit>(

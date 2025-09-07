@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_widgets_mixin.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
 import 'package:sample_latest/features/daily_tracker/features/today_events/presentation/widgets/event_list_item.dart';
 
 import '../../../../domain/entities/event_entity.dart';
@@ -44,13 +42,13 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
   }
 
   void _syncItems() {
-    var newItems = widget.todayEvents;
-    var oldItems = List<EventEntity>.from(_items);
+    final newItems = widget.todayEvents;
+    final oldItems = List<EventEntity>.from(_items);
 
     // Remove items
     for (int i = oldItems.length - 1; i >= 0; i--) {
       if (!newItems.any((item) => item.id == oldItems[i].id)) {
-        var removedItem = _items.removeAt(i);
+        final removedItem = _items.removeAt(i);
         _listKey.currentState?.removeItem(
           i,
           (context, animation) => _buildItem(context, removedItem, animation),
@@ -60,8 +58,8 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
 
     // Add and update items
     for (int i = 0; i < newItems.length; i++) {
-      var newItem = newItems[i];
-      int oldIndex = oldItems.indexWhere((item) => item.id == newItem.id);
+      final newItem = newItems[i];
+      final int oldIndex = oldItems.indexWhere((item) => item.id == newItem.id);
       if (oldIndex == -1) {
         _items.insert(i, newItem);
         _listKey.currentState?.insertItem(i);
@@ -75,7 +73,7 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    var size = MediaQuery.of(context).size;
+    final size = MediaQuery.of(context).size;
     return SizedBox(
       height: size.height - 200,
       width: size.width - 100,
@@ -93,7 +91,7 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
 
   Widget _buildItem(
       BuildContext context, EventEntity event, Animation<double> animation) {
-    int index = _items.indexOf(event);
+    final int index = _items.indexOf(event);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: FadeTransition(
@@ -102,7 +100,7 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
           sizeFactor: animation,
           axisAlignment: 0.0,
           child: Material(
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
             child: EventListItem(
               event: event,
               isSelected: selectedIndex == index,

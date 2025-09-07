@@ -30,7 +30,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
   Future<void> loadEventsBasedOnTheProfile() async {
     emit(ExistingEventsStateLoading());
 
-    var res = await eventsUseCase.call();
+    final res = await eventsUseCase.call();
 
     res.fold(
       (failure) {
@@ -46,11 +46,11 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
   Future<EventEntity?> createOrUpdateEvent(EventEntity event) async {
     final completer = Completer<EventEntity?>();
     navigatorKey.currentContext?.loaderOverlay.show();
-    var res = await _createUpdateEventUseCase.call(event);
+    final res = await _createUpdateEventUseCase.call(event);
     res.fold((failure) {
       navigatorKey.currentContext?.loaderOverlay.hide();
       completer.complete();
-      print(failure);
+      // print(failure);
     }, (e) {
       completer.complete(e.updatedEvent);
       navigatorKey.currentContext?.loaderOverlay.hide();
@@ -66,7 +66,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
       events[i].rank = i;
     }
 
-    var res = await _updateEventsOrderUseCase.call(events);
+    final res = await _updateEventsOrderUseCase.call(events);
     res.fold(
       (updatedEvents) {
         updatedEvents.sort((a, b) {
@@ -77,7 +77,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
         emit(ExistingEventsStateLoaded(updatedEvents));
       },
       (failure) {
-        print(failure);
+        // print(failure);
         // loadEventsBasedOnTheProfile(); // Revert on failure
       },
     );
@@ -85,7 +85,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
 
   Future<void> deleteEvent(EventEntity selectedEvent) async {
     navigatorKey.currentContext?.loaderOverlay.show();
-    var res = await _deleteEventUseCase.call(selectedEvent.id!);
+    final res = await _deleteEventUseCase.call(selectedEvent.id!);
     res.fold((events) {
       navigatorKey.currentContext?.loaderOverlay.hide();
       emit(ExistingEventsStateLoaded(events));

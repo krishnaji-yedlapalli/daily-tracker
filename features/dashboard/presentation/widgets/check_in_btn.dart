@@ -23,7 +23,7 @@ class CheckInBtnState extends State<CheckInBtn> {
 
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
+    final Size size = MediaQuery.of(context).size;
     final checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(100);
 
     _rectAnimation = RectTween(

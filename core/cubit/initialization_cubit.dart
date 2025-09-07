@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:meta/meta.dart';
 import 'package:sample_latest/features/daily_tracker/core/services/session_manager.dart';
 import 'package:sample_latest/features/daily_tracker/shared/models/profile_executed_task.dart';
 

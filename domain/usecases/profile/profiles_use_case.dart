@@ -11,7 +11,7 @@ class ProfilesUseCase {
   final ProfilesExecutedTask _profilesExecutedTask;
 
   Future<List<ProfileEntity>> call() async {
-    var profiles = await _repository.fetchExistingProfiles();
+    final profiles = await _repository.fetchExistingProfiles();
     _profilesExecutedTask.setProfiles = profiles;
     return profiles;
   }

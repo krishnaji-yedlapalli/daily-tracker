@@ -14,7 +14,7 @@ class ProfilesExecutedTask {
   }
 
   set updateProfile(ProfileEntity profile) {
-    var index = _profiles.indexWhere((p) => p.id == profile.id);
+    final index = _profiles.indexWhere((p) => p.id == profile.id);
     if (index != -1) {
       _profiles[index] = profile;
     }

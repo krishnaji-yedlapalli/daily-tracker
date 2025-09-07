@@ -19,12 +19,13 @@ class AddNewEventToTodayEventUseCase {
   Future<Either<ErrorDetails, List<EventEntity>>> call(
       String date, EventEntity event) async {
     try {
-      var params = TodayEventParam(profileExecutedTask.profileId, event, date);
+      final params =
+          TodayEventParam(profileExecutedTask.profileId, event, date);
 
       profileExecutedTask.todayEvents.add(event);
-      var status = await _eventRepositoryImpl.updateTodayEvent(params);
+      await _eventRepositoryImpl.updateTodayEvent(params);
 
-      var todayEvents = EventSortHelper()
+      final todayEvents = EventSortHelper()
           .getTodaySortedEvent(profileExecutedTask.todayEvents);
       profileExecutedTask.todayEvents = todayEvents;
 

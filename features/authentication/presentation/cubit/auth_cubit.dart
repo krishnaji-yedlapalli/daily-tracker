@@ -19,9 +19,9 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<bool> validateUserCredentials(String email, String pwd) async {
     var status = false;
-    var completer = Completer();
+    final completer = Completer();
 
-    var res = await _authUseCase.call(email, pwd);
+    final res = await _authUseCase.call(email, pwd);
     res.fold((loginStatus) async {
       if (loginStatus) {
         await asyncPrefs.setString(userEmailKey, email);

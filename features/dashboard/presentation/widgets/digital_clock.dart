@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:one_clock/one_clock.dart';
-import 'package:sample_latest/core/device/config/device_configurations.dart';
 
 class DailyTrackerDigitalClock extends StatefulWidget {
   final ({double top, double left}) position;

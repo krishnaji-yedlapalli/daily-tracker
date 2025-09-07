@@ -74,7 +74,7 @@ class _CreateOrEditProfileState extends State<CreateOrEditProfile>
         break;
       case 1:
         if (formKey.currentState?.validate() ?? false) {
-          var params =
+          final params =
               ProfileParams(nameCtrl.text.trim(), id: widget.profileEntity?.id);
           widget.parentContext
               .read<ProfilesCubit>()

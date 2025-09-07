@@ -69,7 +69,7 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
         itemCount: events.length,
         shrinkWrap: true,
         itemBuilder: (context, index) {
-          var event = events[index];
+          final event = events[index];
           return ListTile(
             key: ValueKey(event.id),
             title: Text(event.title),
@@ -129,7 +129,9 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
   void onCreateOrUpdateEvent(BuildContext context, EventEntity event) async {
     final updatedEvent =
         await context.read<ProfileEventsCubit>().createOrUpdateEvent(event);
+    if (!mounted) return;
     if (updatedEvent != null) {
+      // ignore: use_build_context_synchronously
       final todayTrackerCubit = widget.parentContext.read<TodayEventsCubit>();
       todayTrackerCubit.addNewEvent(updatedEvent);
     }

@@ -7,22 +7,23 @@ class EventSortHelper with HelperMethods, DateFormats {
   List<EventEntity> getTodaySortedEvent(
     List<EventEntity> events,
   ) {
-    var todayEvents = <EventEntity>[];
+    final todayEvents = <EventEntity>[];
 
     try {
       if (events.isNotEmpty) {
         for (var event in events) {
-          EventDayType eventType = HelperMethods.enumFromString(
+          final EventDayType eventType = HelperMethods.enumFromString(
                   EventDayType.values, event.eventType) ??
               EventDayType.everyday;
-          var selectedDateTime =
+          final selectedDateTime =
               DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
 
           switch (eventType) {
             case EventDayType.everyday:
               todayEvents.add(event);
             case EventDayType.dayByDay:
-              var days = daysBetweenTwoDates(selectedDateTime, DateTime.now());
+              final days =
+                  daysBetweenTwoDates(selectedDateTime, DateTime.now());
               if (days.isEven) {
                 todayEvents.add(event);
               }
@@ -41,7 +42,7 @@ class EventSortHelper with HelperMethods, DateFormats {
           }
         }
       }
-    } catch (e) {}
+    } catch (e) {/* TODO: Handle exception */}
 
     todayEvents.sort((a, b) {
       final aRank = a.rank ?? 999999;

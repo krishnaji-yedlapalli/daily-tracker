@@ -42,7 +42,7 @@ class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage>
         child: BlocBuilder<InitializationCubit, InitializationState>(
           builder: (context, state) {
             if (state is Initialized) {
-              var injector = GetIt.instance;
+              final injector = GetIt.instance;
               return FeatureDiscovery.withProvider(
                 persistenceProvider: const NoPersistenceProvider(),
                 child: MultiBlocProvider(

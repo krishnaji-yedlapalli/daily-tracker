@@ -19,7 +19,7 @@ class EventRepositoryImpl implements EventsRepository {
   Future<List<EventEntity>> fetchEventsBasedOnProfile(String id) async {
     var events = <EventEntity>[];
 
-    var response = await _baseService.makeRequest(
+    final response = await _baseService.makeRequest(
         url: '${Urls.events}/${_sessionManager.accountId}/$id.json');
     if (response != null && response is Map) {
       events = response.entries
@@ -32,9 +32,9 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<bool> updateOrCreateEvent(CreateUpdateEventParams params) async {
-    var body = {params.event.id: params.event.toJson()};
+    final body = {params.event.id: params.event.toJson()};
 
-    var response = await _baseService.makeRequest(
+    final response = await _baseService.makeRequest(
         url:
             '${Urls.events}/${_sessionManager.accountId}/${params.profileId}.json',
         body: body,
@@ -47,9 +47,9 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<bool> updateTodayEvent(TodayEventParam params) async {
-    var body = {params.event.id: params.event.toJson()};
+    final body = {params.event.id: params.event.toJson()};
 
-    var response = await _baseService.makeRequest(
+    final response = await _baseService.makeRequest(
         url:
             '${Urls.dailyCheckIns}/${params.date}/${_sessionManager.accountId}/${params.profileId}.json',
         body: body,
@@ -62,7 +62,7 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<bool> deleteEvent(String profileId, String eventId) async {
-    var response = await _baseService.makeRequest(
+    final response = await _baseService.makeRequest(
         url:
             '${Urls.events}/${_sessionManager.accountId}/$profileId/$eventId.json',
         method: RequestType.delete);
@@ -76,9 +76,9 @@ class EventRepositoryImpl implements EventsRepository {
   @override
   Future<List<EventEntity>> updateEventList(
       String profileId, List<EventEntity> events) async {
-    var body = {for (var event in events) event.id: event.toJson()};
+    final body = {for (var event in events) event.id: event.toJson()};
 
-    var response = await _baseService.makeRequest(
+    final response = await _baseService.makeRequest(
         url: '${Urls.events}/${_sessionManager.accountId}/$profileId.json',
         body: body,
         method: RequestType.patch);

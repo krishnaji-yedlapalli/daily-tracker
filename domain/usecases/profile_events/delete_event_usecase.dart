@@ -16,7 +16,7 @@ class DeleteEventUseCase {
 
   Future<Either<List<EventEntity>, ErrorDetails>> call(String eventId) async {
     try {
-      var res = await _eventsRepository.deleteEvent(
+      await _eventsRepository.deleteEvent(
           _profileExecutedTask.profileId, eventId);
 
       return Left(deleteEventFromList(eventId));

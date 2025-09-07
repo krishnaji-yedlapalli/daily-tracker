@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
@@ -10,7 +9,6 @@ import 'package:sample_latest/core/widgets/custom_dropdown.dart';
 import 'package:sample_latest/core/widgets/text_field.dart';
 
 import '../../../../domain/entities/event_entity.dart';
-import '../cubit/profile_events_cubit.dart';
 
 class CreateOrUpdatedProfileEvent extends StatefulWidget {
   final EventEntity? event;
@@ -77,7 +75,7 @@ class _CreateOrUpdatedProfileEventState
 
     if (widget.event != null) {
       isCreateEvent = false;
-      var selectedDateDetails =
+      final selectedDateDetails =
           getDateFromMillisecondsSinceEpoch(widget.event!.selectedDateTime);
       selectedDate = selectedDateDetails.$1;
       selectedTime = selectedDateDetails.$2;
@@ -280,12 +278,14 @@ class _CreateOrUpdatedProfileEventState
   }
 
   void onSelectionOfTime() async {
-    TimeOfDay? timeOfDay = await showTimePicker(
+    final TimeOfDay? timeOfDay = await showTimePicker(
       initialTime: TimeOfDay.now(),
       context: context,
     );
+    if (!mounted) return;
     if (timeOfDay != null) {
       selectedTime = timeOfDay;
+      // ignore: use_build_context_synchronously
       selectedTimeCtrl.text = timeOfDay.format(context);
     }
   }
@@ -297,7 +297,7 @@ class _CreateOrUpdatedProfileEventState
         break;
       case 1:
         if (formKey.currentState?.validate() ?? false) {
-          var selectedDateTime =
+          final selectedDateTime =
               mergeDateTimeAndTimeOfDay(selectedDate!, selectedTime!);
 
           final event = EventEntity(

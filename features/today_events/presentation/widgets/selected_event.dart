@@ -33,7 +33,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
 
     if (eventStatus == EventStatus.inProgress &&
         widget.selectedEvent.startDateTime != null) {
-      var milliSeconds = DateTime.now()
+      final milliSeconds = DateTime.now()
           .difference(DateTime.fromMillisecondsSinceEpoch(
               widget.selectedEvent.startDateTime!))
           .inMilliseconds;
@@ -67,7 +67,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
       margin: const EdgeInsets.only(left: 20),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.8),
+        color: Colors.white.withValues(alpha: 0.8),
         borderRadius: const BorderRadius.all(Radius.circular(10)),
       ),
       child: Column(
@@ -159,7 +159,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
   }
 
   Widget _buildStartAndEnd() {
-    var color = rippleColor;
+    final color = rippleColor;
     final timerButtonSize = DeviceConfiguration.getResponsiveIconSize(120);
     return RippleAnimation(
       color: color,
@@ -181,7 +181,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: color.withOpacity(0.5), shape: BoxShape.circle),
+                    color: color.withValues(alpha: 0.5),
+                    shape: BoxShape.circle),
                 child: Wrap(
                   direction: Axis.vertical,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -211,7 +212,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
   }
 
   Widget _buildActions() {
-    var isIgnore =
+    final isIgnore =
         eventStatus == EventStatus.completed || eventStatus == EventStatus.skip;
 
     const baseFontSize = 12.0;

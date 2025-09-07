@@ -5,7 +5,7 @@ import 'package:sample_latest/features/daily_tracker/shared/models/profile_execu
 import '../../../../../analytics_exception_handler/exception_handler.dart';
 import '../../../shared/params/user_check_in_params.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
-import '../../entities/checkIn_status_entity.dart';
+import '../../entities/check_in_status_entity.dart';
 import '../../repository/check_in_status_repo.dart';
 
 class CheckInStatusUseCase {
@@ -17,10 +17,11 @@ class CheckInStatusUseCase {
 
   Future<Either<ErrorDetails, CheckInStatusEntity>> call(String date) async {
     try {
-      var params = UserCheckInParams(profileExecutedTask.profileId, [], date);
-      var checkInDetails = await checkInStatusRepository.isCheckedIn(params);
+      final params = UserCheckInParams(profileExecutedTask.profileId, [], date);
+      final checkInDetails = await checkInStatusRepository.isCheckedIn(params);
 
-      var events = EventSortHelper().getTodaySortedEvent(checkInDetails.events);
+      final events =
+          EventSortHelper().getTodaySortedEvent(checkInDetails.events);
 
       profileExecutedTask.todayEvents = events;
       return Right(

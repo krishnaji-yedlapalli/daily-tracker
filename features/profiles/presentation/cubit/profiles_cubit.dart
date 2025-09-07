@@ -21,7 +21,7 @@ class ProfilesCubit extends Cubit<ProfilesState> {
   Future<void> loadExistingProfiles() async {
     emit(ProfilesStateLoading());
 
-    var profiles = await _useCase.call();
+    final profiles = await _useCase.call();
 
     emit(ProfilesStateLoaded(profiles));
   }
@@ -39,7 +39,7 @@ class ProfilesCubit extends Cubit<ProfilesState> {
   }
 
   Future<void> createOrEditProfile(ProfileParams params) async {
-    var res = await _createOrEditProfileUseCase.call(params);
+    final res = await _createOrEditProfileUseCase.call(params);
 
     res.fold((profiles) {
       emit(ProfilesStateLoaded(profiles));

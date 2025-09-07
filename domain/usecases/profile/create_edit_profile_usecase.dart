@@ -19,7 +19,7 @@ class CreateOrEditProfileUseCase {
   Future<Either<List<ProfileEntity>, ErrorDetails>> call(
       ProfileParams params) async {
     try {
-      var profiles = await (params.id != null
+      final profiles = await (params.id != null
           ? _editProfile(params)
           : _createProfile(params));
       return Left(profiles);

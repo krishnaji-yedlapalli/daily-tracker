@@ -10,7 +10,6 @@ import 'package:sample_latest/features/daily_tracker/features/today_events/prese
 import 'package:sample_latest/features/daily_tracker/features/today_events/presentation/widgets/selected_event.dart';
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 
-import '../../../../../../core/device/widgets/adaptive_layout_builder.dart';
 import '../../../profile_events/presentation/widgets/create_tracker_event.dart';
 import '../../../profile_events/presentation/widgets/no_events.dart';
 import '../cubit/today_events_cubit.dart';
@@ -192,10 +191,10 @@ class _TodayEventsViewState extends State<TodayEventsView>
   }
 
   void onDeleteOrEditOrComplete(EventActionType actionType) {
-    var events = _tabController.index == 0 ? _reminders : _actions;
+    final events = _tabController.index == 0 ? _reminders : _actions;
     if (selectedIndex >= events.length) return;
 
-    var eventToUpdate = events[selectedIndex];
+    final eventToUpdate = events[selectedIndex];
 
     if (actionType == EventActionType.edit) {
       adaptiveDialog(

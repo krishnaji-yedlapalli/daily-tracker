@@ -1,28 +1,23 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/profile_existing_events_usecase.dart';
-import 'package:sample_latest/features/daily_tracker/domain/usecases/today_events/update_profile_existing_events_order_usecase.dart';
+
 import 'package:sample_latest/global_variables.dart';
 
 import '../../../../../../core/mixins/date_formats.dart';
 import '../../../../../../core/utils/enums_type_def.dart';
 import '../../../../domain/usecases/today_events/add_new_event_to_today_events_usecase.dart';
-import '../../../../domain/usecases/today_events/update_today_event_useCase.dart';
+import '../../../../domain/usecases/today_events/update_today_event_use_case.dart';
 
 part 'today_event_cubit_state.dart';
 
 class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
-  final UpdateProfileExistingEventsOrderUseCase _updateEventsOrderUseCase;
-
   final UpdateTodayEventUseCase _updateTodayEventUseCase;
 
   final AddNewEventToTodayEventUseCase _addNewEventToTodayEventUseCase;
 
   TodayEventsCubit(
-    this._updateEventsOrderUseCase,
     this._updateTodayEventUseCase,
     this._addNewEventToTodayEventUseCase,
   ) : super(TodayEventsStateLoading());
@@ -35,10 +30,10 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
 
   void editTodayEventDetails(EventEntity event) async {
     navigatorKey.currentContext?.loaderOverlay.show();
-    var res =
+    final res =
         await _updateTodayEventUseCase.call(currentDateInFormatted, event);
     res.fold((failure) {
-      print(failure);
+      // print(failure);
       navigatorKey.currentContext?.loaderOverlay.hide();
     }, (events) {
       navigatorKey.currentContext?.loaderOverlay.hide();
@@ -49,10 +44,10 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   }
 
   void addNewEvent(EventEntity event) async {
-    var res = await _addNewEventToTodayEventUseCase.call(
+    final res = await _addNewEventToTodayEventUseCase.call(
         currentDateInFormatted, event);
     res.fold((failure) {
-      print(failure);
+      // print(failure);
     }, (events) {
       final segregatedEvents = _categorizedEvents(events);
       emit(TodayEventsStateLoaded(
@@ -67,7 +62,7 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
     //     emit(TodayEventsStateLoaded(updatedEvents));
     //   },
     //   (failure) {
-    //     print(failure);
+    //     // print(failure);
     //     // loadEventsBasedOnTheUser(); // Revert on failure
     //   },
     // );
@@ -115,7 +110,7 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
         currentDateInFormatted, selectedEvent);
 
     res.fold((failure) {
-      print(failure);
+      // print(failure);
     }, (events) {
       final segregatedEvents = _categorizedEvents(events);
       emit(TodayEventsStateLoaded(

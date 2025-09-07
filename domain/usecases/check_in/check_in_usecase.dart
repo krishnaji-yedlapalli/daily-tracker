@@ -22,18 +22,18 @@ class PerformUserCheckInUseCase with DateFormats {
       /// If events is Empty
       if (events.isEmpty) {
         events.add(EventEntity(
-            id: "63a5d8007d04111490757feeb082f05f",
-            eventType: "everyday",
-            title: "Gym",
-            description: "ready",
+            id: '63a5d8007d04111490757feeb082f05f',
+            eventType: 'everyday',
+            title: 'Gym',
+            description: 'ready',
             createdDate: 1724945419249,
             selectedDateTime: 1724869800000,
             actionCheckList: [ActionEventModel('chec', true)]));
       }
 
-      var params = UserCheckInParams(
+      final params = UserCheckInParams(
           profileExecutedTask.profileId, events, currentDateInFormatted);
-      var res = await _checkInStatusRepository.submitUserCheckIn(params);
+      await _checkInStatusRepository.submitUserCheckIn(params);
       profileExecutedTask.todayEvents = events;
       return const Right(true);
     } catch (e, s) {

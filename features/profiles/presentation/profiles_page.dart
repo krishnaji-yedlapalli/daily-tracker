@@ -1,21 +1,15 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/device/enums/device_enums.dart';
 import 'package:sample_latest/core/device/widgets/adapative_container.dart';
 import 'package:sample_latest/core/device/widgets/adapative_padding.dart';
 import 'package:sample_latest/core/device/widgets/adaptive_layout_builder.dart';
 import 'package:sample_latest/core/mixins/loaders.dart';
-import 'package:sample_latest/features/daily_tracker/core/services/session_manager.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/profile_entity.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../core/mixins/dialogs.dart';
 import '../../../core/daily_tracker_router_module.dart';
-import '../../../shared/models/profile_executed_task.dart';
 import 'create_profile_dialog.dart';
 import 'cubit/profiles_cubit.dart';
 
@@ -196,8 +190,6 @@ class _ProfileDetailsView extends StatelessWidget {
   final ProfileEntity profile;
 
   const _ProfileDetailsView({required this.profile});
-
-  static const String selectedProfileIdKey = 'selected_profile_id';
 
   @override
   Widget build(BuildContext context) {

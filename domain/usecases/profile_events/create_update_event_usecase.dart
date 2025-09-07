@@ -31,7 +31,7 @@ class CreateUpdateEventUseCase {
         event = updateEvent(event);
       }
 
-      var res = await _eventsRepository.updateOrCreateEvent(
+      await _eventsRepository.updateOrCreateEvent(
           CreateUpdateEventParams(profileExecutedTask.profileId, event));
       return Right((
         userEvents: profileExecutedTask.userEvents,
@@ -53,7 +53,7 @@ class CreateUpdateEventUseCase {
   }
 
   EventEntity updateEvent(EventEntity event) {
-    var index = profileExecutedTask.userEvents
+    final index = profileExecutedTask.userEvents
         .indexWhere((existingEvent) => existingEvent.id == event.id);
     if (index != -1) {
       profileExecutedTask.userEvents[index] = event;

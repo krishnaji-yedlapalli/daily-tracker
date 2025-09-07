@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:sample_latest/core/common/logger/debug_log.dart';
 import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/loaders.dart';
@@ -108,8 +107,8 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       bool isCheckedIn, PartsOfDay timeOfDay, List<EventEntity> events,
       {DeviceResolutionType resolutionType =
           DeviceResolutionType.mobilePortrait}) {
-    var greetingText = greeting(timeOfDay);
-    TextPainter textPainter = TextPainter(
+    final greetingText = greeting(timeOfDay);
+    final TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: greetingText,
         style: Theme.of(context).textTheme.displayLarge?.copyWith(
@@ -123,15 +122,15 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     // Layout the text with an infinite width
     textPainter.layout(maxWidth: double.infinity);
 
-    double timerHeight = 200;
-    double textInHeight = textPainter.size.height;
+    const double timerHeight = 200;
+    final double textInHeight = textPainter.size.height;
 
-    var clockSize = DeviceConfiguration.getResponsiveIconSize(130);
-    var checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(150);
+    final clockSize = DeviceConfiguration.getResponsiveIconSize(130);
+    final checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(150);
 
-    var totalHeight = timerHeight + checkInButtonSize + textInHeight + 20;
-    var size = MediaQuery.of(context).size;
-    var firstItemTopPosition = (size.height - totalHeight) / 2;
+    final totalHeight = timerHeight + checkInButtonSize + textInHeight + 20;
+    final size = MediaQuery.of(context).size;
+    final firstItemTopPosition = (size.height - totalHeight) / 2;
 
     return Container(
       height: double.infinity,
@@ -204,7 +203,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   void onCheckIn() async {
     await controller.reverse();
     if (mounted) context.read<CheckInStatusCubit>().checkIn();
-    final duration = await player.setAsset(// Load a URL
+    await player.setAsset(// Load a URL
         'asset/sound_effects/check_in.mp3');
     player.play();
   }
