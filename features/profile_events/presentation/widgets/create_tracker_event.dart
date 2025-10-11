@@ -68,6 +68,8 @@ class _CreateOrUpdatedProfileEventState
 
   var actions = <TextEditingController>[];
 
+  bool _remindersRequired = false;
+
   @override
   void initState() {
     selectedEvent = eventTypes.entries.first.value;
@@ -168,7 +170,23 @@ class _CreateOrUpdatedProfileEventState
             ),
             selectedEvent == EventDayType.action
                 ? _buildActionCheck()
-                : _buildReminder()
+                : _buildReminder(),
+            if (selectedEvent != EventDayType.action)
+              Row(
+                children: [
+                  const Text('reminders required'),
+                  Switch(
+                    value: _remindersRequired,
+                    onChanged: (value) {
+                      setState(() {
+                        _remindersRequired = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            if (selectedEvent != EventDayType.action && _remindersRequired)
+              _buildActionCheck(),
           ],
         ),
       ),
@@ -308,7 +326,7 @@ class _CreateOrUpdatedProfileEventState
             createdDate: widget.event?.createdDate ??
                 DateTime.now().millisecondsSinceEpoch,
             selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
-            actionCheckList: actions
+            actionCheckList: actions.where((action) => action.text.trim().isNotEmpty)
                 .map((action) => ActionEventModel(action.text.trim(), false))
                 .toList(),
             updatedDate: DateTime.now().millisecondsSinceEpoch,

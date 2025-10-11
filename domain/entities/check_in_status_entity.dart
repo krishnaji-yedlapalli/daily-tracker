@@ -1,4 +1,4 @@
-                                                                                                                                                                                                                                                                                                                  import 'event_entity.dart';
+import 'event_entity.dart';
 
 class CheckInStatusEntity {
   CheckInStatusEntity(

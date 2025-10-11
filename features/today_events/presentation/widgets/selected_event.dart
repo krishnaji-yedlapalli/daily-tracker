@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
+import 'package:sample_latest/core/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_methods.dart';
 import 'package:sample_latest/features/daily_tracker/data/model/action_event.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
+import 'package:sample_latest/features/daily_tracker/features/today_events/presentation/widgets/reminder_dialog.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:stop_watch_timer/stop_watch_timer.dart';
 
@@ -21,7 +23,7 @@ class SelectedEventView extends StatefulWidget {
 }
 
 class _SelectedEventViewState extends State<SelectedEventView>
-    with DateFormats {
+    with DateFormats, CustomDialogs {
   late EventStatus eventStatus;
   late StopWatchTimer _stopWatchTimer;
 
@@ -251,6 +253,12 @@ class _SelectedEventViewState extends State<SelectedEventView>
 
   void onTimerStartOrStop() {
     if (eventStatus == EventStatus.pending) {
+      // Show reminder dialog if needed
+      if (widget.selectedEvent.actionCheckList.isNotEmpty) {
+        adaptiveDialog(context, ReminderDialog(actions: widget.selectedEvent.actionCheckList));
+      }
+
+      // Start timer
       _stopWatchTimer.onStartTimer();
       setState(() {
         eventStatus = EventStatus.inProgress;
