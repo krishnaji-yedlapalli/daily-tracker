@@ -18,7 +18,7 @@ class TodayEventsView extends StatefulWidget {
   const TodayEventsView(this.todayEvents, {super.key});
 
   @override
-   createState() => _AnimatedListExampleState();
+  createState() => _AnimatedListExampleState();
 }
 
 class _AnimatedListExampleState extends State<TodayEventsView>
@@ -46,10 +46,13 @@ class _AnimatedListExampleState extends State<TodayEventsView>
 
   @override
   didUpdateWidget(state) {
-    LogData.print('## did update widget - Today events lengths  ${widget.todayEvents.length}');
+    LogData.print(
+        '## did update widget - Today events lengths  ${widget.todayEvents.length}');
 
-    if (state.todayEvents.isNotEmpty /*&&
-        state.todayEvents.length != widget.todayEvents.length*/) {
+    if (state.todayEvents
+            .isNotEmpty /*&&
+        state.todayEvents.length != widget.todayEvents.length*/
+        ) {
       setEvents();
     }
     super.didUpdateWidget(state);
@@ -123,12 +126,14 @@ class _AnimatedListExampleState extends State<TodayEventsView>
                   child: SizeTransition(
                     sizeFactor: _sizeAnimation,
                     axisAlignment: 0.0,
-                    child: isNotEmpty(value) ?  SelectedEventView(
-                        key: UniqueKey(),
-                        value == 0
-                            ? _reminders.elementAt(selectedIndex)
-                            : _actions.elementAt(selectedIndex),
-                        onDeleteOrEditOrComplete) : const NoEventsToDisplay(),
+                    child: isNotEmpty(value)
+                        ? SelectedEventView(
+                            key: UniqueKey(),
+                            value == 0
+                                ? _reminders.elementAt(selectedIndex)
+                                : _actions.elementAt(selectedIndex),
+                            onDeleteOrEditOrComplete)
+                        : const NoEventsToDisplay(),
                   ),
                 ),
               ),
@@ -139,7 +144,9 @@ class _AnimatedListExampleState extends State<TodayEventsView>
   }
 
   bool isNotEmpty(int index) {
-    return index == 0 ? selectedIndex < _reminders.length : selectedIndex < _actions.length;
+    return index == 0
+        ? selectedIndex < _reminders.length
+        : selectedIndex < _actions.length;
   }
 
   void onDeleteOrEditOrComplete(EventActionType actionType) {

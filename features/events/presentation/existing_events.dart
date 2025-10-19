@@ -63,7 +63,8 @@ class _ExistingEventsViewState extends State<ExistingEventsView>
             trailing: Wrap(
               children: [
                 IconButton(
-                    icon: const Icon(Icons.edit), onPressed: () => onEdit(event)),
+                    icon: const Icon(Icons.edit),
+                    onPressed: () => onEdit(event)),
                 IconButton(
                     icon: const Icon(Icons.delete),
                     onPressed: () => onDelete(context, event)),

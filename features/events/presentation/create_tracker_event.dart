@@ -210,7 +210,8 @@ class _CreateDailyTrackerEventState extends State<CreateDailyTrackerEvent>
                 val?.toString(), 'Time of day is required!!'),
           ),
         ),
-        if (selectedPartOfDay == PartsOfDay.customTime) const SizedBox(width: 5),
+        if (selectedPartOfDay == PartsOfDay.customTime)
+          const SizedBox(width: 5),
         if (selectedPartOfDay == PartsOfDay.customTime)
           Expanded(
             child: CustomTextField(

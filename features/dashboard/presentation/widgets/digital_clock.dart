@@ -30,7 +30,6 @@ class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(

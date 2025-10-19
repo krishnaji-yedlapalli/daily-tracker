@@ -10,7 +10,9 @@ class UserCheckInStatus extends StatefulWidget {
 class _UserCheckInStatusState extends State<UserCheckInStatus> {
   @override
   Widget build(BuildContext context) {
-    return Container(); /// un wanted code
+    return Container();
+
+    /// un wanted code
     // return    BlocBuilder<Dail, SchoolsState>(
     //
     //     builder: (context, state) {
