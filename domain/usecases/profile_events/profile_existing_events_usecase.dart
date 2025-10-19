@@ -14,14 +14,19 @@ class ProfileExistingEventsUseCase {
 
   final ProfileExecutedTask _profileExecutedTask;
 
-  Future<Either<ErrorDetails, List<EventEntity>>> call() async {
+  Future<Either<ErrorDetails, List<EventEntity>>> call(
+      {bool onlyTodayEvents = true}) async {
     try {
       final events = await _repository
           .fetchEventsBasedOnProfile(_profileExecutedTask.profileId);
 
-      final existingEvents = EventSortHelper().getTodaySortedEvent(
-        events,
-      );
+      var existingEvents = events;
+
+      if (onlyTodayEvents) {
+        existingEvents = EventSortHelper().getTodaySortedEvent(
+          events,
+        );
+      }
 
       _profileExecutedTask.userEvents = existingEvents;
       return Right(existingEvents);

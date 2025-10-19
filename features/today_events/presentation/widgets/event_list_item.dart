@@ -25,14 +25,16 @@ class EventListItem extends StatelessWidget with DateFormats {
     final time = getDateFromMillisecondsSinceEpoch(event.selectedDateTime)
         .$2
         .format(context);
+
+    final timeCrossedColor = _getColorBasedOnTheTime(event);
+
     final listItem = ListTile(
         onTap: onTap,
         enabled: true,
         selected: isSelected,
-        selectedTileColor: Colors.green,
+        selectedTileColor: timeCrossedColor ?? Colors.green,
         selectedColor: Colors.black,
-        tileColor:
-            _isTimeCrossed(event) ? Colors.red.withValues(alpha: 0.2) : null,
+        tileColor: timeCrossedColor,
         horizontalTitleGap: 3,
         isThreeLine: false,
         contentPadding: DeviceConfiguration.getResponsivePadding(
@@ -84,10 +86,29 @@ class EventListItem extends StatelessWidget with DateFormats {
           );
   }
 
-  bool _isTimeCrossed(EventEntity event) {
-    if (event.selectedDateTime == 0) return false;
+  Color? _getColorBasedOnTheTime(EventEntity event) {
+    if (event.status != EventStatus.pending.name) {
+      return null;
+    }
 
-    return false;
+    final selectedDateTime =
+        DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
+    final now = DateTime.now();
+
+    final time = TimeOfDay.fromDateTime(selectedDateTime);
+    if (time.hour == 0 && time.minute == 0) {
+      return null;
+    }
+
+    final difference = selectedDateTime.difference(now);
+
+    if (difference.isNegative) {
+      return isSelected ? Colors.red : Colors.red.withValues(alpha: 0.2);
+    } else if (difference.inMinutes <= 10) {
+      return isSelected ? Colors.orange : Colors.orange.withValues(alpha: 0.2);
+    }
+
+    return null;
   }
 
   ({String label, Color borderColor, Color bgColor}) _geStatus(String status,
