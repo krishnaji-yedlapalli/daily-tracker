@@ -41,6 +41,7 @@ class _CreateOrUpdatedProfileEventState
     'Weekly': EventDayType.weekly,
     'Fort Night': EventDayType.fortnight,
     'Quarterly': EventDayType.quaterly,
+    'Monthly': EventDayType.monthly,
     'Custom Date': EventDayType.customDate,
     'Action Checklist': EventDayType.action
   };

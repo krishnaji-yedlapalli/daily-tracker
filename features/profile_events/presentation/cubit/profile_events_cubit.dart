@@ -30,7 +30,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
   Future<void> loadEventsBasedOnTheProfile() async {
     emit(ExistingEventsStateLoading());
 
-    final res = await eventsUseCase.call();
+    final res = await eventsUseCase.call(onlyTodayEvents: false);
 
     res.fold(
       (failure) {

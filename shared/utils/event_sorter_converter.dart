@@ -39,6 +39,10 @@ class EventSortHelper with HelperMethods, DateFormats {
               }
             case EventDayType.action:
               todayEvents.add(event);
+            case EventDayType.monthly:
+              if (selectedDateTime.day == DateTime.now().day) {
+                todayEvents.add(event);
+              }
           }
         }
       }
