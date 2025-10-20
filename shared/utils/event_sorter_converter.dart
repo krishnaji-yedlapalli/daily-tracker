@@ -36,6 +36,9 @@ class EventSortHelper with HelperMethods, DateFormats {
               }
             case EventDayType.action:
               todayEvents.add(event);
+            case EventDayType.monthly:
+              // TODO: Handle this case.
+              throw UnimplementedError();
           }
         }
       }
