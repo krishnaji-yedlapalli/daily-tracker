@@ -17,7 +17,6 @@ import 'package:sample_latest/features/daily_tracker/features/authentication/pre
 import 'package:sample_latest/features/daily_tracker/shared/models/profiles_executed_task.dart';
 
 import '../data/repository/checkIn_status_repo_impl.dart';
-import '../domain/repository/authRepository.dart';
 import '../domain/repository/check_in_status_repo.dart';
 import '../domain/repository/profiles_repository.dart';
 import '../domain/usecases/check_in_status_useCase.dart';
