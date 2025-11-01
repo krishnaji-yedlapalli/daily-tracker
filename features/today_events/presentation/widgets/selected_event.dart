@@ -255,7 +255,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
     if (eventStatus == EventStatus.pending) {
       // Show reminder dialog if needed
       if (widget.selectedEvent.actionCheckList.isNotEmpty) {
-        adaptiveDialog(context, ReminderDialog(actions: widget.selectedEvent.actionCheckList));
+        adaptiveDialog(context,
+            ReminderDialog(actions: widget.selectedEvent.actionCheckList));
       }
 
       // Start timer

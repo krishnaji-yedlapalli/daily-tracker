@@ -327,7 +327,8 @@ class _CreateOrUpdatedProfileEventState
             createdDate: widget.event?.createdDate ??
                 DateTime.now().millisecondsSinceEpoch,
             selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
-            actionCheckList: actions.where((action) => action.text.trim().isNotEmpty)
+            actionCheckList: actions
+                .where((action) => action.text.trim().isNotEmpty)
                 .map((action) => ActionEventModel(action.text.trim(), false))
                 .toList(),
             updatedDate: DateTime.now().millisecondsSinceEpoch,
