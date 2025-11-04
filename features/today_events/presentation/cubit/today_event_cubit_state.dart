@@ -1,5 +1,10 @@
 part of 'today_events_cubit.dart';
 
+typedef CategorizedEvents = ({
+  List<EventEntity> reminders,
+  List<EventEntity> actions
+});
+
 sealed class TodayEventsState extends Equatable {
   const TodayEventsState();
 }
