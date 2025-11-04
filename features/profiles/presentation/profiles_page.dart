@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/device/enums/device_enums.dart';
-import 'package:sample_latest/core/device/widgets/adapative_container.dart';
-import 'package:sample_latest/core/device/widgets/adapative_padding.dart';
-import 'package:sample_latest/core/device/widgets/adaptive_layout_builder.dart';
-import 'package:sample_latest/core/mixins/loaders.dart';
+import '../../../../../shared/widgets/responsive_widgets/widgets.dart';
+import '../../../../../shared/mixins/loaders.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/profile_entity.dart';
 
-import '../../../../../core/mixins/dialogs.dart';
+import '../../../../../shared/mixins/dialogs.dart';
 import '../../../core/daily_tracker_router_module.dart';
 import 'create_profile_dialog.dart';
 import 'cubit/profiles_cubit.dart';

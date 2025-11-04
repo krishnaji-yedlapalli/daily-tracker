@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sample_latest/core/device/config/device_configurations.dart';
 import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/core/mixins/dialogs.dart';
+import '../../../../../../../shared/mixins/dialogs.dart';
 import 'package:sample_latest/core/mixins/helper_methods.dart';
 import 'package:sample_latest/features/daily_tracker/data/model/action_event.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
@@ -9,7 +9,7 @@ import 'package:sample_latest/features/daily_tracker/features/today_events/prese
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:stop_watch_timer/stop_watch_timer.dart';
 
-import '../../../../../../core/device/widgets/responsive_widgets.dart';
+import '../../../../../../../shared/widgets/responsive_widgets/widgets.dart';
 import '../../../../../../core/utils/enums_type_def.dart';
 
 class SelectedEventView extends StatefulWidget {

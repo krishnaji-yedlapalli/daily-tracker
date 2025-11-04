@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sample_latest/core/mixins/dialogs.dart';
-import 'package:sample_latest/core/mixins/loaders.dart';
+import '../../../../../shared/mixins/dialogs.dart';
+import '../../../../../shared/mixins/loaders.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 
 import '../../today_events/presentation/cubit/today_events_cubit.dart';

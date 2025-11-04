@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sample_latest/core/device/config/device_configurations.dart';
 
-import '../../../../../../core/device/widgets/buttons/adaptive_responsive_button.dart';
+import '../../../../../../shared/widgets/responsive_widgets/widgets.dart';
 
 class TimeOfDayMessage extends StatefulWidget {
   final String title;
