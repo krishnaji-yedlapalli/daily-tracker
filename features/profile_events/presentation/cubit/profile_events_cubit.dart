@@ -48,8 +48,8 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
     navigatorKey.currentContext?.loaderOverlay.show();
     final res = await _createUpdateEventUseCase.call(event);
     res.fold((failure) {
-      navigatorKey.currentContext?.loaderOverlay.hide();
       completer.complete();
+      navigatorKey.currentContext?.loaderOverlay.hide();
       // print(failure);
     }, (e) {
       completer.complete(e.updatedEvent);
