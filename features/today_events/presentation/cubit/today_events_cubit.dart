@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 
-import 'package:sample_latest/global_variables.dart';
+import '../../../../../../core/global_variables.dart';
 
 import '../../../../../../core/mixins/date_formats.dart';
 import '../../../../../../core/utils/enums_type_def.dart';
