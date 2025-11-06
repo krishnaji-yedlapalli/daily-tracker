@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sample_latest/core/device/config/device_configurations.dart';
-import 'package:sample_latest/core/mixins/dialogs.dart';
-import 'package:sample_latest/core/mixins/loaders.dart';
+import '../../../../../../shared/mixins/dialogs.dart';
+import '../../../../../../shared/mixins/loaders.dart';
 import 'package:sample_latest/features/daily_tracker/core/daily_tracker_router_module.dart';
 import 'package:sample_latest/features/daily_tracker/core/services/session_manager.dart';
 import 'package:sample_latest/features/daily_tracker/features/dashboard/presentation/widgets/check_in_btn.dart';
@@ -14,7 +14,7 @@ import 'package:sample_latest/features/daily_tracker/features/dashboard/presenta
 import 'package:sample_latest/core/utils/enums_type_def.dart';
 
 import '../../../../../../core/device/enums/device_enums.dart';
-import '../../../../../../core/device/widgets/adaptive_layout_builder.dart';
+import '../../../../../../shared/widgets/responsive_widgets/widgets.dart';
 import '../../../../domain/entities/event_entity.dart';
 import '../../../profile_events/presentation/widgets/create_tracker_event.dart';
 import '../../../profile_events/presentation/profile_events.dart';

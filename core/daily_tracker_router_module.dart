@@ -4,7 +4,7 @@ import 'package:sample_latest/features/daily_tracker/core/daily_tracker_wrapper_
 import 'package:sample_latest/features/daily_tracker/features/authentication/login_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/routing.dart';
+import 'package:sample_latest/core/routing/routing.dart';
 import '../features/dashboard/presentation/page/daily_tracker_dashboard.dart';
 import '../features/profiles/presentation/profiles_page.dart';
 

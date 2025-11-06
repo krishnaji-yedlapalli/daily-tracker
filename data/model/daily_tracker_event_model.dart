@@ -10,7 +10,11 @@ part 'daily_tracker_event_model.g.dart';
 class DailyTrackerEventModel {
   DailyTrackerEventModel(this.id, this.eventType, this.title, this.description,
       this.createdDate, this.selectedDateTime,
-      {this.actionCheckList = const [],this.updatedDate, this.startDateTime, this.endDateTime, this.rank});
+      {this.actionCheckList = const [],
+      this.updatedDate,
+      this.startDateTime,
+      this.endDateTime,
+      this.rank});
 
   @JsonKey(required: true)
   final String id;

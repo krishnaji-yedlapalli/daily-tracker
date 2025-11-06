@@ -6,9 +6,8 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/profile_events/delete_event_usecase.dart';
 import 'package:sample_latest/features/daily_tracker/domain/usecases/today_events/update_profile_existing_events_order_usecase.dart';
-import 'package:sample_latest/global_variables.dart';
-
-import '../../../../../../core/mixins/date_formats.dart';
+import 'package:sample_latest/core/routing/navigation_keys.dart';
+import 'package:sample_latest/core/mixins/date_formats.dart';
 import '../../../../domain/usecases/profile_events/create_update_event_usecase.dart';
 import '../../../../domain/usecases/profile_events/profile_existing_events_usecase.dart';
 
@@ -45,15 +44,15 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
 
   Future<EventEntity?> createOrUpdateEvent(EventEntity event) async {
     final completer = Completer<EventEntity?>();
-    navigatorKey.currentContext?.loaderOverlay.show();
+    NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
     final res = await _createUpdateEventUseCase.call(event);
     res.fold((failure) {
-      navigatorKey.currentContext?.loaderOverlay.hide();
       completer.complete();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
       // print(failure);
     }, (e) {
       completer.complete(e.updatedEvent);
-      navigatorKey.currentContext?.loaderOverlay.hide();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
       emit(ExistingEventsStateLoaded(e.userEvents));
     });
 
@@ -84,13 +83,13 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
   }
 
   Future<void> deleteEvent(EventEntity selectedEvent) async {
-    navigatorKey.currentContext?.loaderOverlay.show();
+    NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
     final res = await _deleteEventUseCase.call(selectedEvent.id!);
     res.fold((events) {
-      navigatorKey.currentContext?.loaderOverlay.hide();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
       emit(ExistingEventsStateLoaded(events));
     }, (error) {
-      navigatorKey.currentContext?.loaderOverlay.hide();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
     });
   }
 }
