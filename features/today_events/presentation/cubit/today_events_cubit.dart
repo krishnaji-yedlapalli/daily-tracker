@@ -2,11 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
-
-import '../../../../../../core/global_variables.dart';
-
-import '../../../../../../core/mixins/date_formats.dart';
-import '../../../../../../core/utils/enums_type_def.dart';
+import 'package:sample_latest/core/routing/navigation_keys.dart';
+import 'package:sample_latest/core/mixins/date_formats.dart';
+import 'package:sample_latest/core/utils/enums_type_def.dart';
 import '../../../../domain/usecases/today_events/add_new_event_to_today_events_usecase.dart';
 import '../../../../domain/usecases/today_events/update_today_event_use_case.dart';
 
@@ -29,14 +27,14 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   }
 
   void editTodayEventDetails(EventEntity event) async {
-    navigatorKey.currentContext?.loaderOverlay.show();
+    NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
     final res =
         await _updateTodayEventUseCase.call(currentDateInFormatted, event);
     res.fold((failure) {
       // print(failure);
-      navigatorKey.currentContext?.loaderOverlay.hide();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
     }, (events) {
-      navigatorKey.currentContext?.loaderOverlay.hide();
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
       final segregatedEvents = _categorizedEvents(events);
       emit(TodayEventsStateLoaded(
           events: events, categorizedEvents: segregatedEvents));
