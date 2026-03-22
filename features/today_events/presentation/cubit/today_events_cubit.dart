@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
 import 'package:sample_latest/core/routing/navigation_keys.dart';
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:sample_latest/features/daily_tracker/domain/entities/event_entity.dart';
+
+import '../../../../../../core/mixins/date_formats.dart';
+import '../../../../../../core/utils/enums_type_def.dart';
 import '../../../../domain/usecases/today_events/add_new_event_to_today_events_usecase.dart';
 import '../../../../domain/usecases/today_events/update_today_event_use_case.dart';
 

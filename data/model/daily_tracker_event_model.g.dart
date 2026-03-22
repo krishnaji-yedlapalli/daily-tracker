@@ -20,8 +20,9 @@ DailyTrackerEventModel _$DailyTrackerEventModelFromJson(
     json['createdDate'] as int,
     json['selectedDateTime'] as int,
     actionCheckList: (json['actionCheckList'] as List<dynamic>?)
-        ?.map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
-        .toList() ?? [],
+            ?.map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [],
     updatedDate: json['updatedDate'] as int?,
     startDateTime: json['startDateTime'] as int?,
     endDateTime: json['endDateTime'] as int?,
