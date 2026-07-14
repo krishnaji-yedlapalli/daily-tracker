@@ -41,4 +41,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/
+    - assets/daily_tracker_check_in.png
+    - assets/pre_checkin_background.png
+    - assets/pre_checkin_background1.png
+    - assets/pre_checkin_potrait.png
+    - assets/auth/landscape_backgroun.png
+    - assets/auth/user_landscape_image.png
