@@ -1,0 +1,23 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:daily_tracker_feature/core/services/session_manager.dart';
+import 'package:daily_tracker_feature/shared/models/profile_executed_task.dart';
+
+part 'initialization_state.dart';
+
+class InitializationCubit extends Cubit<InitializationState> {
+  final SessionManager _sessionManager;
+  final ProfileExecutedTask _profileExecutedTask;
+
+  InitializationCubit(this._sessionManager, this._profileExecutedTask)
+      : super(Initializing());
+
+  Future<void> load() async {
+    await _sessionManager.loadSessionFromStorage();
+    final profile = _sessionManager.profile;
+
+    if (profile != null) {
+      _profileExecutedTask.setProfile = profile;
+    }
+    emit(Initialized());
+  }
+}

@@ -1,0 +1,49 @@
+name: daily_tracker_feature
+description: Daily tracker feature module.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  equatable:
+  feature_discovery:
+    git:
+      url: https://github.com/maheshmnj/feature_discovery.git
+      ref: master
+  flutter_bloc:
+  fpdart:
+  get_it:
+  go_router:
+  google_fonts:
+  json_annotation:
+  just_audio:
+  loader_overlay:
+  one_clock:
+  shared_preferences:
+  shimmer:
+  simple_ripple_animation:
+  stop_watch_timer:
+  sample_latest:
+    path: ../..
+
+dev_dependencies:
+  build_runner:
+  json_serializable:
+  flutter_test:
+    sdk: flutter
+  flutter_lints:
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/daily_tracker_check_in.png
+    - assets/pre_checkin_background.png
+    - assets/pre_checkin_background1.png
+    - assets/pre_checkin_potrait.png
+    - assets/auth/landscape_backgroun.png
+    - assets/auth/user_landscape_image.png

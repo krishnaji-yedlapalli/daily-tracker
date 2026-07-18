@@ -1,0 +1,39 @@
+import 'package:daily_tracker_feature/domain/entities/user_entity.dart';
+import 'package:daily_tracker_feature/shared/params/user_credentails.dart';
+
+import 'package:sample_latest/core/data/base_service.dart';
+import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import '../../domain/repository/auth_repository.dart';
+import '../model/auth/user_auth_dto.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  final BaseService baseService;
+
+  AuthRepositoryImpl(this.baseService);
+
+  @override
+  Future<UserAuthEntity> validateTheUserLoginCredentials(
+      UserCredentialsParams params) async {
+    UserAuthEntity? userEntity;
+
+    final body = {
+      'email': params.userEmail,
+      'password': params.password,
+      'returnSecureToken': true
+    };
+
+    final response = await baseService.makeRequest(
+        baseUrl:
+            'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
+        url: '',
+        body: body,
+        queryParameters: {'key': 'AIzaSyAYUkLiGg_EsknSReddn1ZVijODPdEwqGw'},
+        method: RequestType.post);
+    if (response != null) {
+      userEntity = UserAuthDTO.fromJson(response).toEntity();
+    } else {
+      throw UnimplementedError();
+    }
+    return userEntity;
+  }
+}
