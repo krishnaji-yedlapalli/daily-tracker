@@ -1,8 +1,8 @@
-import 'package:sample_latest/core/data/base_service.dart';
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
-import 'package:sample_latest/core/data/urls.dart';
+import 'package:app_core/core/data/urls.dart';
 import '../../core/services/session_manager.dart';
 import '../../domain/repository/events_repository.dart';
 import '../../shared/params/create_update_event_param.dart';

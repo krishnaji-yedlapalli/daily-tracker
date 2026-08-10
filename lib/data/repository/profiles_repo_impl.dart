@@ -1,10 +1,10 @@
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/data/model/profile_dto.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_repository.dart';
 
-import 'package:sample_latest/core/data/base_service.dart';
-import 'package:sample_latest/core/data/urls.dart';
+import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/urls.dart';
 import '../../core/services/session_manager.dart';
 
 class ProfilesRepositoryImpl implements ProfilesRepository {

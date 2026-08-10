@@ -1,6 +1,6 @@
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/core/mixins/helper_methods.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:app_core/core/mixins/helper_methods.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 import '../../domain/entities/event_entity.dart';
 
 class EventSortHelper with HelperMethods, DateFormats {

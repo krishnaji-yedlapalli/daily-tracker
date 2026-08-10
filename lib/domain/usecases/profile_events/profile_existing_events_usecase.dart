@@ -2,8 +2,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
 
-import 'package:sample_latest/analytics_exception_handler/exception_handler.dart';
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/analytics_exception_handler/exception_handler.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import '../../../shared/models/profile_executed_task.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 

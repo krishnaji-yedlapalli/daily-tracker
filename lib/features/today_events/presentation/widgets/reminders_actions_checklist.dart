@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/shared/mixins/dialogs.dart';
-import 'package:sample_latest/shared/mixins/helper_widgets_mixin.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:app_core/shared/mixins/dialogs.dart';
+import 'package:app_core/shared/mixins/helper_widgets_mixin.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/event_list_item.dart';
 
 import '../../../../domain/entities/event_entity.dart';

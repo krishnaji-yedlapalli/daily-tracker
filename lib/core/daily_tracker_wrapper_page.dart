@@ -2,7 +2,7 @@ import 'package:feature_discovery/feature_discovery.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:sample_latest/shared/mixins/loaders.dart';
+import 'package:app_core/shared/mixins/loaders.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_injection_module.dart';
 

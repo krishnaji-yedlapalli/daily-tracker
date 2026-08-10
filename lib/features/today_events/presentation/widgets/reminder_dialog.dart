@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sample_latest/shared/mixins/dialogs.dart';
+import 'package:app_core/shared/mixins/dialogs.dart';
 import 'package:daily_tracker_feature/data/model/action_event.dart';
 
 class ReminderDialog extends StatelessWidget with CustomDialogs {

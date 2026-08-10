@@ -28,8 +28,8 @@ dependencies:
   shimmer:
   simple_ripple_animation:
   stop_watch_timer:
-  sample_latest:
-    path: ../..
+  app_core:
+    path: ../../packages/core
 
 dev_dependencies:
   build_runner:

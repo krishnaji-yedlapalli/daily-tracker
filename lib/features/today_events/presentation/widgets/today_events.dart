@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sample_latest/core/common/logger/debug_log.dart';
-import 'package:sample_latest/core/device/config/device_configurations.dart';
-import 'package:sample_latest/shared/widgets/responsive_widgets/widgets.dart';
+import 'package:app_core/core/common/logger/debug_log.dart';
+import 'package:app_core/core/device/config/device_configurations.dart';
+import 'package:app_core/shared/widgets/responsive_widgets/widgets.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
-import 'package:sample_latest/shared/mixins/dialogs.dart';
-import 'package:sample_latest/shared/mixins/helper_widgets_mixin.dart';
+import 'package:app_core/shared/mixins/dialogs.dart';
+import 'package:app_core/shared/mixins/helper_widgets_mixin.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/reminders_actions_checklist.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/selected_event.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 
 import '../../../profile_events/presentation/widgets/create_tracker_event.dart';
 import '../../../profile_events/presentation/widgets/no_events.dart';

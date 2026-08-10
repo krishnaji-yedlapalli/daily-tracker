@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:sample_latest/core/routing/navigation_keys.dart';
+import 'package:app_core/core/routing/navigation_keys.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/usecases/profile_events/delete_event_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/today_events/update_profile_existing_events_order_usecase.dart';
 
-import 'package:sample_latest/core/mixins/date_formats.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
 import '../../../../domain/usecases/profile_events/create_update_event_usecase.dart';
 import '../../../../domain/usecases/profile_events/profile_existing_events_usecase.dart';
 

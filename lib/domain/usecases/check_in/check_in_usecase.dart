@@ -1,11 +1,11 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:sample_latest/core/mixins/date_formats.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
 import 'package:daily_tracker_feature/data/model/action_event.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/check_in_status_repo.dart';
 
-import 'package:sample_latest/analytics_exception_handler/exception_handler.dart';
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/analytics_exception_handler/exception_handler.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import '../../../shared/models/profile_executed_task.dart';
 import '../../../shared/params/user_check_in_params.dart';
 

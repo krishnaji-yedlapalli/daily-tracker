@@ -1,6 +1,6 @@
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:get_it/get_it.dart';
-import 'package:sample_latest/core/data/base_service.dart';
+import 'package:app_core/core/data/base_service.dart';
 import 'package:daily_tracker_feature/core/services/session_manager.dart';
 import 'package:daily_tracker_feature/data/repository/auth_repository_impl.dart';
 import 'package:daily_tracker_feature/data/repository/events_repos_impl.dart';
