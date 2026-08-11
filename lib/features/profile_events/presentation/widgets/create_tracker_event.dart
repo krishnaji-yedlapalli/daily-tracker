@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_core/core/mixins/date_formats.dart';
-import 'package:app_core/shared/mixins/dialogs.dart';
+import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:app_core/core/mixins/validators.dart';
 import 'package:daily_tracker_feature/data/model/action_event.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
-import 'package:app_core/shared/widgets/non_responsive_widgets/widgets.dart';
+import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 
 import '../../../../domain/entities/event_entity.dart';
 

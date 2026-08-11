@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:app_core/shared/mixins/helper_widgets_mixin.dart';
+import 'package:ui_kit/mixins/helper_widgets_mixin.dart';
 
 class NoEventsToDisplay extends StatelessWidget with HelperWidget {
   const NoEventsToDisplay({super.key});

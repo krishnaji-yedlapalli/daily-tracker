@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 
 import 'package:app_core/core/mixins/date_formats.dart';
-import 'package:app_core/shared/mixins/dialogs.dart';
+import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:app_core/core/mixins/validators.dart';
-import 'package:app_core/shared/widgets/non_responsive_widgets/widgets.dart';
+import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 import '../../../shared/params/profile_params.dart';
 import 'cubit/profiles_cubit.dart';
 
