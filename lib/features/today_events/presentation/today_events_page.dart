@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sample_latest/shared/mixins/loaders.dart';
+import 'package:ui_kit/mixins/loaders.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/today_events.dart';
 

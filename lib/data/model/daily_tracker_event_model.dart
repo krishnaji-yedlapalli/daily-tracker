@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:daily_tracker_feature/data/model/action_event.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 
 import '../../domain/entities/event_entity.dart';
 

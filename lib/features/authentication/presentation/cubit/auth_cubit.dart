@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:sample_latest/core/mixins/notifiers.dart';
+import 'package:app_core/core/mixins/notifiers.dart';
 import '../../../../domain/usecases/auth/auth_use_case.dart';
 
 part 'auth_state.dart';

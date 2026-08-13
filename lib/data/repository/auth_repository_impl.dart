@@ -1,8 +1,8 @@
 import 'package:daily_tracker_feature/domain/entities/user_entity.dart';
 import 'package:daily_tracker_feature/shared/params/user_credentails.dart';
 
-import 'package:sample_latest/core/data/base_service.dart';
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import '../../domain/repository/auth_repository.dart';
 import '../model/auth/user_auth_dto.dart';
 

@@ -1,10 +1,10 @@
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/core/services/session_manager.dart';
 import 'package:daily_tracker_feature/domain/entities/check_in_status_entity.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
-import 'package:sample_latest/core/data/base_service.dart';
-import 'package:sample_latest/core/data/urls.dart';
+import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/urls.dart';
 import '../../domain/repository/check_in_status_repo.dart';
 import '../../shared/params/user_check_in_params.dart';
 import '../model/daily_tracker_event_model.dart';

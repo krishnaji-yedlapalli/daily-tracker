@@ -1,8 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:daily_tracker_feature/core/services/session_manager.dart';
 
-import 'package:sample_latest/analytics_exception_handler/exception_handler.dart';
-import 'package:sample_latest/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/analytics_exception_handler/exception_handler.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import '../../../shared/params/user_credentails.dart';
 import '../../repository/auth_repository.dart';
 

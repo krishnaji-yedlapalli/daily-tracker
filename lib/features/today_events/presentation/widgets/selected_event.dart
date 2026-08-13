@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:sample_latest/core/device/config/device_configurations.dart';
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/shared/mixins/dialogs.dart';
-import 'package:sample_latest/core/mixins/helper_methods.dart';
+import 'package:app_core/core/device/config/device_configurations.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:ui_kit/mixins/dialogs.dart';
+import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:daily_tracker_feature/data/model/action_event.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/reminder_dialog.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:stop_watch_timer/stop_watch_timer.dart';
 
-import 'package:sample_latest/shared/widgets/responsive_widgets/widgets.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 
 class SelectedEventView extends StatefulWidget {
   final EventEntity selectedEvent;

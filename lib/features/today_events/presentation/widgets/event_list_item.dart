@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:sample_latest/core/device/config/device_configurations.dart';
-import 'package:sample_latest/shared/widgets/responsive_widgets/widgets.dart';
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/core/mixins/helper_methods.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:app_core/core/device/config/device_configurations.dart';
+import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:app_core/core/mixins/helper_methods.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:shimmer/shimmer.dart';
 

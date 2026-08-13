@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
-import 'package:sample_latest/core/mixins/date_formats.dart';
-import 'package:sample_latest/core/mixins/helper_methods.dart';
-import 'package:sample_latest/core/utils/enums_type_def.dart';
+import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:app_core/core/mixins/helper_methods.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 import '../../../../domain/usecases/check_in/check_in_status_use_case.dart';
 import '../../../../domain/usecases/check_in/check_in_usecase.dart';
 import '../../../../domain/usecases/profile_events/profile_existing_events_usecase.dart';

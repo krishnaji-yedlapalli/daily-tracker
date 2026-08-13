@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:daily_tracker_feature/features/authentication/presentation/cubit/auth_cubit.dart';
 
-import 'package:sample_latest/shared/widgets/non_responsive_widgets/widgets.dart';
+import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 import '../../core/daily_tracker_router_module.dart';
 
 class LoginForm extends StatefulWidget {
