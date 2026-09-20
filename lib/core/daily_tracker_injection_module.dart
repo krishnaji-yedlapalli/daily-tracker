@@ -7,12 +7,14 @@ import 'package:daily_tracker_feature/data/repository/events_repos_impl.dart';
 import 'package:daily_tracker_feature/data/repository/profiles_repo_impl.dart';
 import 'package:daily_tracker_feature/domain/repository/auth_repository.dart';
 import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
+import 'package:daily_tracker_feature/domain/usecases/auth/register_use_case.dart';
 import 'package:daily_tracker_feature/domain/usecases/check_in/check_in_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/profile_events/create_update_event_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/profile_events/delete_event_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/profile_events/profile_existing_events_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/today_events/update_today_event_use_case.dart';
 import 'package:daily_tracker_feature/features/authentication/presentation/cubit/auth_cubit.dart';
+import 'package:daily_tracker_feature/features/authentication/presentation/cubit/sign_up_cubit.dart';
 import 'package:daily_tracker_feature/shared/models/profiles_executed_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -67,6 +69,8 @@ class DailyTrackerInjectionModule {
   void _registerUseCases() {
     injector
       ..registerFactory<AuthUseCase>(() => AuthUseCase(injector(), injector()))
+      ..registerFactory<RegisterUseCase>(
+          () => RegisterUseCase(injector(), injector()))
       ..registerFactory<ProfilesUseCase>(
           () => ProfilesUseCase(injector(), injector()))
       ..registerFactory<ProfileExistingEventsUseCase>(
@@ -80,7 +84,7 @@ class DailyTrackerInjectionModule {
       ..registerFactory<UpdateTodayEventUseCase>(
           () => UpdateTodayEventUseCase(injector(), injector()))
       ..registerFactory<CreateOrEditProfileUseCase>(
-          () => CreateOrEditProfileUseCase(injector(), injector()))
+          () => CreateOrEditProfileUseCase(injector(), injector(), injector()))
       ..registerFactory<DeleteEventUseCase>(
           () => DeleteEventUseCase(injector(), injector()))
       ..registerFactory<UpdateProfileExistingEventsOrderUseCase>(() =>
@@ -95,6 +99,7 @@ class DailyTrackerInjectionModule {
   void _registerBlocs() {
     injector
       ..registerFactory<AuthCubit>(() => AuthCubit(injector(), injector()))
+      ..registerFactory<SignUpCubit>(() => SignUpCubit(injector()))
       ..registerFactory<ProfilesCubit>(
           () => ProfilesCubit(injector(), injector()))
       ..registerFactory<CheckInStatusCubit>(
@@ -136,6 +141,7 @@ class DailyTrackerInjectionModule {
     // Unregister Blocs
     injector
       ..unregister<AuthCubit>()
+      ..unregister<SignUpCubit>()
       ..unregister<ProfilesCubit>()
       ..unregister<CheckInStatusCubit>()
       ..unregister<TodayEventsCubit>();
@@ -143,6 +149,7 @@ class DailyTrackerInjectionModule {
     // Unregister Use Cases
     injector
       ..unregister<AuthUseCase>()
+      ..unregister<RegisterUseCase>()
       ..unregister<ProfilesUseCase>()
       ..unregister<ProfileExistingEventsUseCase>()
       ..unregister<PerformUserCheckInUseCase>()

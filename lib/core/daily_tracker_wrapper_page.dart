@@ -7,6 +7,7 @@ import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_injection_module.dart';
 
 import '../features/authentication/presentation/cubit/auth_cubit.dart';
+import '../features/authentication/presentation/cubit/sign_up_cubit.dart';
 import '../features/dashboard/presentation/cubit/check_in_status_cubit.dart';
 import '../features/profiles/presentation/cubit/profiles_cubit.dart';
 import '../features/today_events/presentation/cubit/today_events_cubit.dart';
@@ -56,6 +57,9 @@ class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage>
                     BlocProvider(
                         create: (BuildContext context) =>
                             injector<AuthCubit>()),
+                    BlocProvider(
+                        create: (BuildContext context) =>
+                            injector<SignUpCubit>()),
                     BlocProvider(
                         create: (BuildContext context) =>
                             injector<TodayEventsCubit>(

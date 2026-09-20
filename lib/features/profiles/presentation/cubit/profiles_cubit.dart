@@ -26,7 +26,7 @@ class ProfilesCubit extends Cubit<ProfilesState> {
     emit(ProfilesStateLoaded(profiles));
   }
 
-  void onSelectionOfProfile(String id) {
+  void onSelectionOfProfile(String? id) {
     if (state is ProfilesStateLoaded) {
       final loadedState = state as ProfilesStateLoaded;
       for (var p in loadedState.profiles) {

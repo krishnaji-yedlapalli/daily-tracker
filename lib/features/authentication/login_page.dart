@@ -84,6 +84,12 @@ class _LoginFormState extends State<LoginForm> {
                   onPressed: _login,
                   child: const Text('Login'),
                 ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => GoRouter.of(context)
+                      .go(DailyTrackerRouterModule.signUpPath),
+                  child: const Text('Sign Up'),
+                ),
               ],
             ),
           ),

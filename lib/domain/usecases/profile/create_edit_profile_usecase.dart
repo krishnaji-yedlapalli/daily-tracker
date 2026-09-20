@@ -1,3 +1,4 @@
+import 'package:daily_tracker_feature/core/services/session_manager.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_repository.dart';
@@ -13,8 +14,10 @@ class CreateOrEditProfileUseCase {
 
   final ProfilesExecutedTask _profilesExecutedTask;
 
-  CreateOrEditProfileUseCase(
-      this._profilesRepository, this._profilesExecutedTask);
+  final SessionManager _sessionManager;
+
+  CreateOrEditProfileUseCase(this._profilesRepository,
+      this._profilesExecutedTask, this._sessionManager);
 
   Future<Either<List<ProfileEntity>, ErrorDetails>> call(
       ProfileParams params) async {
@@ -29,14 +32,20 @@ class CreateOrEditProfileUseCase {
   }
 
   Future<List<ProfileEntity>> _createProfile(ProfileParams params) async {
-    var profile = ProfileEntity(HelperMethods.uuid, params.name);
+    final userId = _sessionManager.accountId;
+    if (userId == null) return [];
+    var profile = ProfileEntity(null, userId, params.name);
     profile = await _profilesRepository.createOrEditProfile(profile);
     _profilesExecutedTask.addProfile = profile;
     return _profilesExecutedTask.profiles;
   }
 
   Future<List<ProfileEntity>> _editProfile(ProfileParams params) async {
-    var profile = ProfileEntity(params.id ?? HelperMethods.uuid, params.name);
+    final userId = _sessionManager.accountId;
+    if (userId == null) return [];
+
+    var profile =
+        ProfileEntity(params.id ?? HelperMethods.uuid, userId, params.name);
     profile = await _profilesRepository.createOrEditProfile(profile);
     _profilesExecutedTask.updateProfile = profile;
     return _profilesExecutedTask.profiles;

@@ -5,16 +5,19 @@ part 'profile_dto.g.dart';
 
 @JsonSerializable()
 class ProfileDto {
-  ProfileDto(this.id, this.name);
+  ProfileDto(this.id, this.userId, this.name);
 
   @JsonKey(required: true)
   final String id;
+
+    @JsonKey(required: true)
+  final String userId;
 
   @JsonKey(required: true)
   final String name;
 
   ProfileEntity toProfileEntity() {
-    return ProfileEntity(id, name);
+    return ProfileEntity(id, userId, name);
   }
 
   factory ProfileDto.fromJson(Map<String, dynamic> json) =>

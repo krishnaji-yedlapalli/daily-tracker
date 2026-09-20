@@ -18,9 +18,9 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
     var users = <ProfileEntity>[];
 
     final response = await baseService.makeRequest(
-        url: '${Urls.profiles}/${_sessionManager.accountId}/profiles.json');
-    if (response != null && response is Map && response.keys.isNotEmpty) {
-      users = response.entries
+        url: '${Urls.profiles}/${_sessionManager.accountId}');
+    if (response != null) {
+      users = response
           .map<ProfileEntity>(
               (json) => ProfileDto.fromJson(json.value).toProfileEntity())
           .toList();
@@ -30,11 +30,13 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
 
   @override
   Future<ProfileEntity> createOrEditProfile(ProfileEntity profile) async {
+    final json = profile.toJson();
+    json.remove('id');
     final response = await baseService.makeRequest(
         url:
-            '${Urls.profiles}/${_sessionManager.accountId}/profiles/${profile.id}.json',
-        body: profile.toJson(),
-        method: RequestType.patch);
+            Urls.profile,
+        body: json,
+        method: RequestType.post);
     if (response != null) {
       profile = ProfileDto.fromJson(response).toProfileEntity();
     } else {
