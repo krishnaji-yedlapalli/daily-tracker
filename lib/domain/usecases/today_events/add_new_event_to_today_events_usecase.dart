@@ -1,35 +1,31 @@
-import 'package:fpdart/fpdart.dart';
-
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import '../../../shared/models/profile_executed_task.dart';
-import '../../../shared/params/today_event_update_param.dart';
-import '../../../shared/utils/event_sorter_converter.dart';
-import '../../entities/event_entity.dart';
-import '../../repository/events_repository.dart';
+import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
+import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
+import 'package:daily_tracker_feature/shared/params/today_event_update_param.dart';
+import 'package:daily_tracker_feature/shared/utils/event_sorter_converter.dart';
+import 'package:fpdart/fpdart.dart';
 
 class AddNewEventToTodayEventUseCase {
-  AddNewEventToTodayEventUseCase(
-      this._eventRepositoryImpl, this.profileExecutedTask);
+  AddNewEventToTodayEventUseCase(this._eventsRepository, this._profileCache);
 
-  final EventsRepository _eventRepositoryImpl;
-
-  final ProfileExecutedTask profileExecutedTask;
+  final EventsRepository _eventsRepository;
+  final ProfileCache _profileCache;
 
   Future<Either<ErrorDetails, List<EventEntity>>> call(
       String date, EventEntity event) async {
     try {
-      final params =
-          TodayEventParam(profileExecutedTask.profileId, event, date);
+      final params = TodayEventParam(_profileCache.profileId, event, date);
 
-      profileExecutedTask.todayEvents.add(event);
-      await _eventRepositoryImpl.updateTodayEvent(params);
+      final updatedEvents = List<EventEntity>.from(_profileCache.todayEvents)
+        ..add(event);
+      await _eventsRepository.updateTodayEvent(params);
 
-      final todayEvents = EventSortHelper()
-          .getTodaySortedEvent(profileExecutedTask.todayEvents);
-      profileExecutedTask.todayEvents = todayEvents;
+      final sorted = EventSortHelper().getTodaySortedEvent(updatedEvents);
+      _profileCache.todayEvents = sorted;
 
-      return Right(todayEvents);
+      return Right(sorted);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));
     }

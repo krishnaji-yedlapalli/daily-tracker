@@ -4,19 +4,18 @@ import 'package:daily_tracker_feature/core/network/daily_tracker_network_constan
 import 'package:daily_tracker_feature/data/model/profile_dto.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_repository.dart';
-
-import '../../core/services/session_manager.dart';
+import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 
 class ProfilesRepositoryImpl implements ProfilesRepository {
-  ProfilesRepositoryImpl(this._networkClient, this._sessionManager);
+  ProfilesRepositoryImpl(this._networkClient, this._sessionRepository);
 
   final NetworkClient _networkClient;
-  final SessionManager _sessionManager;
+  final SessionRepository _sessionRepository;
 
   @override
   Future<List<ProfileEntity>> fetchExistingProfiles() async {
     final result = await _networkClient.makeRequest<List<dynamic>>(
-      url: '${DailyTrackerNetworkConstants.profiles}/${_sessionManager.accountId}',
+      url: '${DailyTrackerNetworkConstants.profiles}/${_sessionRepository.accountId}',
     );
 
     return result.fold(

@@ -1,22 +1,22 @@
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daily_tracker_feature/core/services/session_manager.dart';
-import 'package:daily_tracker_feature/shared/models/profile_executed_task.dart';
+import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 
 part 'initialization_state.dart';
 
 class InitializationCubit extends Cubit<InitializationState> {
-  final SessionManager _sessionManager;
-  final ProfileExecutedTask _profileExecutedTask;
+  final SessionRepository _sessionRepository;
+  final ProfileCache _profileCache;
 
-  InitializationCubit(this._sessionManager, this._profileExecutedTask)
+  InitializationCubit(this._sessionRepository, this._profileCache)
       : super(Initializing());
 
   Future<void> load() async {
-    await _sessionManager.loadSessionFromStorage();
-    final profile = _sessionManager.profile;
+    await _sessionRepository.loadSession();
 
+    final profile = _sessionRepository.profile;
     if (profile != null) {
-      _profileExecutedTask.setProfile = profile;
+      _profileCache.setSelectedProfile(profile);
     }
     emit(Initialized());
   }

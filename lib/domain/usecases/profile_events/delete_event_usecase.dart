@@ -1,3 +1,4 @@
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:daily_tracker_feature/data/model/daily_tracker_event_model.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
@@ -5,19 +6,18 @@ import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
 
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import '../../../shared/models/profile_executed_task.dart';
 
 class DeleteEventUseCase {
-  final ProfileExecutedTask _profileExecutedTask;
+  final ProfileCache _profileCache;
 
   final EventsRepository _eventsRepository;
 
-  DeleteEventUseCase(this._profileExecutedTask, this._eventsRepository);
+  DeleteEventUseCase(this._profileCache, this._eventsRepository);
 
   Future<Either<List<EventEntity>, ErrorDetails>> call(String eventId) async {
     try {
       await _eventsRepository.deleteEvent(
-          _profileExecutedTask.profileId, eventId);
+          _profileCache.profileId, eventId);
 
       return Left(deleteEventFromList(eventId));
     } catch (e, s) {
@@ -26,8 +26,8 @@ class DeleteEventUseCase {
   }
 
   List<EventEntity> deleteEventFromList(String eventId) {
-    _profileExecutedTask.userEvents.removeWhere((e) => eventId == e.id);
-    return List.from(_profileExecutedTask.userEvents
+    _profileCache.userEvents.removeWhere((e) => eventId == e.id);
+    return List.from(_profileCache.userEvents
         .map((e) => DailyTrackerEventModel.fromJson(e.toJson()).toEntity())
         .toList());
   }

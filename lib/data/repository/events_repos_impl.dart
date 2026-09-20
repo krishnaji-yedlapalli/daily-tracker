@@ -1,76 +1,78 @@
-import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
+import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 
-import 'package:app_core/core/data/urls.dart';
-import '../../core/services/session_manager.dart';
 import '../../domain/repository/events_repository.dart';
 import '../../shared/params/create_update_event_param.dart';
 import '../../shared/params/today_event_update_param.dart';
 import '../model/daily_tracker_event_model.dart';
 
 class EventRepositoryImpl implements EventsRepository {
-  final BaseService _baseService;
-  final SessionManager _sessionManager;
+  final NetworkClient _networkClient;
+  final SessionRepository _sessionRepository;
 
-  EventRepositoryImpl(this._baseService, this._sessionManager);
+  EventRepositoryImpl(this._networkClient, this._sessionRepository);
 
   @override
   Future<List<EventEntity>> fetchEventsBasedOnProfile(String id) async {
-    var events = <EventEntity>[];
+    final result = await _networkClient.makeRequest<Map<String, dynamic>>(
+      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$id.json',
+    );
 
-    final response = await _baseService.makeRequest(
-        url: '${Urls.events}/${_sessionManager.accountId}/$id.json');
-    if (response != null && response is Map) {
-      events = response.entries
-          .map<EventEntity>(
-              (json) => DailyTrackerEventModel.fromJson(json.value).toEntity())
-          .toList();
-    }
-    return events;
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) {
+        final data = response.data;
+        if (data == null) return [];
+        return (data as Map).entries
+            .map<EventEntity>(
+                (e) => DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>).toEntity())
+            .toList();
+      },
+    );
   }
 
   @override
   Future<bool> updateOrCreateEvent(CreateUpdateEventParams params) async {
-    final body = {params.event.id: params.event.toJson()};
+    final result = await _networkClient.makeRequest<dynamic>(
+      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/${params.profileId}.json',
+      method: RequestType.patch,
+      body: {params.event.id: params.event.toJson()},
+    );
 
-    final response = await _baseService.makeRequest(
-        url:
-            '${Urls.events}/${_sessionManager.accountId}/${params.profileId}.json',
-        body: body,
-        method: RequestType.patch);
-    if (response != null) {
-      return true;
-    }
-    return false;
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) => response.data != null,
+    );
   }
 
   @override
   Future<bool> updateTodayEvent(TodayEventParam params) async {
-    final body = {params.event.id: params.event.toJson()};
+    final result = await _networkClient.makeRequest<dynamic>(
+      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${params.date}/${_sessionRepository.accountId}/${params.profileId}.json',
+      method: RequestType.patch,
+      body: {params.event.id: params.event.toJson()},
+    );
 
-    final response = await _baseService.makeRequest(
-        url:
-            '${Urls.dailyCheckIns}/${params.date}/${_sessionManager.accountId}/${params.profileId}.json',
-        body: body,
-        method: RequestType.patch);
-    if (response != null) {
-      return true;
-    }
-    return false;
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) => response.data != null,
+    );
   }
 
   @override
   Future<bool> deleteEvent(String profileId, String eventId) async {
-    final response = await _baseService.makeRequest(
-        url:
-            '${Urls.events}/${_sessionManager.accountId}/$profileId/$eventId.json',
-        method: RequestType.delete);
+    final result = await _networkClient.makeRequest<dynamic>(
+      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$profileId/$eventId.json',
+      method: RequestType.delete,
+    );
 
-    if (response != null) {
-      return true;
-    }
-    return false;
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) => response.data != null,
+    );
   }
 
   @override
@@ -78,15 +80,21 @@ class EventRepositoryImpl implements EventsRepository {
       String profileId, List<EventEntity> events) async {
     final body = {for (var event in events) event.id: event.toJson()};
 
-    final response = await _baseService.makeRequest(
-        url: '${Urls.events}/${_sessionManager.accountId}/$profileId.json',
-        body: body,
-        method: RequestType.patch);
-    if (response != null && response is Map && response.keys.isNotEmpty) {
-      events = response.entries
-          .map<EventEntity>((json) => EventEntity.fromJson(json.value))
-          .toList();
-    }
-    return events;
+    final result = await _networkClient.makeRequest<Map<String, dynamic>>(
+      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$profileId.json',
+      method: RequestType.patch,
+      body: body,
+    );
+
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) {
+        final data = response.data;
+        if (data == null || (data as Map).isEmpty) return events;
+        return data.entries
+            .map<EventEntity>((e) => EventEntity.fromJson(e.value as Map<String, dynamic>))
+            .toList();
+      },
+    );
   }
 }

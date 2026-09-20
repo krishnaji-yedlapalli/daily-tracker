@@ -1,18 +1,16 @@
+import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
+import 'package:daily_tracker_feature/domain/repository/profiles_cache.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_repository.dart';
-import 'package:daily_tracker_feature/shared/models/profiles_executed_task.dart';
-
-import '../../entities/profile_entity.dart';
 
 class ProfilesUseCase {
-  ProfilesUseCase(this._repository, this._profilesExecutedTask);
+  ProfilesUseCase(this._repository, this._profilesCache);
 
   final ProfilesRepository _repository;
-
-  final ProfilesExecutedTask _profilesExecutedTask;
+  final ProfilesCache _profilesCache;
 
   Future<List<ProfileEntity>> call() async {
     final profiles = await _repository.fetchExistingProfiles();
-    _profilesExecutedTask.setProfiles = profiles;
+    _profilesCache.setProfiles(profiles);
     return profiles;
   }
 }

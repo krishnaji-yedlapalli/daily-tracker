@@ -1,28 +1,27 @@
-import 'package:daily_tracker_feature/core/services/session_manager.dart';
-import 'package:daily_tracker_feature/shared/models/profile_executed_task.dart';
-import 'package:get_it/get_it.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 
 import '../../../../domain/usecases/profile/create_edit_profile_usecase.dart';
 import '../../../../domain/usecases/profile/profiles_use_case.dart';
+import '../../../../domain/usecases/profile/select_profile_usecase.dart';
 import '../../../../shared/params/profile_params.dart';
 
 part 'profiles_cubit_state.dart';
 
 class ProfilesCubit extends Cubit<ProfilesState> {
-  ProfilesCubit(this._useCase, this._createOrEditProfileUseCase)
-      : super(const ProfilesStateInitial());
+  ProfilesCubit(
+    this._useCase,
+    this._createOrEditProfileUseCase,
+    this._selectProfileUseCase,
+  ) : super(const ProfilesStateInitial());
 
   final ProfilesUseCase _useCase;
-
   final CreateOrEditProfileUseCase _createOrEditProfileUseCase;
+  final SelectProfileUseCase _selectProfileUseCase;
 
   Future<void> loadExistingProfiles() async {
     emit(ProfilesStateLoading());
-
     final profiles = await _useCase.call();
-
     emit(ProfilesStateLoaded(profiles));
   }
 
@@ -40,21 +39,16 @@ class ProfilesCubit extends Cubit<ProfilesState> {
 
   Future<void> createOrEditProfile(ProfileParams params) async {
     final res = await _createOrEditProfileUseCase.call(params);
-
     res.fold((profiles) {
       emit(ProfilesStateLoaded(profiles));
     }, (error) {});
   }
 
-  void confirmProfileSelection() {
+  Future<void> confirmProfileSelection() async {
     if (state is ProfilesStateLoaded) {
       final loadedState = state as ProfilesStateLoaded;
       if (loadedState.selectedProfile != null) {
-        final injector = GetIt.instance;
-        final task = injector<ProfileExecutedTask>();
-        final sessionManager = injector<SessionManager>();
-        task.setProfile = loadedState.selectedProfile!;
-        sessionManager.storeProfileDetails(loadedState.selectedProfile!);
+        await _selectProfileUseCase.call(loadedState.selectedProfile!);
         emit(ProfileSelectionConfirmed());
       }
     }

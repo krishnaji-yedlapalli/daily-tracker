@@ -49,21 +49,16 @@ class _DailyTrackerWrapperPageState extends State<DailyTrackerWrapperPage>
                 child: MultiBlocProvider(
                   providers: [
                     BlocProvider(
-                        create: (BuildContext context) =>
-                            injector<ProfilesCubit>()),
+                        create: (context) => injector<ProfilesCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) =>
-                            injector<CheckInStatusCubit>()),
+                        create: (context) => injector<CheckInStatusCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) =>
-                            injector<AuthCubit>()),
+                        create: (context) => injector<AuthCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) =>
-                            injector<SignUpCubit>()),
+                        create: (context) => injector<SignUpCubit>()),
                     BlocProvider(
-                        create: (BuildContext context) =>
-                            injector<TodayEventsCubit>(
-                                param1: context.read<CheckInStatusCubit>())),
+                        create: (context) => injector<TodayEventsCubit>(
+                            param1: context.read<CheckInStatusCubit>())),
                   ],
                   child: widget.child,
                 ),
