@@ -1,47 +1,50 @@
+import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
 import 'package:daily_tracker_feature/data/model/profile_dto.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_repository.dart';
 
-import 'package:app_core/core/data/base_service.dart';
-import 'package:app_core/core/data/urls.dart';
 import '../../core/services/session_manager.dart';
 
 class ProfilesRepositoryImpl implements ProfilesRepository {
-  ProfilesRepositoryImpl(this.baseService, this._sessionManager);
+  ProfilesRepositoryImpl(this._networkClient, this._sessionManager);
 
-  final BaseService baseService;
+  final NetworkClient _networkClient;
   final SessionManager _sessionManager;
 
   @override
   Future<List<ProfileEntity>> fetchExistingProfiles() async {
-    var users = <ProfileEntity>[];
+    final result = await _networkClient.makeRequest<List<dynamic>>(
+      url: '${DailyTrackerNetworkConstants.profiles}/${_sessionManager.accountId}',
+    );
 
-    final response = await baseService.makeRequest(
-        url: '${Urls.profiles}/${_sessionManager.accountId}');
-    if (response != null) {
-      users = response
-          .map<ProfileEntity>(
-              (json) => ProfileDto.fromJson(json.value).toProfileEntity())
-          .toList();
-    }
-    return users;
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) {
+        return (response.data)
+            .map<ProfileEntity>(
+                (json) => ProfileDto.fromJson(json as Map<String, dynamic>).toProfileEntity())
+            .toList();
+      },
+    );
   }
 
   @override
   Future<ProfileEntity> createOrEditProfile(ProfileEntity profile) async {
     final json = profile.toJson();
     json.remove('id');
-    final response = await baseService.makeRequest(
-        url:
-            Urls.profile,
-        body: json,
-        method: RequestType.post);
-    if (response != null) {
-      profile = ProfileDto.fromJson(response).toProfileEntity();
-    } else {
-      throw Exception('No profile was created');
-    }
-    return profile;
+
+    final result = await _networkClient.makeRequest<ProfileEntity>(
+      url: DailyTrackerNetworkConstants.profile,
+      method: RequestType.post,
+      body: json,
+      decoder: (json) => ProfileDto.fromJson(json).toProfileEntity(),
+    );
+
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (response) => response.data,
+    );
   }
 }

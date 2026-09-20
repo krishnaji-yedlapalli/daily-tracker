@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 
 import '../../core/daily_tracker_router_module.dart';
+import '../../shared/constants/ui_constants.dart';
+import '../../shared/mixins/form_validation_mixin.dart';
 
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -14,7 +16,7 @@ class SignUpForm extends StatefulWidget {
   State<SignUpForm> createState() => _SignUpFormState();
 }
 
-class _SignUpFormState extends State<SignUpForm> {
+class _SignUpFormState extends State<SignUpForm> with FormValidationMixin {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -65,14 +67,16 @@ class _SignUpFormState extends State<SignUpForm> {
   Widget _buildForm(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(
-            'packages/daily_tracker_feature/assets/auth/landscape_backgroun.png',
-          ),
-          opacity: 0.4,
-        ),
-      ),
+      // Don't remove this code, will uncomment this in future
+      // decoration: const BoxDecoration(
+      //   image: DecorationImage(
+      //     image: AssetImage(
+      //       'assets/auth/landscape_backgroun.png',
+      //       package: 'daily_tracker_feature',
+      //     ),
+      //     opacity: 0.4,
+      //   ),
+      // ),
       child: Card(
         elevation: 20,
         child: Container(
@@ -89,7 +93,7 @@ class _SignUpFormState extends State<SignUpForm> {
                   child: Title(
                     color: Colors.black,
                     child: const Text(
-                      'Sign Up',
+                      UiConstants.signUpTitle,
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.bold,
@@ -101,38 +105,23 @@ class _SignUpFormState extends State<SignUpForm> {
                 // Name field
                 CustomTextField(
                   controller: _nameController,
-                  label: 'Name',
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
+                  label: UiConstants.signUpNameLabel,
+                  validator: validateName,
                 ),
                 const SizedBox(height: 16),
 
                 // Email field
                 CustomTextField(
                   controller: _emailController,
-                  label: 'Email',
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(
-                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-                        .hasMatch(value.trim())) {
-                      return 'Enter a valid email';
-                    }
-                    return null;
-                  },
+                  label: UiConstants.signUpEmailLabel,
+                  validator: validateEmail,
                 ),
                 const SizedBox(height: 16),
 
                 // Password field
                 CustomTextField(
                   controller: _passwordController,
-                  label: 'Password',
+                  label: UiConstants.signUpPasswordLabel,
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -142,22 +131,14 @@ class _SignUpFormState extends State<SignUpForm> {
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: validatePassword,
                 ),
                 const SizedBox(height: 16),
 
                 // Confirm password field
                 CustomTextField(
                   controller: _confirmPasswordController,
-                  label: 'Confirm Password',
+                  label: UiConstants.signUpConfirmPasswordLabel,
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirmPassword
@@ -167,15 +148,8 @@ class _SignUpFormState extends State<SignUpForm> {
                     onPressed: () => setState(() =>
                         _obscureConfirmPassword = !_obscureConfirmPassword),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-                    return null;
-                  },
+                  validator: (value) =>
+                      validateConfirmPassword(value, _passwordController.text),
                 ),
                 const SizedBox(height: 24),
 
@@ -190,7 +164,7 @@ class _SignUpFormState extends State<SignUpForm> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Sign Up'),
+                          : const Text(UiConstants.signUpButtonLabel),
                     );
                   },
                 ),
@@ -200,7 +174,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 TextButton(
                   onPressed: () => GoRouter.of(context)
                       .go(DailyTrackerRouterModule.logInPath),
-                  child: const Text('Already have an account? Login'),
+                  child: const Text(UiConstants.signUpAlreadyHaveAccountLabel),
                 ),
               ],
             ),

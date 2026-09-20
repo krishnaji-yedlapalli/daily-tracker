@@ -1,6 +1,9 @@
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
-import 'package:get_it/get_it.dart';
-import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/network/network_client.dart';
+import 'package:app_core/core/data/network/network_client_impl.dart';
+import 'package:app_core/core/data/network/network_injection_module.dart';
+import 'package:app_core/core/data/strategy/passthrough_url_strategy.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
 import 'package:daily_tracker_feature/core/services/session_manager.dart';
 import 'package:daily_tracker_feature/data/repository/auth_repository_impl.dart';
 import 'package:daily_tracker_feature/data/repository/events_repos_impl.dart';
@@ -16,6 +19,8 @@ import 'package:daily_tracker_feature/domain/usecases/today_events/update_today_
 import 'package:daily_tracker_feature/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:daily_tracker_feature/features/authentication/presentation/cubit/sign_up_cubit.dart';
 import 'package:daily_tracker_feature/shared/models/profiles_executed_task.dart';
+import 'package:dio/dio.dart';
+import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repository/check_in_status_repo_impl.dart';
@@ -52,18 +57,44 @@ class DailyTrackerInjectionModule {
   }
 
   void _registerApiDependencies() {
-    injector.registerFactory<BaseService>(() => BaseService.instance);
+    if (!injector.isRegistered<NetworkClient>(
+        instanceName: DailyTrackerNetworkConstants.clientName)) {
+
+      // Wrap in a new Dio with the daily tracker base URL
+      final dio = Dio(BaseOptions(
+        baseUrl: DailyTrackerNetworkConstants.baseUrl,
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+      ));
+
+      injector.registerLazySingleton<NetworkClient>(
+        () => NetworkClientImpl(
+          dio: dio,
+          urlStrategy: PassthroughUrlStrategy(),
+        ),
+        instanceName: DailyTrackerNetworkConstants.clientName,
+      );
+    }
   }
 
   void _registerRepositories() {
     injector
-      ..registerFactory<ProfilesRepository>(
-          () => ProfilesRepositoryImpl(injector(), injector()))
-      ..registerFactory<AuthRepository>(() => AuthRepositoryImpl(injector()))
-      ..registerFactory<EventsRepository>(
-          () => EventRepositoryImpl(injector(), injector()))
+      ..registerFactory<ProfilesRepository>(() => ProfilesRepositoryImpl(
+          injector<NetworkClient>(
+              instanceName: DailyTrackerNetworkConstants.clientName),
+          injector()))
+      ..registerFactory<AuthRepository>(() => AuthRepositoryImpl(
+          injector<NetworkClient>(
+              instanceName: DailyTrackerNetworkConstants.clientName)))
+      ..registerFactory<EventsRepository>(() => EventRepositoryImpl(
+          injector<NetworkClient>(
+              instanceName: DailyTrackerNetworkConstants.clientName),
+          injector()))
       ..registerFactory<CheckInStatusRepository>(
-          () => CheckInStatusRepositoryImpl(injector(), injector()));
+          () => CheckInStatusRepositoryImpl(
+              injector<NetworkClient>(
+                  instanceName: DailyTrackerNetworkConstants.clientName),
+              injector()));
   }
 
   void _registerUseCases() {
@@ -166,8 +197,12 @@ class DailyTrackerInjectionModule {
       ..unregister<EventsRepository>()
       ..unregister<CheckInStatusRepository>();
 
-    // Unregister Services
-    injector.unregister<BaseService>();
+    // Unregister Services — replaced by NetworkClient
+    if (injector.isRegistered<NetworkClient>(
+        instanceName: DailyTrackerNetworkConstants.clientName)) {
+      injector.unregister<NetworkClient>(
+          instanceName: DailyTrackerNetworkConstants.clientName);
+    }
 
     // Unregister Cache Managers or other Singletons
     if (injector.isRegistered<ProfileExecutedTask>()) {
