@@ -16,19 +16,17 @@ class EventRepositoryImpl implements EventsRepository {
   EventRepositoryImpl(this._networkClient, this._sessionRepository);
 
   @override
-  Future<List<EventEntity>> fetchEventsBasedOnProfile(String id) async {
-    final result = await _networkClient.makeRequest<Map<String, dynamic>>(
-      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$id.json',
+  Future<List<EventEntity>> fetchEventsBasedOnProfile(String profileId) async {
+    final result = await _networkClient.makeRequest<List>(
+      url: '${DailyTrackerNetworkConstants.events}/$profileId',
     );
 
     return result.fold(
       (failure) => throw Exception(failure.message),
       (response) {
         final data = response.data;
-        if (data == null) return [];
-        return (data as Map).entries
-            .map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>).toEntity())
+        return data.map<EventEntity>(
+                (e) => DailyTrackerEventModel.fromJson(e).toEntity())
             .toList();
       },
     );
@@ -36,10 +34,17 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<bool> updateOrCreateEvent(CreateUpdateEventParams params) async {
+    final event = params.event.toJson();
+    event.remove('id');
+    event.addAll({
+     'userId' : _sessionRepository.accountId,
+     'profileId' : params.profileId
+    });
+
     final result = await _networkClient.makeRequest<dynamic>(
-      url: '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/${params.profileId}.json',
-      method: RequestType.patch,
-      body: {params.event.id: params.event.toJson()},
+      url: DailyTrackerNetworkConstants.events,
+      method: RequestType.post,
+      body:  event,
     );
 
     return result.fold(
@@ -50,10 +55,16 @@ class EventRepositoryImpl implements EventsRepository {
 
   @override
   Future<bool> updateTodayEvent(TodayEventParam params) async {
+    final todayEvent = params.event.toJson();
+    todayEvent.addAll({
+      'userId' : _sessionRepository.accountId,
+      'profileId' : params.profileId,
+      'originalEventId' : params.profileId /// Remove it later
+    });
     final result = await _networkClient.makeRequest<dynamic>(
-      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${params.date}/${_sessionRepository.accountId}/${params.profileId}.json',
+      url: DailyTrackerNetworkConstants.profileEvents,
       method: RequestType.patch,
-      body: {params.event.id: params.event.toJson()},
+      body: todayEvent,
     );
 
     return result.fold(

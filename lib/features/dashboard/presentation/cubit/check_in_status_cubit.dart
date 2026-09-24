@@ -27,7 +27,7 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
   void getCheckInStatus() async {
     emit(const CheckInStatusLoading());
 
-    final checkInStatus = await statusUseCase.call(currentDateInFormatted);
+    final checkInStatus = await statusUseCase.call();
 
     switch (checkInStatus) {
       case Right(value: final checkInDetails):
@@ -42,13 +42,12 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
   }
 
   Future<void> checkIn() async {
-    final res = await eventsUseCase.call();
+    final res = await performUserCheckInUseCase.call();
 
     res.fold((error) {
-      // print('error');
+      print('error');
     }, (events) {
       emit(CheckInStatusWithChecked(events));
-      performUserCheckInUseCase.call(events);
     });
   }
 

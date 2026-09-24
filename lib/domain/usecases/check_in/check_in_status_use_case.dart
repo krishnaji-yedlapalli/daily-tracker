@@ -13,9 +13,9 @@ class CheckInStatusUseCase {
   final CheckInStatusRepository _checkInStatusRepository;
   final ProfileCache _profileCache;
 
-  Future<Either<ErrorDetails, CheckInStatusEntity>> call(String date) async {
+  Future<Either<ErrorDetails, CheckInStatusEntity>> call() async {
     try {
-      final params = UserCheckInParams(_profileCache.profileId, [], date);
+      final params = UserCheckInParams(_profileCache.profileId);
       final checkInDetails =
           await _checkInStatusRepository.isCheckedIn(params);
 

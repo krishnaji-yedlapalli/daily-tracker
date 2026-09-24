@@ -16,7 +16,7 @@ class AddNewEventToTodayEventUseCase {
   Future<Either<ErrorDetails, List<EventEntity>>> call(
       String date, EventEntity event) async {
     try {
-      final params = TodayEventParam(_profileCache.profileId, event, date);
+      final params = TodayEventParam(_profileCache.profileId, event);
 
       final updatedEvents = List<EventEntity>.from(_profileCache.todayEvents)
         ..add(event);

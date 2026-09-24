@@ -17,20 +17,20 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
 
   @override
   Future<CheckInStatusEntity> isCheckedIn(UserCheckInParams params) async {
-    final result = await _networkClient.makeRequest<Map<String, dynamic>>(
-      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${params.date}/${_sessionRepository.accountId}/${params.profileId}.json',
+    final result = await _networkClient.makeRequest<Map>(
+      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${_sessionRepository.accountId}/${params.profileId}',
     );
 
     return result.fold(
       (failure) => throw Exception(failure.message),
       (response) {
         final data = response.data;
-        if (data == null) {
+        if (!data['hasCheckedIn']) {
           return CheckInStatusEntity(events: [], status: false);
         }
-        final events = (data as Map).entries
+        final events = data['profileEvents']
             .map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>).toEntity())
+                (e) => DailyTrackerEventModel.fromJson(e).toEntity())
             .toList();
         return CheckInStatusEntity(events: events, status: true);
       },
@@ -38,22 +38,18 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
   }
 
   @override
-  Future<bool> submitUserCheckIn(UserCheckInParams params) async {
-    final body = {
-      params.profileId: Map.fromEntries(
-        params.events.map((e) => MapEntry(e.id!, e.toJson())),
-      )
-    };
-
+  Future<List<EventEntity>> submitUserCheckIn(UserCheckInParams params) async {
+    
     final result = await _networkClient.makeRequest<dynamic>(
-      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${params.date}/${_sessionRepository.accountId}.json',
-      method: RequestType.patch,
-      body: body,
+      url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${_sessionRepository.accountId}/${_sessionRepository.profileId}',
+      method: RequestType.post,
     );
 
     return result.fold(
       (failure) => throw Exception(failure.message),
-      (response) => response.data != null,
+      (response) => response.data.map<EventEntity>(
+                (e) => DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>).toEntity())
+            .toList(),
     );
   }
 }

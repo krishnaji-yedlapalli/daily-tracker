@@ -13,5 +13,6 @@ abstract class DailyTrackerNetworkConstants {
   static const String profiles = 'profiles';
   static const String profile = 'profile';
   static const String events = 'events';
-  static const String dailyCheckIns = 'daily-checkins';
+  static const String profileEvents = 'profile-events';
+  static const String dailyCheckIns = 'CheckIn';
 }

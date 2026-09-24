@@ -14,25 +14,15 @@ class PerformUserCheckInUseCase with DateFormats {
   final CheckInStatusRepository _checkInStatusRepository;
   final ProfileCache _profileCache;
 
-  Future<Either<ErrorDetails, bool>> call(List<EventEntity> events) async {
+  Future<Either<ErrorDetails, List<EventEntity>>> call() async {
     try {
-      if (events.isEmpty) {
-        events.add(EventEntity(
-            id: '63a5d8007d04111490757feeb082f05f',
-            eventType: 'everyday',
-            title: 'Gym',
-            description: 'ready',
-            createdDate: 1724945419249,
-            selectedDateTime: 1724869800000,
-            actionCheckList: [ActionEventModel('chec', true)]));
-      }
 
       final params = UserCheckInParams(
-          _profileCache.profileId, events, currentDateInFormatted);
-      await _checkInStatusRepository.submitUserCheckIn(params);
+          _profileCache.profileId);
+      final events = await _checkInStatusRepository.submitUserCheckIn(params);
       _profileCache.todayEvents = events;
 
-      return const Right(true);
+      return Right(events);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));
     }

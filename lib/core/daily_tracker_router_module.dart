@@ -2,7 +2,6 @@ import 'package:daily_tracker_feature/core/daily_tracker_wrapper_page.dart';
 import 'package:daily_tracker_feature/features/authentication/login_page.dart';
 import 'package:daily_tracker_feature/features/authentication/sign_up_form.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/routing/routing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
