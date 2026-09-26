@@ -30,7 +30,8 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
         }
         final events = data['profileEvents']
             .map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e).toEntity())
+                (e) => DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)
+                    .toEntity())
             .toList();
         return CheckInStatusEntity(events: events, status: true);
       },
@@ -48,7 +49,8 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
     return result.fold(
       (failure) => throw Exception(failure.message),
       (response) => response.data.map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>).toEntity())
+                (e) => DailyTrackerEventModel.fromJson(
+                    e.value as Map<String, dynamic>).toEntity())
             .toList(),
     );
   }

@@ -26,7 +26,8 @@ class EventRepositoryImpl implements EventsRepository {
       (response) {
         final data = response.data;
         return data.map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e).toEntity())
+                (e) => DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)
+                    .toEntity())
             .toList();
       },
     );
@@ -103,7 +104,8 @@ class EventRepositoryImpl implements EventsRepository {
         final data = response.data;
         if (data == null || (data as Map).isEmpty) return events;
         return data.entries
-            .map<EventEntity>((e) => EventEntity.fromJson(e.value as Map<String, dynamic>))
+            .map<EventEntity>((e) => DailyTrackerEventModel.fromJson(
+                e.value as Map<String, dynamic>).toEntity())
             .toList();
       },
     );

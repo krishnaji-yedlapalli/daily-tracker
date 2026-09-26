@@ -1,6 +1,7 @@
 import 'package:app_core/core/mixins/date_formats.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/event_entity.dart';
 
 class EventSortHelper with HelperMethods, DateFormats {
@@ -46,7 +47,9 @@ class EventSortHelper with HelperMethods, DateFormats {
           }
         }
       }
-    } catch (e) {/* TODO: Handle exception */}
+    } catch (e) {
+      debugPrint(e.toString());
+    }
 
     todayEvents.sort((a, b) {
       final aRank = a.rank ?? 999999;
