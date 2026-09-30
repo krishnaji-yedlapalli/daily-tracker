@@ -44,7 +44,6 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   @override
   void initState() {
     controller.value = 1;
-    // context.read<DailyTrackerStatusBloc>().getCheckInStatus();
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => context.read<CheckInStatusCubit>().getCheckInStatus());
     super.initState();
@@ -53,6 +52,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   @override
   void dispose() {
     controller.dispose();
+    player.dispose();
     super.dispose();
   }
 

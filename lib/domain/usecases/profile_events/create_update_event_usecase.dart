@@ -4,7 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
-import '../../../shared/params/create_update_event_param.dart';
+import '../../../shared/params/create_or_update_event_input.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 import '../../entities/event_entity.dart';
 import '../../repository/events_repository.dart';
@@ -23,20 +23,17 @@ class CreateUpdateEventUseCase {
             List<EventEntity> userEvents,
             List<EventEntity> todayEvents,
             EventEntity updatedEvent
-          })>> call(EventEntity event) async {
-    try {
-      if (event.id == null) {
-        event = createEvent(event);
-      } else {
-        event = updateEvent(event);
-      }
+          })>> call(CreateOrUpdateEventInput input) async {
+    try { 
+      final eventEntity = await _eventsRepository.updateOrCreateEvent(
+          _profileCache.profileId, input);
 
-      await _eventsRepository.updateOrCreateEvent(
-          CreateUpdateEventParams(_profileCache.profileId, event));
+      final event = _createOrUpdateEvent(eventEntity);
+
       return Right((
         userEvents: _profileCache.userEvents,
-        todayEvents: EventSortHelper()
-            .getTodaySortedEvent(_profileCache.todayEvents),
+        todayEvents:
+            EventSortHelper().getTodaySortedEvent(_profileCache.todayEvents),
         updatedEvent: event
       ));
     } catch (e, s) {
@@ -44,21 +41,17 @@ class CreateUpdateEventUseCase {
     }
   }
 
-  EventEntity createEvent(EventEntity event) {
-    event = event.copyWith(id: HelperMethods.uuid);
-    _profileCache.userEvents.add(event);
-    _profileCache.todayEvents.add(event);
-    _profileCache.userEvents = List.from(_profileCache.userEvents);
-    return event;
-  }
-
-  EventEntity updateEvent(EventEntity event) {
+  EventEntity _createOrUpdateEvent(EventEntity event) {
     final index = _profileCache.userEvents
-        .indexWhere((existingEvent) => existingEvent.id == event.id);
-    if (index != -1) {
+        .indexWhere((e) => e.id == event.id);
+
+    if (index == -1) {
+      _profileCache.userEvents.add(event);
+      _profileCache.todayEvents.add(event);
+      _profileCache.userEvents = List.from(_profileCache.userEvents);
+    }else{
       _profileCache.userEvents[index] = event;
     }
-
     return event;
   }
 }

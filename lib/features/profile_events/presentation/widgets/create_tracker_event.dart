@@ -8,10 +8,11 @@ import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 
 import '../../../../domain/entities/event_entity.dart';
+import '../../../../shared/params/create_or_update_event_input.dart';
 
 class CreateOrUpdatedProfileEvent extends StatefulWidget {
   final EventEntity? event;
-  final void Function(EventEntity)? onCreateOrUpdateEvent;
+  final void Function(CreateOrUpdateEventInput)? onCreateOrUpdateEvent;
   const CreateOrUpdatedProfileEvent({
     super.key,
     this.event,
@@ -318,22 +319,19 @@ class _CreateOrUpdatedProfileEventState
           final selectedDateTime =
               mergeDateTimeAndTimeOfDay(selectedDate!, selectedTime!);
 
-          final event = EventEntity(
-            id: widget.event?.id,
+          final input = CreateOrUpdateEventInput(
+            eventId: widget.event?.id,
             eventType: selectedEvent.name,
             title: titleCtrl.text.trim(),
             description: descriptionCtrl.text.trim(),
-            createdDate: widget.event?.createdDate ??
-                DateTime.now().millisecondsSinceEpoch,
             selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
             actionCheckList: actions
                 .where((action) => action.text.trim().isNotEmpty)
                 .map((action) => ActionEventModel(action.text.trim(), false))
                 .toList(),
-            updatedDate: DateTime.now().millisecondsSinceEpoch,
           );
 
-          widget.onCreateOrUpdateEvent?.call(event);
+          widget.onCreateOrUpdateEvent?.call(input);
           GoRouter.of(context).pop();
         }
         break;

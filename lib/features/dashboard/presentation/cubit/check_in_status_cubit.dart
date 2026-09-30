@@ -37,7 +37,7 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
           emit(CheckInStatusNotYetChecked(getTimeOfDay()));
         }
       case Left(value: _):
-      // emit(CheckInStatusFailed(failure.message));
+        emit(CheckInStatusNotYetChecked(getTimeOfDay()));
     }
   }
 
@@ -50,11 +50,4 @@ class CheckInStatusCubit extends Cubit<CheckInStatusState>
       emit(CheckInStatusWithChecked(events));
     });
   }
-
-  // void updateEvents(List<EventEntity> events) async {
-  //   var list = events
-  //       .map<EventEntity>((e) => EventEntity.fromJson(e.toJson()))
-  //       .toList();
-  //   emit(CheckInStatusWithChecked(list));
-  // }
 }

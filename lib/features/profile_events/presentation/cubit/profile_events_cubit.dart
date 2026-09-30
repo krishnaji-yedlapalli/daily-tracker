@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -7,6 +5,7 @@ import 'package:app_core/core/routing/navigation_keys.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/usecases/profile_events/delete_event_usecase.dart';
 import 'package:daily_tracker_feature/domain/usecases/today_events/update_profile_existing_events_order_usecase.dart';
+import 'package:daily_tracker_feature/shared/params/create_or_update_event_input.dart';
 
 import 'package:app_core/core/mixins/date_formats.dart';
 import '../../../../domain/usecases/profile_events/create_update_event_usecase.dart';
@@ -38,35 +37,40 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
         // emit(CheckInStatusFailed(failure.message));
       },
       (events) {
-        emit(ExistingEventsStateLoaded(events));
+        emit(ExistingEventsStateLoaded(List.unmodifiable(events)));
       },
     );
   }
 
-  Future<EventEntity?> createOrUpdateEvent(EventEntity event) async {
-    final completer = Completer<EventEntity?>();
+  Future<void> createOrUpdateEvent(CreateOrUpdateEventInput input) async {
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
-    final res = await _createUpdateEventUseCase.call(event);
+    final res = await _createUpdateEventUseCase.call(input);
     res.fold((failure) {
-      completer.complete();
       NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-      // print(failure);
     }, (e) {
-      completer.complete(e.updatedEvent);
       NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-      emit(ExistingEventsStateLoaded(e.userEvents));
+      emit(ExistingEventsStateLoaded(List.unmodifiable(e.userEvents)));
     });
-
-    return await completer.future;
   }
 
-  void updateEventsOrder(List<EventEntity> events) async {
-    ///set rank
-    for (var i = 0; i < events.length; i++) {
-      events[i].rank = i;
+  Future<void> reorderEvents(int oldIndex, int newIndex) async {
+    final currentState = state;
+    if (currentState is! ExistingEventsStateLoaded) return;
+
+    final reorderedEvents = List<EventEntity>.from(currentState.events);
+    if (newIndex > oldIndex) {
+      newIndex -= 1;
+    }
+    final event = reorderedEvents.removeAt(oldIndex);
+    reorderedEvents.insert(newIndex, event);
+
+    for (var index = 0; index < reorderedEvents.length; index++) {
+      reorderedEvents[index].rank = index;
     }
 
-    final res = await _updateEventsOrderUseCase.call(events);
+    emit(ExistingEventsStateLoaded(List.unmodifiable(reorderedEvents)));
+
+    final res = await _updateEventsOrderUseCase.call(reorderedEvents);
     res.fold(
       (updatedEvents) {
         updatedEvents.sort((a, b) {
@@ -74,11 +78,10 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
           final bRank = b.rank ?? 999999;
           return aRank.compareTo(bRank);
         });
-        emit(ExistingEventsStateLoaded(updatedEvents));
+        emit(ExistingEventsStateLoaded(List.unmodifiable(updatedEvents)));
       },
       (failure) {
-        // print(failure);
-        // loadEventsBasedOnTheProfile(); // Revert on failure
+        emit(ExistingEventsStateLoaded(currentState.events));
       },
     );
   }
@@ -88,7 +91,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
     final res = await _deleteEventUseCase.call(selectedEvent.id!);
     res.fold((events) {
       NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-      emit(ExistingEventsStateLoaded(events));
+      emit(ExistingEventsStateLoaded(List.unmodifiable(events)));
     }, (error) {
       NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
     });

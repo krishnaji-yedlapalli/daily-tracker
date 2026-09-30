@@ -6,9 +6,10 @@ import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/loaders.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
-import '../../today_events/presentation/cubit/today_events_cubit.dart';
 import 'widgets/create_tracker_event.dart';
+import 'widgets/profile_event_tile.dart';
 import 'cubit/profile_events_cubit.dart';
+import '../../../shared/params/create_or_update_event_input.dart';
 
 class ProfileEventsView extends StatefulWidget {
   final BuildContext parentContext;
@@ -21,32 +22,20 @@ class ProfileEventsView extends StatefulWidget {
 
 class _ProfileEventsViewState extends State<ProfileEventsView>
     with Loaders, CustomDialogs {
-  final List<EventEntity> _events = [];
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => GetIt.instance.get<ProfileEventsCubit>()
         ..loadEventsBasedOnTheProfile(),
-      child: BlocConsumer<ProfileEventsCubit, ProfileEventsState>(
-          listener: (context, state) {
-        if (state is ExistingEventsStateLoaded) {
-          setState(() {
-            // Update local list when bloc state changes
-            _events.clear();
-            _events.addAll(state.events);
-          });
-        }
-      }, builder: (context, ProfileEventsState trackState) {
+      child: BlocBuilder<ProfileEventsCubit, ProfileEventsState>(
+          builder: (context, ProfileEventsState trackState) {
         if (trackState is ExistingEventsStateLoading) {
           return circularLoader();
         }
-        return _buildEvents(context, _events);
+        if (trackState is ExistingEventsStateLoaded) {
+          return _buildEvents(context, trackState.events);
+        }
+        return const SizedBox.shrink();
       }),
     );
   }
@@ -69,35 +58,17 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
         itemCount: events.length,
         shrinkWrap: true,
         itemBuilder: (context, index) {
-          final event = events[index];
-          return ListTile(
+          final event = events.elementAt(index);
+          return ProfileEventTile(
             key: ValueKey(event.id),
-            title: Text(event.title),
-            subtitle: Text(event.description),
-            isThreeLine: true,
-            trailing: Wrap(
-              children: [
-                IconButton(
-                    icon: const Icon(Icons.edit),
-                    onPressed: () => onEdit(event)),
-                IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () => onDelete(context, event)),
-              ],
-            ),
+            event: event,
+            onEdit: onEdit,
+            onDelete: (event) => onDelete(context, event),
           );
         },
-        onReorder: (int oldIndex, int newIndex) {
-          setState(() {
-            if (newIndex > oldIndex) {
-              newIndex -= 1;
-            }
-            final EventEntity item = events.removeAt(oldIndex);
-            events.insert(newIndex, item);
-          });
-          // Persist the new order
-          context.read<ProfileEventsCubit>().updateEventsOrder(events);
-        },
+        onReorder: (oldIndex, newIndex) => context
+            .read<ProfileEventsCubit>()
+            .reorderEvents(oldIndex, newIndex),
       ),
     );
   }
@@ -126,14 +97,8 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
             onCreateOrUpdateEvent: (e) => onCreateOrUpdateEvent(context, e)));
   }
 
-  void onCreateOrUpdateEvent(BuildContext context, EventEntity event) async {
-    final updatedEvent =
-        await context.read<ProfileEventsCubit>().createOrUpdateEvent(event);
-    if (!mounted) return;
-    if (updatedEvent != null) {
-      // ignore: use_build_context_synchronously
-      final todayTrackerCubit = widget.parentContext.read<TodayEventsCubit>();
-      todayTrackerCubit.addNewEvent(updatedEvent);
-    }
+  void onCreateOrUpdateEvent(
+      BuildContext context, CreateOrUpdateEventInput input) async {
+    context.read<ProfileEventsCubit>().createOrUpdateEvent(input);
   }
 }

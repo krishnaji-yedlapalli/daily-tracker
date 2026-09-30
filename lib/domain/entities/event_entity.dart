@@ -5,8 +5,6 @@ class EventEntity {
   final String eventType;
   final String title;
   final String description;
-  final int createdDate;
-  final int? updatedDate;
   final int selectedDateTime;
   final List<ActionEventModel> actionCheckList;
   int? startDateTime;
@@ -19,10 +17,8 @@ class EventEntity {
     required this.eventType,
     required this.title,
     required this.description,
-    required this.createdDate,
     required this.selectedDateTime,
     required this.actionCheckList,
-    this.updatedDate,
     this.startDateTime,
     this.endDateTime,
     this.rank,
@@ -35,8 +31,6 @@ class EventEntity {
       'eventType': eventType,
       'title': title,
       'description': description,
-      'createdDate': createdDate,
-      'updatedDate': updatedDate,
       'selectedDateTime': selectedDateTime,
       'actionCheckList': actionCheckList.map((e) => e.toJson()).toList(),
       'startDateTime': startDateTime,
@@ -52,10 +46,8 @@ class EventEntity {
       eventType: json['eventType'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
-      createdDate: json['createdDate'] as int,
-      updatedDate: json['updatedDate'] as int?,
-      selectedDateTime: json['selectedDateTime'] as int,
-      actionCheckList: (json['actionCheckList'] as List<dynamic>)
+      selectedDateTime: DateTime.parse(json['selectedDateTime']).millisecondsSinceEpoch,
+      actionCheckList: ((json['actionCheckList'] ?? []) as List<dynamic>)
           .map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       startDateTime: json['startDateTime'] as int?,
@@ -70,8 +62,6 @@ class EventEntity {
     String? eventType,
     String? title,
     String? description,
-    int? createdDate,
-    int? updatedDate,
     int? selectedDateTime,
     List<ActionEventModel>? actionCheckList,
     int? startDateTime,
@@ -84,8 +74,6 @@ class EventEntity {
       eventType: eventType ?? this.eventType,
       title: title ?? this.title,
       description: description ?? this.description,
-      createdDate: createdDate ?? this.createdDate,
-      updatedDate: updatedDate ?? this.updatedDate,
       selectedDateTime: selectedDateTime ?? this.selectedDateTime,
       actionCheckList: actionCheckList ?? this.actionCheckList,
       startDateTime: startDateTime ?? this.startDateTime,

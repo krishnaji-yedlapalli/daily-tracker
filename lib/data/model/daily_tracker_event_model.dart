@@ -85,8 +85,6 @@ class DailyTrackerEventModel {
         eventType: eventType,
         title: title,
         description: description,
-        createdDate: createdDate,
-        updatedDate: updatedDate,
         selectedDateTime: selectedDateTime,
         actionCheckList: actionCheckList,
         startDateTime: startDateTime,
