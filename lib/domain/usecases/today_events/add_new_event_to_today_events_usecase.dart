@@ -20,7 +20,7 @@ class AddNewEventToTodayEventUseCase {
 
       final updatedEvents = List<EventEntity>.from(_profileCache.todayEvents)
         ..add(event);
-      await _eventsRepository.updateTodayEvent(params);
+      // await _eventsRepository.updateTodayEvent(params);
 
       final sorted = EventSortHelper().getTodaySortedEvent(updatedEvents);
       _profileCache.todayEvents = sorted;

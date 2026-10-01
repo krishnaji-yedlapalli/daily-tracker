@@ -5,10 +5,10 @@ class EventEntity {
   final String eventType;
   final String title;
   final String description;
-  final int selectedDateTime;
+  final DateTime selectedDateTime;
   final List<ActionEventModel> actionCheckList;
-  int? startDateTime;
-  int? endDateTime;
+  DateTime? startDateTime;
+  DateTime? endDateTime;
   int? rank;
   String status;
 
@@ -46,12 +46,12 @@ class EventEntity {
       eventType: json['eventType'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
-      selectedDateTime: DateTime.parse(json['selectedDateTime']).millisecondsSinceEpoch,
+      selectedDateTime: DateTime.parse(json['selectedDateTime']),
       actionCheckList: ((json['actionCheckList'] ?? []) as List<dynamic>)
           .map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      startDateTime: json['startDateTime'] as int?,
-      endDateTime: json['endDateTime'] as int?,
+      startDateTime: json['startDateTime'] != null ? DateTime.parse('${json['startDateTime']}Z').toLocal() : null,
+      endDateTime: json['endDateTime'] != null ? DateTime.parse('${json['endDateTime']}Z').toLocal() : null,
       rank: json['rank'] as int?,
       status: json['status'] as String? ?? 'pending',
     );
@@ -62,10 +62,10 @@ class EventEntity {
     String? eventType,
     String? title,
     String? description,
-    int? selectedDateTime,
+    DateTime? selectedDateTime,
     List<ActionEventModel>? actionCheckList,
-    int? startDateTime,
-    int? endDateTime,
+    DateTime? startDateTime,
+    DateTime? endDateTime,
     int? rank,
     String? status,
   }) {

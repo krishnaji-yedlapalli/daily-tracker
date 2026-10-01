@@ -33,11 +33,12 @@ class _SelectedEventViewState extends State<SelectedEventView>
             EventStatus.values, widget.selectedEvent.status) ??
         EventStatus.pending;
 
+    final startDateTime = widget.selectedEvent.startDateTime;
     if (eventStatus == EventStatus.inProgress &&
-        widget.selectedEvent.startDateTime != null) {
+        startDateTime != null) {
       final milliSeconds = DateTime.now()
-          .difference(DateTime.fromMillisecondsSinceEpoch(
-              widget.selectedEvent.startDateTime!))
+          .difference(
+              startDateTime)
           .inMilliseconds;
       _stopWatchTimer =
           StopWatchTimer(presetMillisecond: milliSeconds); // Create instance.
@@ -207,8 +208,8 @@ class _SelectedEventViewState extends State<SelectedEventView>
         initialData: _stopWatchTimer.rawTime.value,
         builder: (context, snap) {
           final value = snap.data!;
-          final displayTime = StopWatchTimer.getDisplayTime(value,
-              hours: false, milliSecond: false);
+          final displayTime = StopWatchTimer.getDisplayTime(value, hours: value > 60000,
+             milliSecond: false);
           return ResponsiveSubtitle(displayTime, fontWeight: FontWeight.w600);
         });
   }

@@ -91,8 +91,7 @@ class EventListItem extends StatelessWidget with DateFormats {
       return null;
     }
 
-    final selectedDateTime =
-        DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
+    final selectedDateTime = event.selectedDateTime;
     final now = DateTime.now();
 
     final time = TimeOfDay.fromDateTime(selectedDateTime);

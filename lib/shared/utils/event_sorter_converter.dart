@@ -16,8 +16,7 @@ class EventSortHelper with HelperMethods, DateFormats {
           final EventDayType eventType = HelperMethods.enumFromString(
                   EventDayType.values, event.eventType) ??
               EventDayType.everyday;
-          final selectedDateTime =
-              DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
+          final selectedDateTime = event.selectedDateTime;
 
           switch (eventType) {
             case EventDayType.everyday:
@@ -69,8 +68,8 @@ class EventSortHelper with HelperMethods, DateFormats {
 
       // If both are 'completed', sort by endDateTime in ascending order.
       if (a.status == EventStatus.completed.name) {
-        final aDate = a.endDateTime ?? 0;
-        final bDate = b.endDateTime ?? 0;
+        final aDate = a.endDateTime?.millisecondsSinceEpoch ?? 0;
+        final bDate = b.endDateTime?.millisecondsSinceEpoch ?? 0;
         return aDate.compareTo(bDate);
       }
 

@@ -5,9 +5,8 @@ import '../../domain/entities/event_entity.dart';
 
 class DailyTrackerEventModel {
   DailyTrackerEventModel(this.id, this.eventType, this.title, this.description,
-      this.createdDate, this.selectedDateTime,
+       this.selectedDateTime,
       {this.actionCheckList = const [],
-      this.updatedDate,
       this.startDateTime,
       this.endDateTime,
       this.rank,
@@ -21,17 +20,14 @@ class DailyTrackerEventModel {
 
   final String description;
 
-  final int createdDate;
 
-  final int? updatedDate;
-
-  final int selectedDateTime;
+  final DateTime selectedDateTime;
 
   final List<ActionEventModel> actionCheckList;
 
-  int? startDateTime;
+  DateTime? startDateTime;
 
-  int? endDateTime;
+  DateTime? endDateTime;
 
   int? rank;
 
@@ -47,13 +43,11 @@ class DailyTrackerEventModel {
       json['eventType'] as String? ?? '',
       json['title'] as String? ?? '',
       json['description'] as String? ?? '',
-      _toEpochMilliseconds(json['createdDate']) ?? 0,
-      _toEpochMilliseconds(json['selectedDateTime']) ?? 0,
+      _toEpochMilliseconds(json['selectedDateTime'])!,
       actionCheckList: (checklist as List<dynamic>? ?? [])
           .map(
               (item) => ActionEventModel.fromJson(item as Map<String, dynamic>))
           .toList(),
-      updatedDate: _toEpochMilliseconds(json['updatedDate']),
       startDateTime: _toEpochMilliseconds(json['startDateTime']),
       endDateTime: _toEpochMilliseconds(json['endDateTime']),
       rank: (json['rank'] as num?)?.toInt(),
@@ -67,8 +61,6 @@ class DailyTrackerEventModel {
       'eventType': eventType,
       'title': title,
       'description': description,
-      'createdDate': createdDate,
-      'updatedDate': updatedDate,
       'selectedDateTime': selectedDateTime,
       'actionCheckList':
           actionCheckList.map((action) => action.toJson()).toList(),
@@ -93,12 +85,9 @@ class DailyTrackerEventModel {
         rank: rank);
   }
 
-  static int? _toEpochMilliseconds(dynamic value) {
-    if (value == null) return null;
-    if (value is int) return value;
-    if (value is num) return value.toInt();
+  static DateTime? _toEpochMilliseconds(String? value) {
     if (value is String && value.isNotEmpty) {
-      return DateTime.parse(value).millisecondsSinceEpoch;
+      return DateTime.parse('${value}Z').toLocal();
     }
     return null;
   }

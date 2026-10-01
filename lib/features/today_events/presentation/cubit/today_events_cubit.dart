@@ -27,20 +27,19 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
         events: events, categorizedEvents: segregatedEvents));
   }
 
-  void editTodayEventDetails(EventEntity event) async {
-    NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
-    final res =
-        await _updateTodayEventUseCase.call(currentDateInFormatted, event);
-    res.fold((failure) {
-      // print(failure);
-      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-    }, (events) {
-      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-      final segregatedEvents = _categorizedEvents(events);
-      emit(TodayEventsStateLoaded(
-          events: events, categorizedEvents: segregatedEvents));
-    });
-  }
+  // void editTodayEventDetails(EventEntity event) async {
+  //   NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
+  //   final res =
+  //       await _updateTodayEventUseCase.call(currentDateInFormatted, event);
+  //   res.fold((failure) {
+  //     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
+  //   }, (events) {
+  //     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
+  //     final segregatedEvents = _categorizedEvents(events);
+  //     emit(TodayEventsStateLoaded(
+  //         events: events, categorizedEvents: segregatedEvents));
+  //   });
+  // }
 
   void addNewEvent(EventEntity event) async {
     final res = await _addNewEventToTodayEventUseCase.call(
@@ -88,7 +87,7 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   void onCompleteEvent(EventEntity eventToUpdate) {
     eventToUpdate
       ..status = EventStatus.completed.name
-      ..endDateTime = DateTime.now().millisecondsSinceEpoch;
+      ..endDateTime = DateTime.now();
     updateTodayEventDetails(eventToUpdate);
   }
 
@@ -100,13 +99,14 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   void onInProgressEvent(EventEntity eventToUpdate) {
     eventToUpdate
       ..status = EventStatus.inProgress.name
-      ..startDateTime = DateTime.now().millisecondsSinceEpoch;
+      ..startDateTime = DateTime.now();
     updateTodayEventDetails(eventToUpdate);
   }
 
   Future<void> updateTodayEventDetails(EventEntity selectedEvent) async {
+    final params = UpdateTodayEventParams(id: selectedEvent.id!, status: selectedEvent.status, startDateTime: selectedEvent.startDateTime?.millisecondsSinceEpoch, endDateTime: selectedEvent.endDateTime?.millisecondsSinceEpoch);
     final res = await _updateTodayEventUseCase.call(
-        currentDateInFormatted, selectedEvent);
+        currentDateInFormatted, params);
 
     res.fold((failure) {
       // print(failure);

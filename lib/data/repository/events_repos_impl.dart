@@ -3,6 +3,7 @@ import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
+import 'package:daily_tracker_feature/domain/usecases/today_events/update_today_event_use_case.dart';
 import 'package:daily_tracker_feature/shared/params/create_or_update_event_input.dart';
 
 import '../../domain/repository/events_repository.dart';
@@ -64,24 +65,24 @@ class EventRepositoryImpl implements EventsRepository {
   }
 
   @override
-  Future<bool> updateTodayEvent(TodayEventParam params) async {
-    final todayEvent = params.event.toJson();
-    todayEvent.addAll({
-      'userId': _sessionRepository.accountId,
-      'profileId': params.profileId,
-      'originalEventId': params.profileId
-
-      /// Remove it later
-    });
+  Future<EventEntity> updateTodayEvent(UpdateTodayEventParams params) async {
+    
+    final requesObj = {
+      'id' : params.id,
+      'status' : params.status,
+      'startDateTime' : params.startDateTime,
+      'endDateTime' : params.endDateTime,
+    };
+    
     final result = await _networkClient.makeRequest<dynamic>(
       url: DailyTrackerNetworkConstants.profileEvents,
       method: RequestType.patch,
-      body: todayEvent,
+      body: requesObj,
     );
 
     return result.fold(
       (failure) => throw Exception(failure.message),
-      (response) => response.data != null,
+      (response) => EventEntity.fromJson(response.data),
     );
   }
 
