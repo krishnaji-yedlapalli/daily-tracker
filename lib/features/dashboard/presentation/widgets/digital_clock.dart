@@ -1,61 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:one_clock/one_clock.dart';
 
-class DailyTrackerDigitalClock extends StatefulWidget {
-  final ({double top, double left}) position;
+class DailyTrackerDigitalClock extends StatelessWidget {
+  final Rect compactRect;
+  final Rect expandedRect;
   final AnimationController controller;
-  final double clockSize;
 
-  const DailyTrackerDigitalClock(
-      {super.key,
-      required this.position,
-      required this.controller,
-      required this.clockSize});
-
-  @override
-  State<DailyTrackerDigitalClock> createState() =>
-      DailyTrackerDigitalClockState();
-}
-
-class DailyTrackerDigitalClockState extends State<DailyTrackerDigitalClock>
-    with TickerProviderStateMixin {
-  late Animation<Rect?> _rectAnimation;
-
-  @override
-  void initState() {
-    _rectAnimation = RectTween(
-      begin: const Rect.fromLTWH(50, 5, 100, 50),
-      end: Rect.fromLTWH(widget.position.left, widget.position.top,
-          widget.clockSize, widget.clockSize),
-    ).animate(CurvedAnimation(
-      parent: widget.controller,
-      curve: Curves.easeInOut,
-    ));
-    super.initState();
-  }
+  const DailyTrackerDigitalClock({
+    super.key,
+    required this.compactRect,
+    required this.expandedRect,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final rectAnimation = RectTween(begin: compactRect, end: expandedRect)
+        .animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
     return AnimatedBuilder(
-        animation: widget.controller,
+        animation: controller,
         builder: (context, child) {
-          final rect = _rectAnimation.value;
-          if (rect == null) {
-            return const SizedBox.shrink();
-          }
-
-          final switchPoint = 10 + (widget.position.top - 10) / 2;
-
+          final rect = rectAnimation.value!;
           return Positioned.fromRect(
               rect: rect,
-              child: rect.top > switchPoint
+              child: controller.value > .5
                   ? AnalogClock(
                       decoration: BoxDecoration(
                           border: Border.all(width: 3.0, color: Colors.black),
                           color: Colors.transparent,
                           shape: BoxShape.circle),
-                      width: widget.clockSize,
-                      height: widget.clockSize,
+                      width: rect.width,
+                      height: rect.height,
                       isLive: true,
                       hourHandColor: Colors.black,
                       minuteHandColor: Colors.black,

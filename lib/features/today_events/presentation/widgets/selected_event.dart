@@ -208,7 +208,7 @@ class _SelectedEventViewState extends State<SelectedEventView>
         initialData: _stopWatchTimer.rawTime.value,
         builder: (context, snap) {
           final value = snap.data!;
-          final displayTime = StopWatchTimer.getDisplayTime(value, hours: value > 60000,
+          final displayTime = StopWatchTimer.getDisplayTime(value, hours: value > 3600000,
              milliSecond: false);
           return ResponsiveSubtitle(displayTime, fontWeight: FontWeight.w600);
         });

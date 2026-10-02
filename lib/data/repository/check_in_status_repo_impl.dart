@@ -48,10 +48,10 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
 
     return result.fold(
       (failure) => throw Exception(failure.message),
-      (response) => response.data.map<EventEntity>(
+      (response) =>  response.data.map<EventEntity>(
                 (e) => DailyTrackerEventModel.fromJson(
-                    e.value as Map<String, dynamic>).toEntity())
-            .toList(),
+                    e as Map<String, dynamic>).toEntity())
+            .toList()
     );
   }
 }

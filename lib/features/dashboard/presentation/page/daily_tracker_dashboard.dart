@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/loaders.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
@@ -32,6 +31,7 @@ class DailyTrackerHome extends StatefulWidget {
 class _DailyTrackerHomeState extends State<DailyTrackerHome>
     with TickerProviderStateMixin, Loaders, CustomDialogs {
   final player = AudioPlayer();
+  bool _isCheckingIn = false;
 
   final GlobalKey _fabKey = GlobalKey();
   final GlobalKey _settingsButtonKey = GlobalKey();
@@ -64,7 +64,6 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
           if (state is CheckInStatusWithChecked) {
             return FloatingActionButton.small(
                 onPressed: () => onCreateOfEvent(context),
-                // : const Text('Create Event'),
                 child: const Icon(Icons.add));
           }
           return FloatingActionButton(
@@ -80,6 +79,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
 
   Widget _buildTimeOfDay() {
     return AdaptiveLayoutBuilder(
+      useCachedConfiguration: false,
       builder: (context, deviceType) =>
           BlocConsumer<CheckInStatusCubit, CheckInStatusState>(
               listenWhen: (prev, cur) => cur is CheckInStatusWithChecked,
@@ -107,30 +107,6 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
       {DeviceResolutionType resolutionType =
           DeviceResolutionType.mobilePortrait}) {
     final greetingText = greeting(timeOfDay);
-    final TextPainter textPainter = TextPainter(
-      text: TextSpan(
-        text: greetingText,
-        style: Theme.of(context).textTheme.displayLarge?.copyWith(
-            fontSize: DeviceConfiguration.getResponsiveFontSize(40),
-            color: Colors.white,
-            fontFamily: GoogleFonts.notoSerif().fontFamily),
-      ),
-      maxLines: 2, // Set maxLines to control height based on lines
-      textDirection: TextDirection.ltr,
-    );
-    // Layout the text with an infinite width
-    textPainter.layout(maxWidth: double.infinity);
-
-    const double timerHeight = 200;
-    final double textInHeight = textPainter.size.height;
-
-    final clockSize = DeviceConfiguration.getResponsiveIconSize(130);
-    final checkInButtonSize = DeviceConfiguration.getResponsiveIconSize(150);
-
-    final totalHeight = timerHeight + checkInButtonSize + textInHeight + 20;
-    final size = MediaQuery.of(context).size;
-    final firstItemTopPosition = (size.height - totalHeight) / 2;
-
     return Container(
       height: double.infinity,
       width: double.infinity,
@@ -142,44 +118,123 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
                 ? 'packages/daily_tracker_feature/assets/pre_checkin_potrait.png'
                 : 'packages/daily_tracker_feature/assets/pre_checkin_background.png')),
       ),
-      child: Stack(
-        children: [
-          DailyTrackerDigitalClock(
-            position: (
-              top: 50,
-              left: (size.width / 2) - (clockSize / 2),
-            ),
-            controller: controller,
-            clockSize: clockSize,
-          ),
-          TimeOfDayMessage(
-            title: greetingText,
-            position: (
-              top: firstItemTopPosition + timerHeight + 10,
-              left: size.width / 2 - textPainter.size.width / 2
-            ),
-            callback: () {},
-            onSettingsTap: () => _showSettingsMenu(_settingsButtonKey),
-            textSizeDetails: textPainter.size,
-            controller: controller,
-            buttonKey: _settingsButtonKey,
-          ),
-          CheckInBtn(
-            position: (
-              top: firstItemTopPosition + timerHeight + textInHeight + 20,
-              left: (size.width / 2) - (checkInButtonSize / 2)
-            ),
-            callback: isCheckedIn ? showEvents : onCheckIn,
-            controller: controller,
-          ),
-          if (isCheckedIn)
-            Positioned(
-                top: 60,
-                left: 16,
-                right: 16,
-                bottom: 10,
-                child: TodayEventsPage(events))
-        ],
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final height = constraints.maxHeight;
+            final contentWidth = (width - 32).clamp(0.0, 720.0).toDouble();
+            final contentLeft = (width - contentWidth) / 2;
+            final greetingFontSize =
+                (width * .075).clamp(26.0, 46.0).toDouble();
+            final greetingStyle =
+                Theme.of(context).textTheme.displayLarge?.copyWith(
+                      fontSize: greetingFontSize,
+                      color: Colors.white,
+                      fontFamily: GoogleFonts.notoSerif().fontFamily,
+                    );
+            final textPainter = TextPainter(
+              text: TextSpan(text: greetingText, style: greetingStyle),
+              maxLines: 2,
+              textDirection: TextDirection.ltr,
+            )..layout(maxWidth: contentWidth);
+            final greetingHeight = textPainter.height;
+            final gap = (height * .035).clamp(10.0, 24.0).toDouble();
+            final availableForControls = (height - greetingHeight - gap * 2)
+                .clamp(112.0, 330.0)
+                .toDouble();
+            final clockSize = (height * .30)
+                .clamp(56.0, availableForControls / 2)
+                .clamp(56.0, 180.0)
+                .toDouble();
+            final buttonSize = (height * .30)
+                .clamp(56.0, availableForControls - clockSize)
+                .clamp(56.0, 150.0)
+                .toDouble();
+            final expandedHeight =
+                greetingHeight + clockSize + buttonSize + gap * 2;
+            final expandedTop = ((height - expandedHeight) / 2)
+                .clamp(8.0, double.infinity)
+                .toDouble();
+            final greetingRect = Rect.fromLTWH(
+              contentLeft,
+              expandedTop,
+              contentWidth,
+              greetingHeight,
+            );
+            final clockRect = Rect.fromLTWH(
+              (width - clockSize) / 2,
+              greetingRect.bottom + gap,
+              clockSize,
+              clockSize,
+            );
+            final checkInRect = Rect.fromLTWH(
+              (width - buttonSize) / 2,
+              clockRect.bottom + gap,
+              buttonSize,
+              buttonSize,
+            );
+
+            const compactHeight = 48.0;
+            const compactGap = 8.0;
+            final compactClockWidth =
+                (contentWidth * .36).clamp(96.0, 160.0).toDouble();
+            final compactActionWidth =
+                ((contentWidth - compactClockWidth - compactGap * 2) / 2)
+                    .clamp(56.0, 112.0)
+                    .toDouble();
+            final compactRowWidth =
+                compactClockWidth + compactActionWidth * 2 + compactGap * 2;
+            final compactLeft = (width - compactRowWidth) / 2;
+            final compactClockRect =
+                Rect.fromLTWH(compactLeft, 8, compactClockWidth, compactHeight);
+            final settingsRect = Rect.fromLTWH(
+              compactClockRect.right + compactGap,
+              8,
+              compactActionWidth,
+              compactHeight,
+            );
+            final eventsRect = Rect.fromLTWH(
+              settingsRect.right + compactGap,
+              8,
+              compactActionWidth,
+              compactHeight,
+            );
+
+            return Stack(
+              children: [
+                DailyTrackerDigitalClock(
+                  compactRect: compactClockRect,
+                  expandedRect: clockRect,
+                  controller: controller,
+                ),
+                TimeOfDayMessage(
+                  title: greetingText,
+                  compactRect: settingsRect,
+                  expandedRect: greetingRect,
+                  expandedFontSize: greetingFontSize,
+                  onSettingsTap: () => _showSettingsMenu(_settingsButtonKey),
+                  controller: controller,
+                  buttonKey: _settingsButtonKey,
+                ),
+                CheckInBtn(
+                  compactRect: eventsRect,
+                  expandedRect: checkInRect,
+                  callback: isCheckedIn ? showEvents : onCheckIn,
+                  controller: controller,
+                ),
+                if (isCheckedIn)
+                  Positioned(
+                    top: compactClockRect.bottom + 12,
+                    left: 16,
+                    right: 16,
+                    bottom: 10,
+                    child: TodayEventsPage(events),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -200,11 +255,15 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   void onCheckIn() async {
-    await controller.reverse();
-    if (mounted) context.read<CheckInStatusCubit>().checkIn();
-    await player.setAsset(// Load a URL
-        'asset/sound_effects/check_in.mp3');
-    player.play();
+    if (!mounted || _isCheckingIn) return;
+    _isCheckingIn = true;
+    try {
+      await context.read<CheckInStatusCubit>().checkIn();
+      await player.setAsset('asset/sound_effects/check_in.mp3');
+      player.play();
+    } finally {
+      _isCheckingIn = false;
+    }
   }
 
   void showEvents() {
