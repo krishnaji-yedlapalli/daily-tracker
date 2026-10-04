@@ -32,7 +32,7 @@ class EventEntity {
       'title': title,
       'description': description,
       'selectedDateTime': selectedDateTime,
-      'actionCheckList': actionCheckList.map((e) => e.toJson()).toList(),
+      'actionList': actionCheckList.map((e) => e.toJson()).toList(),
       'startDateTime': startDateTime,
       'endDateTime': endDateTime,
       'rank': rank,
@@ -47,7 +47,7 @@ class EventEntity {
       title: json['title'] as String,
       description: json['description'] as String,
       selectedDateTime: DateTime.parse(json['selectedDateTime']),
-      actionCheckList: ((json['actionCheckList'] ?? []) as List<dynamic>)
+      actionCheckList: ((json['actionList'] ?? []) as List<dynamic>)
           .map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       startDateTime: json['startDateTime'] != null ? DateTime.parse('${json['startDateTime']}Z').toLocal() : null,

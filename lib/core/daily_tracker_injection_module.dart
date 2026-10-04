@@ -1,7 +1,7 @@
 import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_client_impl.dart';
-import 'package:app_core/core/data/strategy/passthrough_url_strategy.dart';
+import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_client.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
 import 'package:daily_tracker_feature/data/cache/profile_cache_impl.dart';
 import 'package:daily_tracker_feature/data/cache/profiles_cache_impl.dart';
@@ -36,7 +36,6 @@ import 'package:daily_tracker_feature/features/dashboard/presentation/cubit/chec
 import 'package:daily_tracker_feature/features/profile_events/presentation/cubit/profile_events_cubit.dart';
 import 'package:daily_tracker_feature/features/profiles/presentation/cubit/profiles_cubit.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/cubit/today_events_cubit.dart';
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,13 +80,14 @@ class DailyTrackerInjectionModule {
   void _registerApiDependencies() {
     if (!injector.isRegistered<NetworkClient>(
         instanceName: DailyTrackerNetworkConstants.clientName)) {
-      final dio = Dio(BaseOptions(
-        baseUrl: DailyTrackerNetworkConstants.baseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-      ));
+      final parent = injector<NetworkClient>(
+        instanceName: NetworkClientName.azure,
+      );
       injector.registerLazySingleton<NetworkClient>(
-        () => NetworkClientImpl(dio: dio, urlStrategy: PassthroughUrlStrategy()),
+        () => DailyTrackerNetworkClient.create(
+          parent: parent,
+          sessionRepository: injector<SessionRepository>(),
+        ),
         instanceName: DailyTrackerNetworkConstants.clientName,
       );
     }

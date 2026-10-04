@@ -25,6 +25,7 @@ class AuthRepositoryImpl implements AuthRepository {
         'password': params.password,
       },
       decoder: (json) => UserAuthDTO.fromJson(json).toEntity(),
+      extras: const {'skipAuth': true},
     );
 
     return result.fold(
@@ -43,7 +44,8 @@ class AuthRepositoryImpl implements AuthRepository {
         'email': params.email,
         'password': params.password,
       },
-      decoder: (json) => CreateUserResponseDTO.fromJson(json).toEntity(),
+      decoder: (json) => UserAuthDTO.fromJson(json).toEntity(),
+      extras: const {'skipAuth': true},
     );
 
     return result.fold(

@@ -45,7 +45,7 @@ class EventRepositoryImpl implements EventsRepository {
       'title': params.title,
       'description': params.description,
       'selectedDateTime': params.selectedDateTime,
-      'actionCheckList':
+      'actionList':
           params.actionCheckList.map((action) => action.toJson()).toList(),
     };
     if (params.eventId != null) {

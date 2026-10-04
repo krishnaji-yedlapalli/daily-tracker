@@ -36,7 +36,7 @@ class DailyTrackerEventModel {
   /// Converts ISO-8601 API date strings into epoch milliseconds used by the
   /// domain layer. Integer timestamps are retained for backwards compatibility.
   factory DailyTrackerEventModel.fromJson(Map<String, dynamic> json) {
-    final checklist = json['actionCheckList'] ?? json['actionChecklist'];
+    final checklist = json['actionList'] ?? json['actionList'];
 
     return DailyTrackerEventModel(
       json['id'] as String? ?? '',
@@ -62,7 +62,7 @@ class DailyTrackerEventModel {
       'title': title,
       'description': description,
       'selectedDateTime': selectedDateTime,
-      'actionCheckList':
+      'actionList':
           actionCheckList.map((action) => action.toJson()).toList(),
       'startDateTime': startDateTime,
       'endDateTime': endDateTime,

@@ -18,6 +18,9 @@ abstract class SessionRepository {
   /// The authenticated user's account ID. Null if not logged in.
   String? get accountId;
 
+  /// JWT access token from the last login. Null if not logged in.
+  String? get token;
+
   /// The selected profile's ID. Null if no profile selected.
   String? get profileId;
 

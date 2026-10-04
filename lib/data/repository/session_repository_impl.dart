@@ -14,6 +14,7 @@ class SessionRepositoryImpl implements SessionRepository {
   static const _profileKey = 'selected_profile_id';
 
   String? _accountId;
+  String? _token;
   ProfileEntity? _profile;
 
   @override
@@ -27,6 +28,7 @@ class SessionRepositoryImpl implements SessionRepository {
 
       final user = UserAuthEntity.fromJson(jsonDecode(loginJson));
       _accountId = user.id;
+      _token = user.token;
       await _storeLoginDetails(user);
       await _loadProfileFromStorage();
       return true;
@@ -38,6 +40,7 @@ class SessionRepositoryImpl implements SessionRepository {
   @override
   Future<void> storeLoginDetails(UserAuthEntity user) async {
     _accountId = user.id;
+    _token = user.token;
     await _storeLoginDetails(user);
   }
 
@@ -54,11 +57,15 @@ class SessionRepositoryImpl implements SessionRepository {
     await _prefs.remove(_loginDetailsKey);
     await _prefs.remove(_profileKey);
     _accountId = null;
+    _token = null;
     _profile = null;
   }
 
   @override
   String? get accountId => _accountId;
+
+  @override
+  String? get token => _token;
 
   @override
   String? get profileId => _profile?.id;
