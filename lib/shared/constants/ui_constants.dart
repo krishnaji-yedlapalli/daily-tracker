@@ -40,6 +40,6 @@ abstract class UiConstants {
   // Dev credentials — only pre-filled in debug/dev builds.
   // TODO: move to dart-define or a gitignored dev_config.dart before sharing.
   // ---------------------------------------------------------------------------
-  static const String devEmail = 'krishnajiyedlapalli60@gmail.com';
-  static const String devPassword = '123456';
+  static const String devEmail = 'krishna@gmail.com';
+  static const String devPassword = 'krishna@123';
 }

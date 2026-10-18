@@ -5,6 +5,8 @@ abstract class DailyTrackerNetworkConstants {
   /// Base URL for the daily tracker API.
   /// Override this per environment as needed.
   static const String baseUrl = 'http://localhost:5168/api/';
+  static const String baseUrl = 'https://daily-tracker-hfe6cdfcc4e5g4hw.westus3-01.azurewebsites.net/api/';
+
 
   // Endpoints
   static const String auth = 'auth';
