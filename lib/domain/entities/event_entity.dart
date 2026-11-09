@@ -43,7 +43,7 @@ class EventEntity {
   factory EventEntity.fromJson(Map<String, dynamic> json) {
     return EventEntity(
       id: json['id'] as String?,
-      eventType: json['eventType'] as String,
+      eventType: (json['eventType'] as String).toLowerCase(),
       title: json['title'] as String,
       description: json['description'] as String,
       selectedDateTime: DateTime.parse(json['selectedDateTime']),

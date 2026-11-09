@@ -9,6 +9,7 @@ class SelectProfileUseCase {
   final ProfileCache _profileCache;
 
   Future<void> call(ProfileEntity profile) async {
+    _profileCache.reset();
     await _sessionRepository.storeProfileDetails(profile);
     _profileCache.setSelectedProfile(profile);
   }

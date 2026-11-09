@@ -1,5 +1,7 @@
+import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_core/core/device/enums/device_enums.dart';
 import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
@@ -32,7 +34,14 @@ class _ProfilesViewState extends State<ProfilesView>
     return Scaffold(
       appBar: AppBar(
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.login_outlined))
+          IconButton(
+              onPressed: () async {
+                await GetIt.instance<SessionRepository>().clearSession();
+                if (mounted) {
+                  context.go(DailyTrackerRouterModule.logInPath);
+                }
+              },
+              icon: const Icon(Icons.login_outlined))
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

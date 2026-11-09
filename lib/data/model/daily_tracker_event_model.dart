@@ -40,7 +40,7 @@ class DailyTrackerEventModel {
 
     return DailyTrackerEventModel(
       json['id'] as String? ?? '',
-      json['eventType'] as String? ?? '',
+      (json['eventType'] as String? ?? '').toLowerCase(),
       json['title'] as String? ?? '',
       json['description'] as String? ?? '',
       _toEpochMilliseconds(json['selectedDateTime'])!,

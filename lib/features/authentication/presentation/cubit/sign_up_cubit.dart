@@ -30,6 +30,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     return result.fold(
       (success) {
         emit(const SignUpSuccess());
+                Notifiers.toastNotifier('Successfully created!!!');
         return true;
       },
       (error) {

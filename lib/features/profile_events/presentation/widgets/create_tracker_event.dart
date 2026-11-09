@@ -324,7 +324,7 @@ class _CreateOrUpdatedProfileEventState
             eventType: selectedEvent.name,
             title: titleCtrl.text.trim(),
             description: descriptionCtrl.text.trim(),
-            selectedDateTime: selectedDateTime.millisecondsSinceEpoch,
+            selectedDateTime: selectedDateTime.toUtc().millisecondsSinceEpoch,
             actionCheckList: actions
                 .where((action) => action.text.trim().isNotEmpty)
                 .map((action) => ActionEventModel(action.text.trim(), false))

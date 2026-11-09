@@ -15,4 +15,6 @@ abstract class ProfileCache {
   /// All events for the selected profile.
   List<EventEntity> get userEvents;
   set userEvents(List<EventEntity> events);
+
+  void reset();
 }

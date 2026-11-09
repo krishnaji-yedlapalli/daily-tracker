@@ -90,7 +90,7 @@ class EventRepositoryImpl implements EventsRepository {
   Future<bool> deleteEvent(String profileId, String eventId) async {
     final result = await _networkClient.makeRequest<dynamic>(
       url:
-          '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$profileId/$eventId.json',
+          '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$profileId/$eventId',
       method: RequestType.delete,
     );
 

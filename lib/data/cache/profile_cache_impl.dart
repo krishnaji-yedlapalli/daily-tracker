@@ -30,4 +30,11 @@ class ProfileCacheImpl implements ProfileCache {
 
   @override
   set userEvents(List<EventEntity> events) => _userEvents = events;
+
+  @override
+  void reset() {
+    _todayEvents.clear();
+    _userEvents.clear();
+    _profile = null;
+  }
 }

@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:app_core/core/routing/navigation_keys.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
 import 'package:app_core/core/mixins/date_formats.dart';

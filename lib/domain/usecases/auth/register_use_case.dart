@@ -14,8 +14,9 @@ class RegisterUseCase {
 
   Future<Either<bool, ErrorDetails>> call(CreateUserParams params) async {
     try {
-      final res = await _authRepository.registerUser(params);
-      await _sessionRepository.storeLoginDetails(res);
+      // final res = 
+      await _authRepository.registerUser(params);
+      // await _sessionRepository.storeLoginDetails(res);
       return const Left(true);
     } catch (e, s) {
       return Right(ExceptionHandler().handleException(e, s));
