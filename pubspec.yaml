@@ -21,7 +21,6 @@ dependencies:
   go_router:
   google_fonts:
   json_annotation:
-  just_audio:
   loader_overlay:
   one_clock:
   shared_preferences:

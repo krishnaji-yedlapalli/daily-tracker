@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/core/common/logger/debug_log.dart';
+import 'package:app_core/core/common/sound_effects_player.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/helper_widgets_mixin.dart';
@@ -153,6 +156,20 @@ class _TodayEventsViewState extends State<TodayEventsView>
     if (selectedIndex >= events.length) return;
 
     final eventToUpdate = events[selectedIndex];
+
+    if (actionType == EventActionType.inProgress) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/start.mp3'),
+      );
+    }else if (actionType == EventActionType.completed) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/complete_sound.mp3'),
+      );
+    } else if (actionType == EventActionType.skip) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/skip_sound.mp3'),
+      );
+    }
 
     if (actionType == EventActionType.edit) {
       adaptiveDialog(

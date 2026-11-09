@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/loaders.dart';
+import 'package:app_core/core/common/sound_effects_player.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:daily_tracker_feature/features/dashboard/presentation/widgets/check_in_btn.dart';
@@ -30,7 +30,6 @@ class DailyTrackerHome extends StatefulWidget {
 
 class _DailyTrackerHomeState extends State<DailyTrackerHome>
     with TickerProviderStateMixin, Loaders, CustomDialogs {
-  final player = AudioPlayer();
   bool _isCheckingIn = false;
 
   final GlobalKey _fabKey = GlobalKey();
@@ -52,7 +51,6 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   @override
   void dispose() {
     controller.dispose();
-    player.dispose();
     super.dispose();
   }
 
@@ -259,8 +257,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     _isCheckingIn = true;
     try {
       await context.read<CheckInStatusCubit>().checkIn();
-      await player.setAsset('asset/sound_effects/check_in.mp3');
-      player.play();
+      await SoundEffectsPlayer.play('asset/sound_effects/check_in.mp3');
     } finally {
       _isCheckingIn = false;
     }
