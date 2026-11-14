@@ -51,6 +51,12 @@ class EventRepositoryImpl implements EventsRepository {
     if (params.eventId != null) {
       event['id'] = params.eventId;
     }
+    if (params.cutOffTime != null) {
+      event['cutOffTime'] = params.cutOffTime;
+    }
+    if (params.warningMessage?.isNotEmpty ?? false) {
+      event['warningMessage'] = params.warningMessage;
+    }
 
     final result = await _networkClient.makeRequest<dynamic>(
       url: DailyTrackerNetworkConstants.events,

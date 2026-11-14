@@ -24,7 +24,7 @@ class CreateUpdateEventUseCase {
             List<EventEntity> todayEvents,
             EventEntity updatedEvent
           })>> call(CreateOrUpdateEventInput input) async {
-    try { 
+    try {
       final eventEntity = await _eventsRepository.updateOrCreateEvent(
           _profileCache.profileId, input);
 

@@ -16,6 +16,7 @@ dependencies:
       url: https://github.com/maheshmnj/feature_discovery.git
       ref: master
   flutter_bloc:
+  flutter_tts: ^4.2.1
   fpdart:
   get_it:
   go_router:

@@ -9,6 +9,8 @@ class EventEntity {
   final List<ActionEventModel> actionCheckList;
   DateTime? startDateTime;
   DateTime? endDateTime;
+  DateTime? cutOffTime;
+  String? warningMessage;
   int? rank;
   String status;
 
@@ -21,6 +23,8 @@ class EventEntity {
     required this.actionCheckList,
     this.startDateTime,
     this.endDateTime,
+    this.cutOffTime,
+    this.warningMessage,
     this.rank,
     this.status = 'pending',
   });
@@ -35,6 +39,8 @@ class EventEntity {
       'actionList': actionCheckList.map((e) => e.toJson()).toList(),
       'startDateTime': startDateTime,
       'endDateTime': endDateTime,
+      'cutOffTime': cutOffTime?.millisecondsSinceEpoch,
+      'warningMessage': warningMessage,
       'rank': rank,
       'status': status,
     };
@@ -50,8 +56,16 @@ class EventEntity {
       actionCheckList: ((json['actionList'] ?? []) as List<dynamic>)
           .map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      startDateTime: json['startDateTime'] != null ? DateTime.parse('${json['startDateTime']}Z').toLocal() : null,
-      endDateTime: json['endDateTime'] != null ? DateTime.parse('${json['endDateTime']}Z').toLocal() : null,
+      startDateTime: json['startDateTime'] != null
+          ? DateTime.parse('${json['startDateTime']}Z').toLocal()
+          : null,
+      endDateTime: json['endDateTime'] != null
+          ? DateTime.parse('${json['endDateTime']}Z').toLocal()
+          : null,
+      cutOffTime: json['cutOffTime'] != null
+          ? DateTime.parse('${json['cutOffTime']}Z').toLocal()
+          : null,
+      warningMessage: json['warningMessage'] as String?,
       rank: json['rank'] as int?,
       status: json['status'] as String? ?? 'pending',
     );
@@ -66,6 +80,8 @@ class EventEntity {
     List<ActionEventModel>? actionCheckList,
     DateTime? startDateTime,
     DateTime? endDateTime,
+    DateTime? cutOffTime,
+    String? warningMessage,
     int? rank,
     String? status,
   }) {
@@ -78,6 +94,8 @@ class EventEntity {
       actionCheckList: actionCheckList ?? this.actionCheckList,
       startDateTime: startDateTime ?? this.startDateTime,
       endDateTime: endDateTime ?? this.endDateTime,
+      cutOffTime: cutOffTime ?? this.cutOffTime,
+      warningMessage: warningMessage ?? this.warningMessage,
       rank: rank ?? this.rank,
       status: status ?? this.status,
     );

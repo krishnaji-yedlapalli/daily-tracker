@@ -28,12 +28,11 @@ class _CreateOrUpdatedProfileEventState
     extends State<CreateOrUpdatedProfileEvent>
     with CustomDialogs, Validators, DateFormats {
   final TextEditingController titleCtrl = TextEditingController();
-
   final TextEditingController descriptionCtrl = TextEditingController();
-
   final TextEditingController selectedDateCtrl = TextEditingController();
-
   final TextEditingController selectedTimeCtrl = TextEditingController();
+  final TextEditingController cutOffTimeCtrl = TextEditingController();
+  final TextEditingController warningMessageCtrl = TextEditingController();
 
   static const Map<String, EventDayType> eventTypes = {
     'Every day': EventDayType.everyday,
@@ -58,17 +57,12 @@ class _CreateOrUpdatedProfileEventState
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   late EventDayType selectedEvent;
-
   late PartsOfDay selectedPartOfDay;
-
   DateTime? selectedDate;
-
   TimeOfDay? selectedTime;
-
+  TimeOfDay? _cutOffTime;
   bool isCreateEvent = true;
-
   var actions = <TextEditingController>[];
-
   bool _remindersRequired = false;
 
   @override
@@ -90,8 +84,18 @@ class _CreateOrUpdatedProfileEventState
       actions = widget.event!.actionCheckList
           .map((action) => TextEditingController(text: action.label))
           .toList();
+
+      // Pre-populate cut-off time and warning message if editing
+      if (widget.event?.cutOffTime != null) {
+        _cutOffTime = TimeOfDay.fromDateTime(widget.event!.cutOffTime!);
+      }
+      warningMessageCtrl.text = widget.event?.warningMessage ?? '';
+
       WidgetsBinding.instance.addPostFrameCallback((duration) {
         selectedTimeCtrl.text = selectedTime?.format(context) ?? '';
+        if (_cutOffTime != null) {
+          cutOffTimeCtrl.text = _cutOffTime!.format(context);
+        }
       });
     } else {
       selectedDate = DateTime.now();
@@ -104,6 +108,20 @@ class _CreateOrUpdatedProfileEventState
     }
 
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    titleCtrl.dispose();
+    descriptionCtrl.dispose();
+    selectedDateCtrl.dispose();
+    selectedTimeCtrl.dispose();
+    cutOffTimeCtrl.dispose();
+    warningMessageCtrl.dispose();
+    for (final c in actions) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -188,6 +206,29 @@ class _CreateOrUpdatedProfileEventState
               ),
             if (selectedEvent != EventDayType.action && _remindersRequired)
               _buildActionCheck(),
+            // Cut-off time and warning message fields
+            Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: cutOffTimeCtrl,
+                    label: 'Cut-off Time (optional)',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.alarm),
+                      onPressed: onSelectionOfCutOffTime,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: CustomTextField(
+                    controller: warningMessageCtrl,
+                    label: 'Warning Message (optional)',
+                    suffixIcon: const Icon(Icons.mic),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -309,6 +350,21 @@ class _CreateOrUpdatedProfileEventState
     }
   }
 
+  void onSelectionOfCutOffTime() async {
+    final TimeOfDay? timeOfDay = await showTimePicker(
+      initialTime: _cutOffTime ?? TimeOfDay.now(),
+      context: context,
+    );
+    if (!mounted) return;
+    if (timeOfDay != null) {
+      setState(() {
+        _cutOffTime = timeOfDay;
+      });
+      // ignore: use_build_context_synchronously
+      cutOffTimeCtrl.text = timeOfDay.format(context);
+    }
+  }
+
   void onTapOfAction(int index) {
     switch (index) {
       case 0:
@@ -318,6 +374,10 @@ class _CreateOrUpdatedProfileEventState
         if (formKey.currentState?.validate() ?? false) {
           final selectedDateTime =
               mergeDateTimeAndTimeOfDay(selectedDate!, selectedTime!);
+
+          final cutOffDateTime = _cutOffTime != null
+              ? mergeDateTimeAndTimeOfDay(selectedDate!, _cutOffTime!)
+              : null;
 
           final input = CreateOrUpdateEventInput(
             eventId: widget.event?.id,
@@ -329,6 +389,10 @@ class _CreateOrUpdatedProfileEventState
                 .where((action) => action.text.trim().isNotEmpty)
                 .map((action) => ActionEventModel(action.text.trim(), false))
                 .toList(),
+            cutOffTime: cutOffDateTime?.millisecondsSinceEpoch,
+            warningMessage: warningMessageCtrl.text.trim().isEmpty
+                ? null
+                : warningMessageCtrl.text.trim(),
           );
 
           widget.onCreateOrUpdateEvent?.call(input);

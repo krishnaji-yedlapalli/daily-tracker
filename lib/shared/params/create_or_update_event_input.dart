@@ -12,6 +12,12 @@ class CreateOrUpdateEventInput {
   final int selectedDateTime;
   final List<ActionEventModel> actionCheckList;
 
+  /// Epoch milliseconds for the cut-off time. Null when not set.
+  final int? cutOffTime;
+
+  /// Optional message spoken aloud when the cut-off time is crossed.
+  final String? warningMessage;
+
   const CreateOrUpdateEventInput({
     this.eventId,
     required this.eventType,
@@ -19,5 +25,7 @@ class CreateOrUpdateEventInput {
     required this.description,
     required this.selectedDateTime,
     required this.actionCheckList,
+    this.cutOffTime,
+    this.warningMessage,
   });
 }
