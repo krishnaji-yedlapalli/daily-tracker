@@ -11,11 +11,11 @@ class UpdateProfileExistingEventsOrderUseCase {
   final EventsRepository _repository;
   final ProfileCache _profileCache;
 
-  Future<Either<List<EventEntity>, ErrorDetails>> call(
-      List<EventEntity> events) async {
+  Future<Either<bool, ErrorDetails>> call(
+      String eventId, int rank) async {
     try {
       return Left(
-          await _repository.updateEventList(_profileCache.profileId, events));
+          await _repository.updateEventRank(_profileCache.profileId, eventId, rank));
     } catch (e, s) {
       return Right(ExceptionHandler().handleException(e, s));
     }

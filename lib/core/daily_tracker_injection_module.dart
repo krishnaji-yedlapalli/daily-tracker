@@ -1,5 +1,6 @@
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
+import 'package:app_core/core/services/cut_off_announcement_service.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_client.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
@@ -50,11 +51,19 @@ class DailyTrackerInjectionModule {
   final GetIt injector = GetIt.instance;
 
   void registerDependencies() {
+    _registerServices();
     _registerCacheAndSession();
     _registerApiDependencies();
     _registerRepositories();
     _registerUseCases();
     _registerBlocs();
+  }
+
+  void _registerServices() {
+    if (!injector.isRegistered<CutOffAnnouncementService>()) {
+      injector.registerLazySingleton<CutOffAnnouncementService>(
+          () => CutOffAnnouncementService());
+    }
   }
 
   void _registerCacheAndSession() {
@@ -97,68 +106,114 @@ class DailyTrackerInjectionModule {
     final client = injector<NetworkClient>(
         instanceName: DailyTrackerNetworkConstants.clientName);
 
-    injector
-      ..registerFactory<AuthRepository>(
-          () => AuthRepositoryImpl(client))
-      ..registerFactory<ProfilesRepository>(
-          () => ProfilesRepositoryImpl(client, injector()))
-      ..registerFactory<EventsRepository>(
-          () => EventRepositoryImpl(client, injector()))
-      ..registerFactory<CheckInStatusRepository>(
+    if (!injector.isRegistered<AuthRepository>()) {
+      injector.registerFactory<AuthRepository>(
+          () => AuthRepositoryImpl(client));
+    }
+    if (!injector.isRegistered<ProfilesRepository>()) {
+      injector.registerFactory<ProfilesRepository>(
+          () => ProfilesRepositoryImpl(client, injector()));
+    }
+    if (!injector.isRegistered<EventsRepository>()) {
+      injector.registerFactory<EventsRepository>(
+          () => EventRepositoryImpl(client, injector()));
+    }
+    if (!injector.isRegistered<CheckInStatusRepository>()) {
+      injector.registerFactory<CheckInStatusRepository>(
           () => CheckInStatusRepositoryImpl(client, injector()));
+    }
   }
 
   void _registerUseCases() {
-    injector
-      ..registerFactory<AuthUseCase>(
-          () => AuthUseCase(injector(), injector()))
-      ..registerFactory<RegisterUseCase>(
-          () => RegisterUseCase(injector(), injector()))
-      ..registerFactory<ProfilesUseCase>(
-          () => ProfilesUseCase(injector(), injector<ProfilesCache>()))
-      ..registerFactory<SelectProfileUseCase>(
-          () => SelectProfileUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<CreateOrEditProfileUseCase>(
-          () => CreateOrEditProfileUseCase(injector(), injector<ProfilesCache>(), injector()))
-      ..registerFactory<ProfileExistingEventsUseCase>(
-          () => ProfileExistingEventsUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<PerformUserCheckInUseCase>(
-          () => PerformUserCheckInUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<CheckInStatusUseCase>(
-          () => CheckInStatusUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<CreateUpdateEventUseCase>(
-          () => CreateUpdateEventUseCase(injector(), injector()))
-      ..registerFactory<UpdateTodayEventUseCase>(
-          () => UpdateTodayEventUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<DeleteEventUseCase>(
-          () => DeleteEventUseCase(injector(), injector()))
-      ..registerFactory<UpdateProfileExistingEventsOrderUseCase>(
-          () => UpdateProfileExistingEventsOrderUseCase(injector(), injector<ProfileCache>()))
-      ..registerFactory<AddNewEventToTodayEventUseCase>(
+    if (!injector.isRegistered<AuthUseCase>()) {
+      injector.registerFactory<AuthUseCase>(
+          () => AuthUseCase(injector(), injector()));
+    }
+    if (!injector.isRegistered<RegisterUseCase>()) {
+      injector.registerFactory<RegisterUseCase>(
+          () => RegisterUseCase(injector(), injector()));
+    }
+    if (!injector.isRegistered<ProfilesUseCase>()) {
+      injector.registerFactory<ProfilesUseCase>(
+          () => ProfilesUseCase(injector(), injector<ProfilesCache>()));
+    }
+    if (!injector.isRegistered<SelectProfileUseCase>()) {
+      injector.registerFactory<SelectProfileUseCase>(
+          () => SelectProfileUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<CreateOrEditProfileUseCase>()) {
+      injector.registerFactory<CreateOrEditProfileUseCase>(
+          () => CreateOrEditProfileUseCase(injector(), injector<ProfilesCache>(), injector()));
+    }
+    if (!injector.isRegistered<ProfileExistingEventsUseCase>()) {
+      injector.registerFactory<ProfileExistingEventsUseCase>(
+          () => ProfileExistingEventsUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<PerformUserCheckInUseCase>()) {
+      injector.registerFactory<PerformUserCheckInUseCase>(
+          () => PerformUserCheckInUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<CheckInStatusUseCase>()) {
+      injector.registerFactory<CheckInStatusUseCase>(
+          () => CheckInStatusUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<CreateUpdateEventUseCase>()) {
+      injector.registerFactory<CreateUpdateEventUseCase>(
+          () => CreateUpdateEventUseCase(injector(), injector()));
+    }
+    if (!injector.isRegistered<UpdateTodayEventUseCase>()) {
+      injector.registerFactory<UpdateTodayEventUseCase>(
+          () => UpdateTodayEventUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<DeleteEventUseCase>()) {
+      injector.registerFactory<DeleteEventUseCase>(
+          () => DeleteEventUseCase(injector(), injector()));
+    }
+    if (!injector.isRegistered<UpdateProfileExistingEventsOrderUseCase>()) {
+      injector.registerFactory<UpdateProfileExistingEventsOrderUseCase>(
+          () => UpdateProfileExistingEventsOrderUseCase(injector(), injector<ProfileCache>()));
+    }
+    if (!injector.isRegistered<AddNewEventToTodayEventUseCase>()) {
+      injector.registerFactory<AddNewEventToTodayEventUseCase>(
           () => AddNewEventToTodayEventUseCase(injector(), injector<ProfileCache>()));
+    }
   }
 
   void _registerBlocs() {
-    injector
-      ..registerFactory<AuthCubit>(
-          () => AuthCubit(injector(), injector()))
-      ..registerFactory<SignUpCubit>(
-          () => SignUpCubit(injector()))
-      ..registerFactory<ProfilesCubit>(
-          () => ProfilesCubit(injector(), injector(), injector()))
-      ..registerFactory<CheckInStatusCubit>(
-          () => CheckInStatusCubit(injector(), injector(), injector()))
-      ..registerFactory<ProfileEventsCubit>(() => ProfileEventsCubit(
+    if (!injector.isRegistered<AuthCubit>()) {
+      injector.registerFactory<AuthCubit>(
+          () => AuthCubit(injector(), injector()));
+    }
+    if (!injector.isRegistered<SignUpCubit>()) {
+      injector.registerFactory<SignUpCubit>(
+          () => SignUpCubit(injector()));
+    }
+    if (!injector.isRegistered<ProfilesCubit>()) {
+      injector.registerFactory<ProfilesCubit>(
+          () => ProfilesCubit(injector(), injector(), injector()));
+    }
+    if (!injector.isRegistered<CheckInStatusCubit>()) {
+      injector.registerFactory<CheckInStatusCubit>(
+          () => CheckInStatusCubit(injector(), injector(), injector()));
+    }
+    if (!injector.isRegistered<ProfileEventsCubit>()) {
+      injector.registerFactory<ProfileEventsCubit>(() => ProfileEventsCubit(
           injector<ProfileExistingEventsUseCase>(),
           injector<CreateUpdateEventUseCase>(),
           injector<DeleteEventUseCase>(),
-          injector<UpdateProfileExistingEventsOrderUseCase>()))
-      ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
+          injector<UpdateProfileExistingEventsOrderUseCase>()));
+    }
+    if (!injector.isRegistered<TodayEventsCubit>()) {
+      injector.registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
               injector<UpdateTodayEventUseCase>(),
-              injector<AddNewEventToTodayEventUseCase>()))
-      ..registerFactory<InitializationCubit>(
+              injector<AddNewEventToTodayEventUseCase>(),
+              injector<CutOffAnnouncementService>()));
+    }
+    if (!injector.isRegistered<InitializationCubit>()) {
+      injector.registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector<ProfileCache>()));
+    }
   }
 
   void unRegisterDependencies() {
@@ -212,6 +267,9 @@ class DailyTrackerInjectionModule {
     }
     if (injector.isRegistered<SharedPreferencesAsync>()) {
       injector.unregister<SharedPreferencesAsync>();
+    }
+    if (injector.isRegistered<CutOffAnnouncementService>()) {
+      injector.unregister<CutOffAnnouncementService>();
     }
     if (injector.isRegistered<InitializationCubit>()) {
       injector.unregister<InitializationCubit>();

@@ -88,7 +88,8 @@ class EventRepositoryImpl implements EventsRepository {
 
     return result.fold(
       (failure) => throw Exception(failure.message),
-      (response) => EventEntity.fromJson(response.data),
+      (response) => DailyTrackerEventModel.fromJson(response.data as Map<String, dynamic>)
+                    .toEntity(),
     );
   }
 
@@ -107,28 +108,19 @@ class EventRepositoryImpl implements EventsRepository {
   }
 
   @override
-  Future<List<EventEntity>> updateEventList(
-      String profileId, List<EventEntity> events) async {
-    final body = {for (var event in events) event.id: event.toJson()};
+  Future<bool> updateEventRank(
+      String profileId, String eventId, int rank) async {
+    // final body = {for (var event in events) event.id: event.toJson()};
 
     final result = await _networkClient.makeRequest<Map<String, dynamic>>(
       url:
-          '${DailyTrackerNetworkConstants.events}/${_sessionRepository.accountId}/$profileId.json',
+          '${DailyTrackerNetworkConstants.events}/$profileId/$eventId',
       method: RequestType.patch,
-      body: body,
+      queryParameters: {
+        'newRank' : rank
+      }
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
-      (response) {
-        final data = response.data;
-        if (data.isEmpty) return events;
-        return data.entries
-            .map<EventEntity>((e) =>
-                DailyTrackerEventModel.fromJson(e.value as Map<String, dynamic>)
-                    .toEntity())
-            .toList();
-      },
-    );
+    return true;
   }
 }

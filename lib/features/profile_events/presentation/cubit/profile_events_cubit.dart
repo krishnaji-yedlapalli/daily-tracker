@@ -70,20 +70,21 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
 
     emit(ExistingEventsStateLoaded(List.unmodifiable(reorderedEvents)));
 
-    final res = await _updateEventsOrderUseCase.call(reorderedEvents);
-    res.fold(
-      (updatedEvents) {
-        updatedEvents.sort((a, b) {
-          final aRank = a.rank ?? 999999;
-          final bRank = b.rank ?? 999999;
-          return aRank.compareTo(bRank);
-        });
-        emit(ExistingEventsStateLoaded(List.unmodifiable(updatedEvents)));
-      },
-      (failure) {
-        emit(ExistingEventsStateLoaded(currentState.events));
-      },
-    );
+    final eventToUpdate = reorderedEvents.firstWhere((e) => e.id == event.id);
+    final res = await _updateEventsOrderUseCase.call(eventToUpdate.id!, eventToUpdate.rank!);
+    // res.fold(
+    //   (updatedEvents) {
+    //     updatedEvents.sort((a, b) {
+    //       final aRank = a.rank ?? 999999;
+    //       final bRank = b.rank ?? 999999;
+    //       return aRank.compareTo(bRank);
+    //     });
+    //     emit(ExistingEventsStateLoaded(List.unmodifiable(updatedEvents)));
+    //   },
+    //   (failure) {
+    //     emit(ExistingEventsStateLoaded(currentState.events));
+    //   },
+    // );
   }
 
   Future<void> deleteEvent(EventEntity selectedEvent) async {

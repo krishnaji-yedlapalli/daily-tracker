@@ -21,6 +21,12 @@ class ProfileExistingEventsUseCase {
       var existingEvents = events;
       if (onlyTodayEvents) {
         existingEvents = EventSortHelper().getTodaySortedEvent(events);
+      }else{
+         existingEvents.sort((a, b) {
+      final aRank = a.rank ?? 999999;
+      final bRank = b.rank ?? 999999;
+      return aRank.compareTo(bRank);
+    });
       }
 
       _profileCache.userEvents = existingEvents;

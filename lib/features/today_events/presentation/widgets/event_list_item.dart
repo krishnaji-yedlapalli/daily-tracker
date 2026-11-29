@@ -46,12 +46,6 @@ class EventListItem extends StatelessWidget with DateFormats {
           fontWeight: FontWeight.w600,
           baseFontSize: 12,
         ),
-        // leading: Container(
-        //     padding: const EdgeInsets.symmetric(horizontal: 4),
-        //     child: IconTheme(
-        //         data: IconThemeData(
-        //             size: DeviceConfiguration.getResponsiveIconSize(24)),
-        //         child: const Icon(Icons.event))),
         trailing: Container(
           padding: DeviceConfiguration.getResponsivePadding(
               horizontal: 8, vertical: 4),
@@ -99,7 +93,8 @@ class EventListItem extends StatelessWidget with DateFormats {
       return null;
     }
 
-    final difference = selectedDateTime.difference(now);
+    final cutOffTime = event.cutOffTime;
+    final difference = cutOffTime != null ? cutOffTime.difference(now) : selectedDateTime.difference(now);
 
     if (difference.isNegative) {
       return isSelected ? Colors.red : Colors.red.withValues(alpha: 0.2);
