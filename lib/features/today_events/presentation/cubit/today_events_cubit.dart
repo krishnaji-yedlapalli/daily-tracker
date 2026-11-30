@@ -66,7 +66,7 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
 
       if (nowInMinutes >= cutOffInMinutes && nowInMinutes < cutOffInMinutes + 10) {
         _announcedEventIds.add(event.id!);
-        await Future.delayed(Duration(seconds: 2));
+        await Future.delayed(const Duration(seconds: 2));
         _announcementService.speak(event.warningMessage!);
       }
     }
