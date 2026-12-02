@@ -1,40 +1,42 @@
-import 'package:fpdart/fpdart.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import 'package:daily_tracker_feature/shared/models/profile_executed_task.dart';
-
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import '../../../shared/params/today_event_update_param.dart';
-import '../../../shared/utils/event_sorter_converter.dart';
-import '../../entities/event_entity.dart';
-import '../../repository/events_repository.dart';
+import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
+import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
+import 'package:daily_tracker_feature/shared/utils/event_sorter_converter.dart';
+import 'package:fpdart/fpdart.dart';
 
 class UpdateTodayEventUseCase {
-  UpdateTodayEventUseCase(this._eventRepositoryImpl, this.profileExecutedTask);
+  UpdateTodayEventUseCase(this._eventsRepository, this._profileCache);
 
-  final EventsRepository _eventRepositoryImpl;
-
-  final ProfileExecutedTask profileExecutedTask;
+  final EventsRepository _eventsRepository;
+  final ProfileCache _profileCache;
 
   Future<Either<ErrorDetails, List<EventEntity>>> call(
-      String date, EventEntity event) async {
+      String date, UpdateTodayEventParams eventParams) async {
     try {
-      final params =
-          TodayEventParam(profileExecutedTask.profileId, event, date);
-      final index =
-          profileExecutedTask.todayEvents.indexWhere((e) => e.id == event.id);
-      if (index != -1) {
-        profileExecutedTask.todayEvents[index] = event;
-      }
 
-      await _eventRepositoryImpl.updateTodayEvent(params);
+      final updatedEvent = await _eventsRepository.updateTodayEvent(eventParams);
 
-      final todayEvents = EventSortHelper()
-          .getTodaySortedEvent(profileExecutedTask.todayEvents);
-      profileExecutedTask.todayEvents = todayEvents;
+       final updatedEvents = List<EventEntity>.from(_profileCache.todayEvents);
+      final index = updatedEvents.indexWhere((e) => e.id == eventParams.id);
+      if (index != -1) updatedEvents[index] = updatedEvent;
 
-      return Right(todayEvents);
+      final sorted = EventSortHelper().getTodaySortedEvent(updatedEvents);
+      _profileCache.todayEvents = sorted;
+
+      return Right(sorted);
     } catch (e, s) {
       return Left(ExceptionHandler().handleException(e, s));
     }
   }
+}
+
+class UpdateTodayEventParams {
+  final String id;
+  final String status;
+  final int? startDateTime;
+  final int? endDateTime;
+
+  UpdateTodayEventParams({required this.id, required this.status, this.startDateTime, this.endDateTime});
 }

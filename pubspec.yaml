@@ -16,12 +16,12 @@ dependencies:
       url: https://github.com/maheshmnj/feature_discovery.git
       ref: master
   flutter_bloc:
+  flutter_tts: ^4.2.1
   fpdart:
   get_it:
   go_router:
   google_fonts:
   json_annotation:
-  just_audio:
   loader_overlay:
   one_clock:
   shared_preferences:
@@ -30,6 +30,8 @@ dependencies:
   stop_watch_timer:
   app_core:
     path: ../../packages/core
+  ui_kit:
+    path: ../../packages/ui_kit
 
 dev_dependencies:
   build_runner:

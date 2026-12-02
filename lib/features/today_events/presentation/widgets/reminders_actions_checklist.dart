@@ -73,20 +73,15 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final size = MediaQuery.of(context).size;
-    return SizedBox(
-      height: size.height - 200,
-      width: size.width - 100,
-      child: widget.todayEvents.isEmpty
-          ? emptyMessage('No Events')
-          : AnimatedList(
-              key: _listKey,
-              initialItemCount: _items.length,
-              itemBuilder: (context, index, animation) {
-                return _buildItem(context, _items[index], animation);
-              },
-            ),
-    );
+    return widget.todayEvents.isEmpty
+        ? emptyMessage('No Events')
+        : AnimatedList(
+            key: _listKey,
+            initialItemCount: _items.length,
+            itemBuilder: (context, index, animation) {
+              return _buildItem(context, _items[index], animation);
+            },
+          );
   }
 
   Widget _buildItem(

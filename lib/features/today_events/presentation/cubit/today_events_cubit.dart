@@ -1,7 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:app_core/core/routing/navigation_keys.dart';
+import 'package:app_core/core/services/cut_off_announcement_service.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
 import 'package:app_core/core/mixins/date_formats.dart';
@@ -13,33 +15,61 @@ part 'today_event_cubit_state.dart';
 
 class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   final UpdateTodayEventUseCase _updateTodayEventUseCase;
-
   final AddNewEventToTodayEventUseCase _addNewEventToTodayEventUseCase;
+  final CutOffAnnouncementService _announcementService;
+
+  Timer? _cronTimer;
+
+  /// Tracks event IDs that have already been announced in the current session
+  /// so the warning message is spoken at most once per event per session.
+  final Set<String> _announcedEventIds = {};
 
   TodayEventsCubit(
     this._updateTodayEventUseCase,
     this._addNewEventToTodayEventUseCase,
+    this._announcementService,
   ) : super(TodayEventsStateLoading());
 
-  loadTodayEvents(List<EventEntity> events) {
+  void loadTodayEvents(List<EventEntity> events) {
     final segregatedEvents = _categorizedEvents(events);
     emit(TodayEventsStateLoaded(
         events: events, categorizedEvents: segregatedEvents));
+
+    // Reset and restart the cron each time events are (re)loaded.
+    _cronTimer?.cancel();
+    _announcedEventIds.clear();
+
+    // Check immediately for already-overdue events, then poll every minute.
+    _checkCutOffs();
+    _cronTimer =
+        Timer.periodic(const Duration(minutes: 1), (_) => _checkCutOffs());
   }
 
-  void editTodayEventDetails(EventEntity event) async {
-    NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
-    final res =
-        await _updateTodayEventUseCase.call(currentDateInFormatted, event);
-    res.fold((failure) {
-      // print(failure);
-      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-    }, (events) {
-      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
-      final segregatedEvents = _categorizedEvents(events);
-      emit(TodayEventsStateLoaded(
-          events: events, categorizedEvents: segregatedEvents));
-    });
+  /// Iterates today's events and speaks the warning message for any pending
+  /// event whose cut-off time-of-day has passed and has not yet been announced.
+  void _checkCutOffs() async {
+    final now = TimeOfDay.now();
+    final currentState = state;
+    if (currentState is! TodayEventsStateLoaded) return;
+
+    for (final event in currentState.events) {
+      if (event.status != EventStatus.pending.name) continue;
+      if (event.cutOffTime == null) continue;
+      if (!(event.warningMessage?.isNotEmpty ?? false)) continue;
+      if (_announcedEventIds.contains(event.id)) continue;
+
+      final cutOff = TimeOfDay.fromDateTime(event.cutOffTime!);
+
+      // Compare hour and minute only — ignore the date.
+      final nowInMinutes = now.hour * 60 + now.minute;
+      final cutOffInMinutes = cutOff.hour * 60 + cutOff.minute;
+
+      if (nowInMinutes >= cutOffInMinutes && nowInMinutes < cutOffInMinutes + 10) {
+        _announcedEventIds.add(event.id!);
+        await Future.delayed(const Duration(seconds: 2));
+        _announcementService.speak(event.warningMessage!);
+      }
+    }
   }
 
   void addNewEvent(EventEntity event) async {
@@ -79,16 +109,12 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
       case EventActionType.inProgress:
         onInProgressEvent(eventToUpdate);
     }
-
-    // if(state is TodayEventsStateLoaded){
-    //   emit(state);
-    // }
   }
 
   void onCompleteEvent(EventEntity eventToUpdate) {
     eventToUpdate
       ..status = EventStatus.completed.name
-      ..endDateTime = DateTime.now().millisecondsSinceEpoch;
+      ..endDateTime = DateTime.now();
     updateTodayEventDetails(eventToUpdate);
   }
 
@@ -100,13 +126,18 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   void onInProgressEvent(EventEntity eventToUpdate) {
     eventToUpdate
       ..status = EventStatus.inProgress.name
-      ..startDateTime = DateTime.now().millisecondsSinceEpoch;
+      ..startDateTime = DateTime.now();
     updateTodayEventDetails(eventToUpdate);
   }
 
   Future<void> updateTodayEventDetails(EventEntity selectedEvent) async {
-    final res = await _updateTodayEventUseCase.call(
-        currentDateInFormatted, selectedEvent);
+    final params = UpdateTodayEventParams(
+        id: selectedEvent.id!,
+        status: selectedEvent.status,
+        startDateTime: selectedEvent.startDateTime?.millisecondsSinceEpoch,
+        endDateTime: selectedEvent.endDateTime?.millisecondsSinceEpoch);
+    final res =
+        await _updateTodayEventUseCase.call(currentDateInFormatted, params);
 
     res.fold((failure) {
       // print(failure);
@@ -124,5 +155,12 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
         events.where((e) => e.eventType == EventDayType.action.name).toList();
 
     return (reminders: reminders, actions: actions);
+  }
+
+  @override
+  Future<void> close() {
+    _cronTimer?.cancel();
+    _announcementService.dispose();
+    return super.close();
   }
 }

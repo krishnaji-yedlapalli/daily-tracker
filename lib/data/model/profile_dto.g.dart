@@ -9,10 +9,11 @@ part of 'profile_dto.dart';
 ProfileDto _$ProfileDtoFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    requiredKeys: const ['id', 'name'],
+    requiredKeys: const ['id', 'userId', 'name'],
   );
   return ProfileDto(
     json['id'] as String,
+    json['userId'] as String,
     json['name'] as String,
   );
 }
@@ -20,5 +21,6 @@ ProfileDto _$ProfileDtoFromJson(Map<String, dynamic> json) {
 Map<String, dynamic> _$ProfileDtoToJson(ProfileDto instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'userId': instance.userId,
       'name': instance.name,
     };

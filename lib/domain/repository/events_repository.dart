@@ -1,16 +1,18 @@
-import '../../shared/params/create_update_event_param.dart';
-import '../../shared/params/today_event_update_param.dart';
+import 'package:daily_tracker_feature/domain/usecases/today_events/update_today_event_use_case.dart';
+import 'package:daily_tracker_feature/shared/params/create_or_update_event_input.dart';
+
 import '../entities/event_entity.dart';
 
 abstract class EventsRepository {
   Future<List<EventEntity>> fetchEventsBasedOnProfile(String id);
 
-  Future<bool> updateOrCreateEvent(CreateUpdateEventParams params);
+  Future<EventEntity> updateOrCreateEvent(String id, CreateOrUpdateEventInput params);
 
-  Future<bool> updateTodayEvent(TodayEventParam params);
+  Future<EventEntity> updateTodayEvent(UpdateTodayEventParams params);
 
   Future<bool> deleteEvent(String profileId, String eventId);
 
-  Future<List<EventEntity>> updateEventList(
-      String profileId, List<EventEntity> events);
+  /// Moves [eventId] to [newRank]; server shifts other event ranks.
+  Future<bool> updateEventRank(
+      String profileId, String eventId, int newRank);
 }

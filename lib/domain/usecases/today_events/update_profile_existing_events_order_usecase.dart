@@ -1,24 +1,20 @@
-import 'package:fpdart/fpdart.dart';
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
-import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
-
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import '../../../shared/models/profile_executed_task.dart';
+import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
+import 'package:fpdart/fpdart.dart';
 
 class UpdateProfileExistingEventsOrderUseCase {
-  final EventsRepository repository;
+  UpdateProfileExistingEventsOrderUseCase(this._repository, this._profileCache);
 
-  final ProfileExecutedTask profileExecutedTask;
+  final EventsRepository _repository;
+  final ProfileCache _profileCache;
 
-  UpdateProfileExistingEventsOrderUseCase(
-      this.repository, this.profileExecutedTask);
-
-  Future<Either<List<EventEntity>, ErrorDetails>> call(
-      List<EventEntity> events) async {
+  Future<Either<bool, ErrorDetails>> call(
+      String eventId, int rank) async {
     try {
-      return Left(await repository.updateEventList(
-          profileExecutedTask.profileId, events));
+      return Left(
+          await _repository.updateEventRank(_profileCache.profileId, eventId, rank));
     } catch (e, s) {
       return Right(ExceptionHandler().handleException(e, s));
     }

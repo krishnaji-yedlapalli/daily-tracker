@@ -1,8 +1,9 @@
+import 'package:daily_tracker_feature/core/daily_tracker_wrapper_page.dart';
+import 'package:daily_tracker_feature/features/authentication/login_page.dart';
+import 'package:daily_tracker_feature/features/authentication/sign_up_form.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/routing/routing.dart';
-import 'package:daily_tracker_feature/core/daily_tracker_wrapper_page.dart';
-import 'package:daily_tracker_feature/features/authentication/login_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/dashboard/presentation/page/daily_tracker_dashboard.dart';
@@ -15,11 +16,13 @@ class DailyTrackerRouterModule {
 
   static const _parentPath = 'tracker';
   static const _loginPage = '$_parentPath/login-page';
+  static const _signUpPage = '$_parentPath/sign-up-page';
   static const _profilesPage = '$_parentPath/profiles-page';
   static const _dailyTrackerDashboardPage =
       '$_parentPath/daily-tracker-dashboard';
 
   static const logInPath = '${Routing.home}/$_loginPage';
+  static const signUpPath = '${Routing.home}/$_signUpPage';
   static const profilesPath = '${Routing.home}/$_profilesPage';
   static const dailyTrackerDashboardPath =
       '${Routing.home}/$_dailyTrackerDashboardPage';
@@ -51,6 +54,13 @@ class DailyTrackerRouterModule {
                 return profilesPath;
               }
               return null;
+            }),
+        GoRoute(
+            path: _signUpPage,
+            name: 'sign up page',
+            parentNavigatorKey: _dailyTrackerShellNavigatorKey,
+            pageBuilder: (BuildContext context, GoRouterState state) {
+              return const NoTransitionPage(child: SignUpForm());
             }),
         GoRoute(
             path: _profilesPage,

@@ -2,9 +2,9 @@ class UserAuthEntity {
   final String id;
   final String userEmail;
   final String token;
-  final int expiresIn;
+  // final int expiresIn;
 
-  UserAuthEntity(this.id, this.userEmail, this.token, this.expiresIn);
+  UserAuthEntity(this.id, this.userEmail, this.token, );
 
   // Convert an instance to JSON
   Map<String, dynamic> toJson() {
@@ -12,7 +12,7 @@ class UserAuthEntity {
       'id': id,
       'userEmail': userEmail,
       'token': token,
-      'expiresIn': expiresIn,
+      // 'expiresIn': expiresIn,
     };
   }
 
@@ -22,7 +22,7 @@ class UserAuthEntity {
       json['id'] as String,
       json['userEmail'] as String,
       json['token'] as String,
-      json['expiresIn'] as int,
+      // json['expiresIn'] as int,
     );
   }
 }

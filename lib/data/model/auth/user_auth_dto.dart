@@ -6,32 +6,21 @@ part 'user_auth_dto.g.dart';
 
 @JsonSerializable()
 class UserAuthDTO {
-  final String kind;
-  final String localId;
+  final String id;
   final String email;
-  final String displayName;
-  final String idToken;
-  final bool registered;
-  final String refreshToken;
-  final String expiresIn;
-
+  final String password;
+ 
   UserAuthDTO({
-    required this.kind,
-    required this.localId,
+    required this.id,
     required this.email,
-    required this.displayName,
-    required this.idToken,
-    required this.registered,
-    required this.refreshToken,
-    required this.expiresIn,
+    required this.password,
   });
 
   UserAuthEntity toEntity() {
     return UserAuthEntity(
-      localId,
+      id,
       email,
-      idToken,
-      int.tryParse(expiresIn) ?? 0,
+      password,
     );
   }
 

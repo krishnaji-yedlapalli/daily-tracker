@@ -1,6 +1,7 @@
 import 'package:app_core/core/mixins/date_formats.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/event_entity.dart';
 
 class EventSortHelper with HelperMethods, DateFormats {
@@ -15,8 +16,7 @@ class EventSortHelper with HelperMethods, DateFormats {
           final EventDayType eventType = HelperMethods.enumFromString(
                   EventDayType.values, event.eventType) ??
               EventDayType.everyday;
-          final selectedDateTime =
-              DateTime.fromMillisecondsSinceEpoch(event.selectedDateTime);
+          final selectedDateTime = event.selectedDateTime;
 
           switch (eventType) {
             case EventDayType.everyday:
@@ -46,7 +46,9 @@ class EventSortHelper with HelperMethods, DateFormats {
           }
         }
       }
-    } catch (e) {/* TODO: Handle exception */}
+    } catch (e) {
+      debugPrint(e.toString());
+    }
 
     todayEvents.sort((a, b) {
       final aRank = a.rank ?? 999999;
@@ -66,8 +68,8 @@ class EventSortHelper with HelperMethods, DateFormats {
 
       // If both are 'completed', sort by endDateTime in ascending order.
       if (a.status == EventStatus.completed.name) {
-        final aDate = a.endDateTime ?? 0;
-        final bDate = b.endDateTime ?? 0;
+        final aDate = a.endDateTime?.millisecondsSinceEpoch ?? 0;
+        final bDate = b.endDateTime?.millisecondsSinceEpoch ?? 0;
         return aDate.compareTo(bDate);
       }
 

@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/core/common/logger/debug_log.dart';
-import 'package:app_core/core/device/config/device_configurations.dart';
-import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
+import 'package:app_core/core/common/sound_effects_player.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/helper_widgets_mixin.dart';
-import 'package:daily_tracker_feature/features/today_events/presentation/widgets/reminders_actions_checklist.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/selected_event.dart';
+import 'package:daily_tracker_feature/features/today_events/presentation/widgets/today_events_layout.dart';
+import 'package:daily_tracker_feature/features/today_events/presentation/widgets/today_events_list_pane.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
 
 import '../../../profile_events/presentation/widgets/create_tracker_event.dart';
@@ -31,6 +33,7 @@ class _TodayEventsViewState extends State<TodayEventsView>
   late Animation<double> _opacityAnimation;
   late Animation<double> _sizeAnimation;
   int selectedIndex = 0;
+  bool showDetailOnMobile = false;
   late TabController _tabController;
   final ValueNotifier<int> _tabChangeNotifier = ValueNotifier<int>(0);
 
@@ -45,6 +48,7 @@ class _TodayEventsViewState extends State<TodayEventsView>
       if (!_tabController.indexIsChanging) {
         setState(() {
           selectedIndex = 0;
+          showDetailOnMobile = false;
         });
         _tabChangeNotifier.value = _tabController.index;
       }
@@ -75,7 +79,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
 
     if (widget.todayEvents != oldWidget.todayEvents) {
       _updateEvents();
-      // Reset and forward animation if you want to animate changes
       _animationController.reset();
       _animationController.forward();
     }
@@ -85,7 +88,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
     _reminders = widget.todayEvents.reminders;
     _actions = widget.todayEvents.actions;
 
-    // Ensure selectedIndex is not out of bounds
     if (_tabController.index == 0 && selectedIndex >= _reminders.length) {
       selectedIndex = _reminders.isNotEmpty ? _reminders.length - 1 : 0;
     } else if (_tabController.index == 1 && selectedIndex >= _actions.length) {
@@ -101,90 +103,49 @@ class _TodayEventsViewState extends State<TodayEventsView>
     super.dispose();
   }
 
+  bool get _hasAnyEvents =>
+      widget.todayEvents.reminders.isNotEmpty ||
+      widget.todayEvents.actions.isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
-    return AdaptiveLayoutBuilder(
-      builder: (context, deviceType) => Row(
-        children: [
-          Expanded(
-            flex: 5,
-            child: Column(
-              children: [
-                Padding(
-                  padding: DeviceConfiguration.getResponsivePadding(base: 8.0),
-                  child: const ResponsiveTitle(
-                    'Today Events',
-                    fontWeight: FontWeight.bold,
-                    baseFontSize: 14,
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      TabBar(
-                        controller: _tabController,
-                        dividerColor: Colors.orange,
-                        indicatorColor: Colors.orange,
-                        labelColor: Colors.orange,
-                        unselectedLabelColor: Colors.white,
-                        tabs: const [
-                          Tab(text: 'Reminders'),
-                          Tab(text: 'Action Checklist'),
-                        ],
-                      ),
-                      Expanded(
-                        child: TabBarView(
-                          controller: _tabController,
-                          children: [
-                            ActionsChecklistView(
-                                key: const Key('reminders'),
-                                _reminders,
-                                onSelectionOfEvent),
-                            ActionsChecklistView(
-                                key: const Key('actions'),
-                                _actions,
-                                onSelectionOfEvent),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (widget.todayEvents.reminders.isNotEmpty ||
-              widget.todayEvents.actions.isNotEmpty)
-            Expanded(
-              flex: 7,
-              child: ValueListenableBuilder<int>(
-                valueListenable: _tabChangeNotifier,
-                builder: (context, tabIndex, child) {
-                  final bool hasEvents = isNotEmpty(tabIndex);
-                  return FadeTransition(
-                    opacity: _opacityAnimation,
-                    child: SizeTransition(
-                      sizeFactor: _sizeAnimation,
-                      axisAlignment: 0.0,
-                      child: hasEvents
-                          ? SelectedEventView(
-                              key: UniqueKey(),
-                              tabIndex == 0
-                                  ? _reminders[selectedIndex]
-                                  : _actions[selectedIndex],
-                              onDeleteOrEditOrComplete)
-                          : const NoEventsToDisplay(),
-                    ),
-                  );
-                },
-              ),
-            )
-        ],
+    final listPane = TodayEventsListPane(
+      tabController: _tabController,
+      reminders: _reminders,
+      actions: _actions,
+      onSelectionOfEvent: onSelectionOfEvent,
+    );
+
+    return TodayEventsLayout(
+      listPane: listPane,
+      detailPane: ValueListenableBuilder<int>(
+        valueListenable: _tabChangeNotifier,
+        builder: (context, tabIndex, child) => _buildDetailPane(tabIndex),
       ),
+      hasAnyEvents: _hasAnyEvents,
+      showDetailOnMobile: showDetailOnMobile,
+      onMobileBack: onMobileBack,
+      opacityAnimation: _opacityAnimation,
+      sizeAnimation: _sizeAnimation,
     );
   }
 
-  bool isNotEmpty(int index) {
+  Widget _buildDetailPane(int tabIndex) {
+    if (!_isSelectionValid(tabIndex)) {
+      return const NoEventsToDisplay();
+    }
+
+    final event =
+        tabIndex == 0 ? _reminders[selectedIndex] : _actions[selectedIndex];
+
+    return SelectedEventView(
+      key: ValueKey(event.id ?? '${tabIndex}_$selectedIndex'),
+      event,
+      onDeleteOrEditOrComplete,
+    );
+  }
+
+  bool _isSelectionValid(int index) {
     return index == 0
         ? _reminders.isNotEmpty && selectedIndex < _reminders.length
         : _actions.isNotEmpty && selectedIndex < _actions.length;
@@ -195,6 +156,20 @@ class _TodayEventsViewState extends State<TodayEventsView>
     if (selectedIndex >= events.length) return;
 
     final eventToUpdate = events[selectedIndex];
+
+    if (actionType == EventActionType.inProgress) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/start.mp3'),
+      );
+    }else if (actionType == EventActionType.completed) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/complete_sound.mp3'),
+      );
+    } else if (actionType == EventActionType.skip) {
+      unawaited(
+        SoundEffectsPlayer.play('asset/sound_effects/skip_sound.mp3'),
+      );
+    }
 
     if (actionType == EventActionType.edit) {
       adaptiveDialog(
@@ -211,6 +186,15 @@ class _TodayEventsViewState extends State<TodayEventsView>
   void onSelectionOfEvent(int index) {
     setState(() {
       selectedIndex = index;
+      showDetailOnMobile = true;
+    });
+    _animationController.reset();
+    _animationController.forward();
+  }
+
+  void onMobileBack() {
+    setState(() {
+      showDetailOnMobile = false;
     });
   }
 }

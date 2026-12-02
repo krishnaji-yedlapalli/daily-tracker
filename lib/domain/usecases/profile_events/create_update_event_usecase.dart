@@ -1,20 +1,19 @@
+import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
 import 'package:fpdart/fpdart.dart';
 
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import 'package:app_core/core/mixins/helper_methods.dart';
-import '../../../shared/models/profile_executed_task.dart';
-import '../../../shared/params/create_update_event_param.dart';
+import '../../../shared/params/create_or_update_event_input.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 import '../../entities/event_entity.dart';
 import '../../repository/events_repository.dart';
 
 class CreateUpdateEventUseCase {
-  CreateUpdateEventUseCase(this._eventsRepository, this.profileExecutedTask);
+  CreateUpdateEventUseCase(this._eventsRepository, this._profileCache);
 
   final EventsRepository _eventsRepository;
 
-  final ProfileExecutedTask profileExecutedTask;
+  final ProfileCache _profileCache;
 
   Future<
       Either<
@@ -23,20 +22,17 @@ class CreateUpdateEventUseCase {
             List<EventEntity> userEvents,
             List<EventEntity> todayEvents,
             EventEntity updatedEvent
-          })>> call(EventEntity event) async {
+          })>> call(CreateOrUpdateEventInput input) async {
     try {
-      if (event.id == null) {
-        event = createEvent(event);
-      } else {
-        event = updateEvent(event);
-      }
+      final eventEntity = await _eventsRepository.updateOrCreateEvent(
+          _profileCache.profileId, input);
 
-      await _eventsRepository.updateOrCreateEvent(
-          CreateUpdateEventParams(profileExecutedTask.profileId, event));
+      final event = _createOrUpdateEvent(eventEntity);
+
       return Right((
-        userEvents: profileExecutedTask.userEvents,
-        todayEvents: EventSortHelper()
-            .getTodaySortedEvent(profileExecutedTask.todayEvents),
+        userEvents: _profileCache.userEvents,
+        todayEvents:
+            EventSortHelper().getTodaySortedEvent(_profileCache.todayEvents),
         updatedEvent: event
       ));
     } catch (e, s) {
@@ -44,21 +40,17 @@ class CreateUpdateEventUseCase {
     }
   }
 
-  EventEntity createEvent(EventEntity event) {
-    event = event.copyWith(id: HelperMethods.uuid);
-    profileExecutedTask.userEvents.add(event);
-    profileExecutedTask.todayEvents.add(event);
-    profileExecutedTask.userEvents = List.from(profileExecutedTask.userEvents);
-    return event;
-  }
+  EventEntity _createOrUpdateEvent(EventEntity event) {
+    final index = _profileCache.userEvents
+        .indexWhere((e) => e.id == event.id);
 
-  EventEntity updateEvent(EventEntity event) {
-    final index = profileExecutedTask.userEvents
-        .indexWhere((existingEvent) => existingEvent.id == event.id);
-    if (index != -1) {
-      profileExecutedTask.userEvents[index] = event;
+    if (index == -1) {
+      _profileCache.userEvents.add(event);
+      _profileCache.todayEvents.add(event);
+      _profileCache.userEvents = List.from(_profileCache.userEvents);
+    }else{
+      _profileCache.userEvents[index] = event;
     }
-
     return event;
   }
 }
