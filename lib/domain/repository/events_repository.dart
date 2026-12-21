@@ -12,6 +12,7 @@ abstract class EventsRepository {
 
   Future<bool> deleteEvent(String profileId, String eventId);
 
-  Future<List<EventEntity>> updateEventList(
-      String profileId, List<EventEntity> events);
+  /// Moves [eventId] to [newRank]; server shifts other event ranks.
+  Future<bool> updateEventRank(
+      String profileId, String eventId, int newRank);
 }
