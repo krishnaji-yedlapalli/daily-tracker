@@ -1,5 +1,6 @@
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
+import 'package:app_core/core/services/cut_off_announcement_service.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_client.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
@@ -156,7 +157,8 @@ class DailyTrackerInjectionModule {
       ..registerFactoryParam<TodayEventsCubit, CheckInStatusCubit, void>(
           (checkInStatusCubit, _) => TodayEventsCubit(
               injector<UpdateTodayEventUseCase>(),
-              injector<AddNewEventToTodayEventUseCase>()))
+              injector<AddNewEventToTodayEventUseCase>(),
+              CutOffAnnouncementService()))
       ..registerFactory<InitializationCubit>(
           () => InitializationCubit(injector(), injector<ProfileCache>()));
   }

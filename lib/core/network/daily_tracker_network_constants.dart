@@ -2,10 +2,16 @@ abstract class DailyTrackerNetworkConstants {
   /// Named GetIt registration for the daily tracker [NetworkClient].
   static const String clientName = 'daily_tracker';
 
+  /// SharedPreferences key for persisting the overridden base URL.
+  static const String baseUrlPrefKey = 'daily_tracker_base_url';
+
+  /// Default base URL for the daily tracker API.
+  static const String defaultBaseUrl = 'http://192.168.1.27:5050/api/';
+
   /// Base URL for the daily tracker API.
-  /// Override this per environment as needed.
-  static const String baseUrl = 'http://localhost:5168/api/';
-  static const String baseUrl = 'https://daily-tracker-hfe6cdfcc4e5g4hw.westus3-01.azurewebsites.net/api/';
+  /// Can be overridden at runtime (e.g. from the login page dev tool).
+  static String baseUrl = 'http://localhost:5168/api/';
+  // static String baseUrl = 'https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/';
 
 
   // Endpoints

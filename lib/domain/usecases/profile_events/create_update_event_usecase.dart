@@ -3,7 +3,6 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import 'package:app_core/core/mixins/helper_methods.dart';
 import '../../../shared/params/create_or_update_event_input.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 import '../../entities/event_entity.dart';

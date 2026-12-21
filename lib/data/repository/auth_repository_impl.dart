@@ -6,7 +6,6 @@ import 'package:daily_tracker_feature/shared/params/create_user_params.dart';
 import 'package:daily_tracker_feature/shared/params/user_credentails.dart';
 
 import '../../domain/repository/auth_repository.dart';
-import '../model/auth/create_user_response_dto.dart';
 import '../model/auth/user_auth_dto.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
