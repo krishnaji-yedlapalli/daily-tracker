@@ -6,11 +6,11 @@ abstract class DailyTrackerNetworkConstants {
   static const String baseUrlPrefKey = 'daily_tracker_base_url';
 
   /// Default base URL for the daily tracker API.
-  static const String defaultBaseUrl = 'http://192.168.1.27:5050/api/';
+  static const String defaultBaseUrl = 'https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/';
 
   /// Base URL for the daily tracker API.
   /// Can be overridden at runtime (e.g. from the login page dev tool).
-  static String baseUrl = 'http://localhost:5168/api/';
+  static String baseUrl = 'https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/';
   // static String baseUrl = 'https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/';
 
 

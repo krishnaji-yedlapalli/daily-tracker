@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 
@@ -21,8 +24,11 @@ class ProfilesCubit extends Cubit<ProfilesState> {
 
   Future<void> loadExistingProfiles() async {
     emit(ProfilesStateLoading());
-    final profiles = await _useCase.call();
-    emit(ProfilesStateLoaded(profiles));
+    final result = await _useCase.call();
+    result.fold(
+      (failure) => emit(ProfilesStateFailed(failure)),
+      (profiles) => emit(ProfilesStateLoaded(profiles)),
+    );
   }
 
   void onSelectionOfProfile(String? id) {
@@ -39,9 +45,12 @@ class ProfilesCubit extends Cubit<ProfilesState> {
 
   Future<void> createOrEditProfile(ProfileParams params) async {
     final res = await _createOrEditProfileUseCase.call(params);
-    res.fold((profiles) {
+    res.fold((failure) {
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context != null) ErrorPresenter.presentToast(failure, context);
+    }, (profiles) {
       emit(ProfilesStateLoaded(profiles));
-    }, (error) {});
+    });
   }
 
   Future<void> confirmProfileSelection() async {

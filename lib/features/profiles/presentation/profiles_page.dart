@@ -1,3 +1,4 @@
+import 'package:ui_kit/exception.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -55,6 +56,9 @@ class _ProfilesViewState extends State<ProfilesView>
             return _LoadedView(
                 profiles: profilesState.profiles,
                 selectedProfile: profilesState.selectedProfile);
+          } else if (profilesState is ProfilesStateFailed) {
+            return ExceptionView(profilesState.failure,
+              onRetry: () => context.read<ProfilesCubit>().loadExistingProfiles());
           } else {
             return circularLoader();
           }

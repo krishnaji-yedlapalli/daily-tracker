@@ -1,3 +1,4 @@
+import 'package:ui_kit/exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -31,6 +32,11 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
           builder: (context, ProfileEventsState trackState) {
         if (trackState is ExistingEventsStateLoading) {
           return circularLoader();
+        }
+        if (trackState is ExistingEventsStateFailed) {
+          return ExceptionView(trackState.failure,
+            onRetry: () => context.read<ProfileEventsCubit>()
+              .loadEventsBasedOnTheProfile());
         }
         if (trackState is ExistingEventsStateLoaded) {
           return _buildEvents(context, trackState.events);

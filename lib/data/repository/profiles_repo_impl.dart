@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:fpdart/fpdart.dart';
+import 'map_tracker_result.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
@@ -13,13 +16,12 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
   final SessionRepository _sessionRepository;
 
   @override
-  Future<List<ProfileEntity>> fetchExistingProfiles() async {
+  Future<Either<AppFailure, List<ProfileEntity>>> fetchExistingProfiles() async {
     final result = await _networkClient.makeRequest<List<dynamic>>(
       url: '${DailyTrackerNetworkConstants.profiles}/${_sessionRepository.accountId}',
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) {
         return (response.data)
             .map<ProfileEntity>(
@@ -30,7 +32,7 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
   }
 
   @override
-  Future<ProfileEntity> createOrEditProfile(ProfileEntity profile) async {
+  Future<Either<AppFailure, ProfileEntity>> createOrEditProfile(ProfileEntity profile) async {
     final json = profile.toJson();
     json.remove('id');
 
@@ -41,8 +43,7 @@ class ProfilesRepositoryImpl implements ProfilesRepository {
       decoder: (json) => ProfileDto.fromJson(json).toProfileEntity(),
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) => response.data,
     );
   }

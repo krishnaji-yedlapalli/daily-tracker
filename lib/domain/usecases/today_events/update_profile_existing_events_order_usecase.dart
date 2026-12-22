@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
 import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
 import 'package:fpdart/fpdart.dart';
@@ -10,13 +10,12 @@ class UpdateProfileExistingEventsOrderUseCase {
   final EventsRepository _repository;
   final ProfileCache _profileCache;
 
-  Future<Either<bool, ErrorDetails>> call(
+  Future<Either<AppFailure, bool>> call(
       String eventId, int rank) async {
     try {
-      return Left(
-          await _repository.updateEventRank(_profileCache.profileId, eventId, rank));
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
+      return await _repository.updateEventRank(_profileCache.profileId, eventId, rank);
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

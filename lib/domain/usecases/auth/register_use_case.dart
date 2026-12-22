@@ -1,6 +1,6 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
-import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
+import 'package:daily_tracker_feature/domain/usecases/require_tracker_result.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../shared/params/create_user_params.dart';
@@ -8,18 +8,17 @@ import '../../repository/auth_repository.dart';
 
 class RegisterUseCase {
   final AuthRepository _authRepository;
-  final SessionRepository _sessionRepository;
 
-  RegisterUseCase(this._authRepository, this._sessionRepository);
+  RegisterUseCase(this._authRepository);
 
-  Future<Either<bool, ErrorDetails>> call(CreateUserParams params) async {
+  Future<Either<AppFailure, bool>> call(CreateUserParams params) async {
     try {
       // final res = 
-      await _authRepository.registerUser(params);
+      (await _authRepository.registerUser(params)).requireValue();
       // await _sessionRepository.storeLoginDetails(res);
-      return const Left(true);
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
+      return const Right(true);
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:fpdart/fpdart.dart';
+import 'map_tracker_result.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
@@ -14,7 +17,7 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._networkClient);
 
   @override
-  Future<UserAuthEntity> validateTheUserLoginCredentials(
+  Future<Either<AppFailure, UserAuthEntity>> validateTheUserLoginCredentials(
       UserCredentialsParams params) async {
     final result = await _networkClient.makeRequest<UserAuthEntity>(
       url: DailyTrackerNetworkConstants.login,
@@ -27,14 +30,13 @@ class AuthRepositoryImpl implements AuthRepository {
       extras: const {'skipAuth': true},
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) => response.data,
     );
   }
 
   @override
-  Future<UserAuthEntity> registerUser(CreateUserParams params) async {
+  Future<Either<AppFailure, UserAuthEntity>> registerUser(CreateUserParams params) async {
     final result = await _networkClient.makeRequest<UserAuthEntity>(
       url: DailyTrackerNetworkConstants.register,
       method: RequestType.post,
@@ -47,8 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
       extras: const {'skipAuth': true},
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) => response.data,
     );
   }
