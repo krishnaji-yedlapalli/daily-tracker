@@ -1,3 +1,5 @@
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,16 +30,16 @@ class SignUpCubit extends Cubit<SignUpState> {
     final result = await _registerUseCase.call(params);
 
     return result.fold(
+      (failure) {
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
+        emit(SignUpFailure(failure.messageKey));
+        return false;
+      },
       (success) {
         emit(const SignUpSuccess());
-                Notifiers.toastNotifier('Successfully created!!!');
-        return true;
-      },
-      (error) {
-        final message = error.message ?? 'Registration failed';
-        emit(SignUpFailure(message));
-        Notifiers.toastNotifier(message);
-        return false;
+        Notifiers.toastNotifier('Successfully created!!!');
+        return success;
       },
     );
   }

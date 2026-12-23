@@ -1,5 +1,6 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/domain/usecases/require_tracker_result.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:daily_tracker_feature/domain/entities/profile_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/profiles_cache.dart';
@@ -16,15 +17,15 @@ class CreateOrEditProfileUseCase {
   CreateOrEditProfileUseCase(
       this._profilesRepository, this._profilesCache, this._sessionRepository);
 
-  Future<Either<List<ProfileEntity>, ErrorDetails>> call(
+  Future<Either<AppFailure, List<ProfileEntity>>> call(
       ProfileParams params) async {
     try {
       final profiles = await (params.id != null
           ? _editProfile(params)
           : _createProfile(params));
-      return Left(profiles);
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
+      return Right(profiles);
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 
@@ -32,7 +33,7 @@ class CreateOrEditProfileUseCase {
     final userId = _sessionRepository.accountId;
     if (userId == null) return [];
     var profile = ProfileEntity(null, userId, params.name);
-    profile = await _profilesRepository.createOrEditProfile(profile);
+    profile = (await _profilesRepository.createOrEditProfile(profile)).requireValue();
     _profilesCache.addProfile(profile);
     return _profilesCache.profiles;
   }
@@ -42,7 +43,7 @@ class CreateOrEditProfileUseCase {
     if (userId == null) return [];
     var profile =
         ProfileEntity(params.id ?? HelperMethods.uuid, userId, params.name);
-    profile = await _profilesRepository.createOrEditProfile(profile);
+    profile = (await _profilesRepository.createOrEditProfile(profile)).requireValue();
     _profilesCache.updateProfile(profile);
     return _profilesCache.profiles;
   }

@@ -1,3 +1,5 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -32,10 +34,7 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
     final res = await eventsUseCase.call(onlyTodayEvents: false);
 
     res.fold(
-      (failure) {
-        // Handle the left (error) case here
-        // emit(CheckInStatusFailed(failure.message));
-      },
+      (failure) => emit(ExistingEventsStateFailed(failure)),
       (events) {
         emit(ExistingEventsStateLoaded(List.unmodifiable(events)));
       },
@@ -71,30 +70,25 @@ class ProfileEventsCubit extends Cubit<ProfileEventsState> with DateFormats {
     emit(ExistingEventsStateLoaded(List.unmodifiable(reorderedEvents)));
 
     final eventToUpdate = reorderedEvents.firstWhere((e) => e.id == event.id);
-    final res = await _updateEventsOrderUseCase.call(eventToUpdate.id!, eventToUpdate.rank!);
-    // res.fold(
-    //   (updatedEvents) {
-    //     updatedEvents.sort((a, b) {
-    //       final aRank = a.rank ?? 999999;
-    //       final bRank = b.rank ?? 999999;
-    //       return aRank.compareTo(bRank);
-    //     });
-    //     emit(ExistingEventsStateLoaded(List.unmodifiable(updatedEvents)));
-    //   },
-    //   (failure) {
-    //     emit(ExistingEventsStateLoaded(currentState.events));
-    //   },
-    // );
+    final result = await _updateEventsOrderUseCase.call(
+        eventToUpdate.id!, eventToUpdate.rank!);
+    result.match((failure) {
+      emit(ExistingEventsStateLoaded(currentState.events));
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context != null) ErrorPresenter.presentToast(failure, context);
+    }, (_) {});
   }
 
   Future<void> deleteEvent(EventEntity selectedEvent) async {
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
     final res = await _deleteEventUseCase.call(selectedEvent.id!);
-    res.fold((events) {
+    res.fold((failure) {
+      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context != null) ErrorPresenter.presentToast(failure, context);
+    }, (events) {
       NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
       emit(ExistingEventsStateLoaded(List.unmodifiable(events)));
-    }, (error) {
-      NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
     });
   }
 }

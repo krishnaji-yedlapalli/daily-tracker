@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:fpdart/fpdart.dart';
+import 'map_tracker_result.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
@@ -16,13 +19,12 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
   CheckInStatusRepositoryImpl(this._networkClient, this._sessionRepository);
 
   @override
-  Future<CheckInStatusEntity> isCheckedIn(UserCheckInParams params) async {
+  Future<Either<AppFailure, CheckInStatusEntity>> isCheckedIn(UserCheckInParams params) async {
     final result = await _networkClient.makeRequest<Map>(
       url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${_sessionRepository.accountId}/${params.profileId}',
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) {
         final data = response.data;
         if (!data['hasCheckedIn']) {
@@ -39,15 +41,14 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
   }
 
   @override
-  Future<List<EventEntity>> submitUserCheckIn(UserCheckInParams params) async {
+  Future<Either<AppFailure, List<EventEntity>>> submitUserCheckIn(UserCheckInParams params) async {
     
     final result = await _networkClient.makeRequest<dynamic>(
       url: '${DailyTrackerNetworkConstants.dailyCheckIns}/${_sessionRepository.accountId}/${_sessionRepository.profileId}',
       method: RequestType.post,
     );
 
-    return result.fold(
-      (failure) => throw Exception(failure.message),
+    return mapTrackerResult(result,
       (response) =>  response.data.map<EventEntity>(
                 (e) => DailyTrackerEventModel.fromJson(
                     e as Map<String, dynamic>).toEntity())

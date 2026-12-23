@@ -1,5 +1,6 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/domain/usecases/require_tracker_result.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:daily_tracker_feature/domain/entities/check_in_status_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/check_in_status_repo.dart';
 import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
@@ -13,11 +14,11 @@ class CheckInStatusUseCase {
   final CheckInStatusRepository _checkInStatusRepository;
   final ProfileCache _profileCache;
 
-  Future<Either<ErrorDetails, CheckInStatusEntity>> call() async {
+  Future<Either<AppFailure, CheckInStatusEntity>> call() async {
     try {
       final params = UserCheckInParams(_profileCache.profileId);
       final checkInDetails =
-          await _checkInStatusRepository.isCheckedIn(params);
+          (await _checkInStatusRepository.isCheckedIn(params)).requireValue();
 
       final events =
           EventSortHelper().getTodaySortedEvent(checkInDetails.events);
@@ -25,8 +26,8 @@ class CheckInStatusUseCase {
 
       return Right(
           CheckInStatusEntity(status: checkInDetails.status, events: events));
-    } catch (e, s) {
-      return Left(ExceptionHandler().handleException(e, s));
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

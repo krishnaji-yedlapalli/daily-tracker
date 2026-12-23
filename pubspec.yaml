@@ -33,6 +33,10 @@ dependencies:
   ui_kit:
     path: ../../packages/ui_kit
 
+  dio: any
+  flutter_secure_storage: any
+  http_certificate_pinning: any
+  sample_latest: any
 dev_dependencies:
   build_runner:
   json_serializable:

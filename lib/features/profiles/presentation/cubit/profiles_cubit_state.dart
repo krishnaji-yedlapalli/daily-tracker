@@ -20,7 +20,8 @@ class ProfilesStateLoaded extends ProfilesState {
 }
 
 class ProfilesStateFailed extends ProfilesState {
-  const ProfilesStateFailed();
+  final AppFailure failure;
+  const ProfilesStateFailed(this.failure);
 }
 
 class ProfileSelectionConfirmed extends ProfilesState {}

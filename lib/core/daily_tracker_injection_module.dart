@@ -2,8 +2,9 @@ import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:app_core/core/services/cut_off_announcement_service.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
-import 'package:daily_tracker_feature/core/network/daily_tracker_network_client.dart';
-import 'package:daily_tracker_feature/core/network/daily_tracker_network_constants.dart';
+import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
+import 'package:sample_latest/core/routing/routing.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_module.dart';
 import 'package:daily_tracker_feature/data/cache/profile_cache_impl.dart';
 import 'package:daily_tracker_feature/data/cache/profiles_cache_impl.dart';
 import 'package:daily_tracker_feature/data/repository/auth_repository_impl.dart';
@@ -88,23 +89,24 @@ class DailyTrackerInjectionModule {
 
   void _registerApiDependencies() {
     if (!injector.isRegistered<NetworkClient>(
-        instanceName: DailyTrackerNetworkConstants.clientName)) {
-      final parent = injector<NetworkClient>(
-        instanceName: NetworkClientName.azure,
-      );
+        instanceName: NetworkClientName.dailyTracker)) {
       injector.registerLazySingleton<NetworkClient>(
-        () => DailyTrackerNetworkClient.create(
-          parent: parent,
+        () => DailyTrackerNetworkModule.build(
           sessionRepository: injector<SessionRepository>(),
+          onSessionExpired: () {
+            injector<ProfileCache>().reset();
+            injector<ProfilesCache>().setProfiles([]);
+            Routing.router.go(DailyTrackerRouterModule.logInPath);
+          },
         ),
-        instanceName: DailyTrackerNetworkConstants.clientName,
+        instanceName: NetworkClientName.dailyTracker,
       );
     }
   }
 
   void _registerRepositories() {
     final client = injector<NetworkClient>(
-        instanceName: DailyTrackerNetworkConstants.clientName);
+        instanceName: NetworkClientName.dailyTracker);
 
     if (!injector.isRegistered<AuthRepository>()) {
       injector.registerFactory<AuthRepository>(
@@ -131,7 +133,7 @@ class DailyTrackerInjectionModule {
     }
     if (!injector.isRegistered<RegisterUseCase>()) {
       injector.registerFactory<RegisterUseCase>(
-          () => RegisterUseCase(injector(), injector()));
+          () => RegisterUseCase(injector()));
     }
     if (!injector.isRegistered<ProfilesUseCase>()) {
       injector.registerFactory<ProfilesUseCase>(
@@ -175,7 +177,7 @@ class DailyTrackerInjectionModule {
     }
     if (!injector.isRegistered<AddNewEventToTodayEventUseCase>()) {
       injector.registerFactory<AddNewEventToTodayEventUseCase>(
-          () => AddNewEventToTodayEventUseCase(injector(), injector<ProfileCache>()));
+          () => AddNewEventToTodayEventUseCase(injector<ProfileCache>()));
     }
   }
 
@@ -250,9 +252,9 @@ class DailyTrackerInjectionModule {
 
     // Network client
     if (injector.isRegistered<NetworkClient>(
-        instanceName: DailyTrackerNetworkConstants.clientName)) {
+        instanceName: NetworkClientName.dailyTracker)) {
       injector.unregister<NetworkClient>(
-          instanceName: DailyTrackerNetworkConstants.clientName);
+          instanceName: NetworkClientName.dailyTracker);
     }
 
     // Singletons

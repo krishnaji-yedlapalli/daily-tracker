@@ -1,5 +1,6 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:daily_tracker_feature/domain/usecases/require_tracker_result.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 import 'package:daily_tracker_feature/domain/repository/events_repository.dart';
 import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
@@ -12,11 +13,11 @@ class ProfileExistingEventsUseCase {
   final EventsRepository _repository;
   final ProfileCache _profileCache;
 
-  Future<Either<ErrorDetails, List<EventEntity>>> call(
+  Future<Either<AppFailure, List<EventEntity>>> call(
       {bool onlyTodayEvents = true}) async {
     try {
       final events =
-          await _repository.fetchEventsBasedOnProfile(_profileCache.profileId);
+          (await _repository.fetchEventsBasedOnProfile(_profileCache.profileId)).requireValue();
 
       var existingEvents = events;
       if (onlyTodayEvents) {
@@ -31,8 +32,8 @@ class ProfileExistingEventsUseCase {
 
       _profileCache.userEvents = existingEvents;
       return Right(existingEvents);
-    } catch (e, s) {
-      return Left(ExceptionHandler().handleException(e, s));
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

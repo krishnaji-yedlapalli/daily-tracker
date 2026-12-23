@@ -1,10 +1,11 @@
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:app_core/core/mixins/notifiers.dart';
 import '../../../../domain/usecases/auth/auth_use_case.dart';
 
 part 'auth_state.dart';
@@ -22,14 +23,14 @@ class AuthCubit extends Cubit<AuthState> {
     final completer = Completer();
 
     final res = await _authUseCase.call(email, pwd);
-    res.fold((loginStatus) async {
-      if (loginStatus) {
-        await asyncPrefs.setString(userEmailKey, email);
-      }
+    res.fold((failure) {
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context != null) ErrorPresenter.presentToast(failure, context);
+      completer.complete();
+    }, (loginStatus) async {
+      if (loginStatus) await asyncPrefs.setString(userEmailKey, email);
       status = loginStatus;
       completer.complete();
-    }, (error) {
-      Notifiers.toastNotifier('Invalid Credentials');
     });
     await completer.future;
     return status;

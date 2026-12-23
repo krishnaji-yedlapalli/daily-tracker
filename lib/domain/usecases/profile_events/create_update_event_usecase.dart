@@ -1,8 +1,9 @@
+import 'package:daily_tracker_feature/domain/usecases/require_tracker_result.dart';
 import 'package:daily_tracker_feature/domain/repository/profile_cache.dart';
 import 'package:fpdart/fpdart.dart';
 
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import '../../../shared/params/create_or_update_event_input.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 import '../../entities/event_entity.dart';
@@ -17,15 +18,15 @@ class CreateUpdateEventUseCase {
 
   Future<
       Either<
-          ErrorDetails,
+          AppFailure,
           ({
             List<EventEntity> userEvents,
             List<EventEntity> todayEvents,
             EventEntity updatedEvent
           })>> call(CreateOrUpdateEventInput input) async {
     try {
-      final eventEntity = await _eventsRepository.updateOrCreateEvent(
-          _profileCache.profileId, input);
+      final eventEntity = (await _eventsRepository.updateOrCreateEvent(
+          _profileCache.profileId, input)).requireValue();
 
       final event = _createOrUpdateEvent(eventEntity);
 
@@ -35,8 +36,8 @@ class CreateUpdateEventUseCase {
             EventSortHelper().getTodaySortedEvent(_profileCache.todayEvents),
         updatedEvent: event
       ));
-    } catch (e, s) {
-      return Left(ExceptionHandler().handleException(e, s));
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 

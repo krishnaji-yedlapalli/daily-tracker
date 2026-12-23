@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sample_latest/core/routing/routing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:daily_tracker_feature/data/repository/session_repository_impl.dart';
 
 import '../features/dashboard/presentation/page/daily_tracker_dashboard.dart';
 import '../features/profiles/presentation/profiles_page.dart';
@@ -46,9 +47,9 @@ class DailyTrackerRouterModule {
             },
             redirect: (context, state) async {
               final storage = SharedPreferencesAsync();
-              if (await storage.containsKey('loginDetails') &&
+              if (await SessionRepositoryImpl(storage).loadSession() &&
                   (state.path?.contains(_loginPage) ?? false)) {
-                if (await storage.containsKey('selected_profile_id')) {
+                if (await storage.containsKey('daily_tracker.selected_profile_id')) {
                   return dailyTrackerDashboardPath;
                 }
                 return profilesPath;

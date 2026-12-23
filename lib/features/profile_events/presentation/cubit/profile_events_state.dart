@@ -19,3 +19,10 @@ class ExistingEventsStateLoaded extends ProfileEventsState {
   // TODO: implement props
   List<Object?> get props => [events];
 }
+
+class ExistingEventsStateFailed extends ProfileEventsState {
+  final AppFailure failure;
+  const ExistingEventsStateFailed(this.failure);
+  @override
+  List<Object?> get props => [failure];
+}

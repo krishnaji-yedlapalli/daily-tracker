@@ -6,9 +6,21 @@ import 'package:dio/dio.dart';
 /// Skips attachment when `skipAuth: true` is set in request extras
 /// (e.g. login / register), or when no session token is available.
 class DailyTrackerAuthInterceptor extends Interceptor {
-  DailyTrackerAuthInterceptor(this._sessionRepository);
+  DailyTrackerAuthInterceptor(this._sessionRepository, {required this.onSessionExpired});
+
+  final void Function() onSessionExpired;
 
   final SessionRepository _sessionRepository;
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    if (err.response?.statusCode == 401 &&
+        err.requestOptions.extra['skipAuth'] != true) {
+      await _sessionRepository.clearSession();
+      onSessionExpired();
+    }
+    handler.next(err);
+  }
 
   @override
   void onRequest(
