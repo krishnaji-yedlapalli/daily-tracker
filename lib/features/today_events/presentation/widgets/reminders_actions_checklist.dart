@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/core/mixins/date_formats.dart';
+import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/helper_widgets_mixin.dart';
 import 'package:daily_tracker_feature/features/today_events/presentation/widgets/event_list_item.dart';
@@ -9,8 +10,11 @@ import '../../../../domain/entities/event_entity.dart';
 class ActionsChecklistView extends StatefulWidget {
   final List<EventEntity> todayEvents;
   final ValueChanged<int> callBack;
+  final bool groupFinished;
+  final int selectedEventIndex;
 
-  const ActionsChecklistView(this.todayEvents, this.callBack, {super.key});
+  const ActionsChecklistView(this.todayEvents, this.callBack,
+      {super.key, this.groupFinished = false, this.selectedEventIndex = 0});
 
   @override
   State<ActionsChecklistView> createState() => _ActionsChecklistViewState();
@@ -30,13 +34,13 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
   @override
   void initState() {
     super.initState();
-    _items.addAll(widget.todayEvents);
+    if (!widget.groupFinished) _items.addAll(widget.todayEvents);
   }
 
   @override
   void didUpdateWidget(ActionsChecklistView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.todayEvents != widget.todayEvents) {
+    if (!widget.groupFinished && oldWidget.todayEvents != widget.todayEvents) {
       _syncItems();
     }
   }
@@ -73,6 +77,7 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (widget.groupFinished) return _buildGroupedReminders(context);
     return widget.todayEvents.isEmpty
         ? emptyMessage('No Events')
         : AnimatedList(
@@ -82,6 +87,51 @@ class _ActionsChecklistViewState extends State<ActionsChecklistView>
               return _buildItem(context, _items[index], animation);
             },
           );
+  }
+
+  Widget _buildGroupedReminders(BuildContext context) {
+    if (widget.todayEvents.isEmpty) return emptyMessage('No Events');
+
+    final active = <int>[];
+    final finished = <int>[];
+    for (var index = 0; index < widget.todayEvents.length; index++) {
+      final status = widget.todayEvents[index].status;
+      if (status == EventStatus.completed.name ||
+          status == EventStatus.skip.name) {
+        finished.add(index);
+      } else {
+        active.add(index);
+      }
+    }
+
+    return ListView(
+      children: [
+        for (final index in active) _buildGroupedItem(index),
+        if (finished.isNotEmpty) ...[
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text('Completed & Skipped',
+                style: Theme.of(context).textTheme.titleSmall),
+          ),
+          for (final index in finished) _buildGroupedItem(index),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildGroupedItem(int index) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.8),
+        child: EventListItem(
+          event: widget.todayEvents[index],
+          isSelected: widget.selectedEventIndex == index,
+          onTap: () => widget.callBack(index),
+        ),
+      ),
+    );
   }
 
   Widget _buildItem(

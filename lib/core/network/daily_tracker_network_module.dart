@@ -9,7 +9,7 @@ import 'package:daily_tracker_feature/domain/repository/session_repository.dart'
 
 class DailyTrackerNetworkModule {
   static NetworkClient build({required SessionRepository sessionRepository, required void Function() onSessionExpired}) {
-    const baseUrl = EnvConfig.dailyTrackerBaseUrl;
+    const baseUrl = "https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/" ?? EnvConfig.dailyTrackerBaseUrl;
     return NetworkClientFactory.create(NetworkClientConfig(
       baseUrl: baseUrl,
       urlStrategy: PassthroughUrlStrategy(),
