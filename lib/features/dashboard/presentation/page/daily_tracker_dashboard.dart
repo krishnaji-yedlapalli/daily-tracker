@@ -264,7 +264,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   void showEvents() {
-    adaptiveDialog(context, ProfileEventsView(context));
+    adaptiveDialog(context, ProfileEventsView(context), scrollable: false);
   }
 
   void _showSettingsMenu(GlobalKey buttonKey) {

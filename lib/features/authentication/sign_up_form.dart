@@ -3,6 +3,8 @@ import 'package:daily_tracker_feature/features/authentication/presentation/cubit
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:app_core/core/routing/navigation_keys.dart';
 import 'package:ui_kit/widgets/non_responsive_widgets/widgets.dart';
 
 import '../../core/daily_tracker_router_module.dart';
@@ -36,19 +38,23 @@ class _SignUpFormState extends State<SignUpForm> with FormValidationMixin {
     super.dispose();
   }
 
-  void _signUp() {
-    if (_formKey.currentState!.validate()) {
-      final request = CreateUserRequest(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-
-      context.read<SignUpCubit>().signUp(
+  void _signUp() async {
+    if (!_formKey.currentState!.validate()) return;
+    final request = CreateUserRequest(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+    );
+    final loaderContext = NavigationKeys.navigatorKey.currentContext;
+    loaderContext?.loaderOverlay.show();
+    try {
+      await context.read<SignUpCubit>().signUp(
             name: request.name,
             email: request.email,
             password: request.password,
           );
+    } finally {
+      loaderContext?.loaderOverlay.hide();
     }
   }
 
