@@ -33,7 +33,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
   late Animation<double> _opacityAnimation;
   late Animation<double> _sizeAnimation;
   int selectedIndex = 0;
-  String? _selectedReminderId;
   bool showDetailOnMobile = false;
   late TabController _tabController;
   final ValueNotifier<int> _tabChangeNotifier = ValueNotifier<int>(0);
@@ -49,10 +48,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
       if (!_tabController.indexIsChanging) {
         setState(() {
           selectedIndex = 0;
-          _selectedReminderId =
-              _tabController.index == 0 && _reminders.isNotEmpty
-                  ? _reminders.first.id
-                  : null;
           showDetailOnMobile = false;
         });
         _tabChangeNotifier.value = _tabController.index;
@@ -93,19 +88,10 @@ class _TodayEventsViewState extends State<TodayEventsView>
     _reminders = widget.todayEvents.reminders;
     _actions = widget.todayEvents.actions;
 
-    if (_tabController.index == 0 && _reminders.isNotEmpty) {
-      final selectedReminderIndex = _selectedReminderId == null
-          ? -1
-          : _reminders.indexWhere((event) => event.id == _selectedReminderId);
-      selectedIndex = selectedReminderIndex >= 0
-          ? selectedReminderIndex
-          : selectedIndex.clamp(0, _reminders.length - 1);
-      _selectedReminderId = _reminders[selectedIndex].id;
+    if (_tabController.index == 0 && selectedIndex >= _reminders.length) {
+      selectedIndex = _reminders.isNotEmpty ? _reminders.length - 1 : 0;
     } else if (_tabController.index == 1 && selectedIndex >= _actions.length) {
       selectedIndex = _actions.isNotEmpty ? _actions.length - 1 : 0;
-    } else if (_tabController.index == 0) {
-      selectedIndex = 0;
-      _selectedReminderId = null;
     }
   }
 
@@ -127,7 +113,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
       tabController: _tabController,
       reminders: _reminders,
       actions: _actions,
-      selectedReminderIndex: selectedIndex,
       onSelectionOfEvent: onSelectionOfEvent,
     );
 
@@ -176,7 +161,7 @@ class _TodayEventsViewState extends State<TodayEventsView>
       unawaited(
         SoundEffectsPlayer.play('asset/sound_effects/start.mp3'),
       );
-    } else if (actionType == EventActionType.completed) {
+    }else if (actionType == EventActionType.completed) {
       unawaited(
         SoundEffectsPlayer.play('asset/sound_effects/complete_sound.mp3'),
       );
@@ -201,9 +186,6 @@ class _TodayEventsViewState extends State<TodayEventsView>
   void onSelectionOfEvent(int index) {
     setState(() {
       selectedIndex = index;
-      if (_tabController.index == 0 && index < _reminders.length) {
-        _selectedReminderId = _reminders[index].id;
-      }
       showDetailOnMobile = true;
     });
     _animationController.reset();

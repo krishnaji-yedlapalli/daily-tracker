@@ -8,7 +8,6 @@ class TodayEventsListPane extends StatelessWidget {
   final TabController tabController;
   final List<EventEntity> reminders;
   final List<EventEntity> actions;
-  final int selectedReminderIndex;
   final ValueChanged<int> onSelectionOfEvent;
 
   const TodayEventsListPane({
@@ -16,7 +15,6 @@ class TodayEventsListPane extends StatelessWidget {
     required this.tabController,
     required this.reminders,
     required this.actions,
-    required this.selectedReminderIndex,
     required this.onSelectionOfEvent,
   });
 
@@ -54,8 +52,6 @@ class TodayEventsListPane extends StatelessWidget {
                       key: const Key('reminders'),
                       reminders,
                       onSelectionOfEvent,
-                      groupFinished: true,
-                      selectedEventIndex: selectedReminderIndex,
                     ),
                     ActionsChecklistView(
                       key: const Key('actions'),
