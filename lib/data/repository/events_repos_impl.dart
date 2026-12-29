@@ -10,6 +10,7 @@ import 'package:daily_tracker_feature/domain/usecases/today_events/update_today_
 import 'package:daily_tracker_feature/shared/params/create_or_update_event_input.dart';
 
 import '../../domain/repository/events_repository.dart';
+import '../model/daily_tracker_event_converter.dart';
 import '../model/daily_tracker_event_model.dart';
 
 class EventRepositoryImpl implements EventsRepository {
@@ -28,9 +29,8 @@ class EventRepositoryImpl implements EventsRepository {
       (response) {
         final data = response.data;
         return data
-            .map<EventEntity>((e) =>
-                DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)
-                    .toEntity())
+            .map<EventEntity>((e) => DailyTrackerEventConverter.toEntity(
+                DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)))
             .toList();
       },
     );
@@ -66,7 +66,8 @@ class EventRepositoryImpl implements EventsRepository {
     );
 
     return mapTrackerResult(result,
-      (response) => EventEntity.fromJson(response.data),
+      (response) => DailyTrackerEventConverter.toEntity(
+          DailyTrackerEventModel.fromJson(response.data as Map<String, dynamic>)),
     );
   }
 
@@ -87,8 +88,8 @@ class EventRepositoryImpl implements EventsRepository {
     );
 
     return mapTrackerResult(result,
-      (response) => DailyTrackerEventModel.fromJson(response.data as Map<String, dynamic>)
-                    .toEntity(),
+      (response) => DailyTrackerEventConverter.toEntity(
+          DailyTrackerEventModel.fromJson(response.data as Map<String, dynamic>)),
     );
   }
 

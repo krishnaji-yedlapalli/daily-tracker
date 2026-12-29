@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/mixins/loaders.dart';
 import 'package:app_core/core/common/sound_effects_player.dart';
+import 'package:daily_tracker_feature/core/analytics/daily_tracker_analytics.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:daily_tracker_feature/features/dashboard/presentation/widgets/check_in_btn.dart';
@@ -29,7 +30,7 @@ class DailyTrackerHome extends StatefulWidget {
 }
 
 class _DailyTrackerHomeState extends State<DailyTrackerHome>
-    with TickerProviderStateMixin, Loaders, CustomDialogs {
+    with TickerProviderStateMixin, Loaders, CustomDialogs, WidgetsBindingObserver {
   bool _isCheckingIn = false;
 
   final GlobalKey _fabKey = GlobalKey();
@@ -43,13 +44,22 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   @override
   void initState() {
     controller.value = 1;
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => context.read<CheckInStatusCubit>().getCheckInStatus());
     super.initState();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<CheckInStatusCubit>().checkForNewDay();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     controller.dispose();
     super.dispose();
   }
@@ -305,6 +315,7 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
   }
 
   void _onLogout() async {
+    GetIt.instance<DailyTrackerAnalytics>().logLogout();
     await GetIt.instance<SessionRepository>().clearSession();
     if (mounted) {
       context.go(DailyTrackerRouterModule.logInPath);

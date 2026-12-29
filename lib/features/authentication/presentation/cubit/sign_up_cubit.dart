@@ -7,12 +7,16 @@ import 'package:app_core/core/mixins/notifiers.dart';
 import 'package:daily_tracker_feature/domain/usecases/auth/register_use_case.dart';
 import 'package:daily_tracker_feature/shared/params/create_user_params.dart';
 
+import '../../../../core/analytics/daily_tracker_analytics.dart';
+
 part 'sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpState> {
   final RegisterUseCase _registerUseCase;
+  final DailyTrackerAnalytics _analytics;
 
-  SignUpCubit(this._registerUseCase) : super(const SignUpInitial());
+  SignUpCubit(this._registerUseCase, this._analytics)
+      : super(const SignUpInitial());
 
   Future<bool> signUp({
     required String name,
@@ -39,6 +43,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       (success) {
         emit(const SignUpSuccess());
         Notifiers.toastNotifier('Successfully created!!!');
+        _analytics.logSignUp();
         return success;
       },
     );

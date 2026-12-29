@@ -9,13 +9,16 @@ import 'package:daily_tracker_feature/domain/repository/session_repository.dart'
 import 'package:daily_tracker_feature/shared/params/profile_params.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../core/analytics/daily_tracker_analytics.dart';
+
 class CreateOrEditProfileUseCase {
   final ProfilesRepository _profilesRepository;
   final ProfilesCache _profilesCache;
   final SessionRepository _sessionRepository;
+  final DailyTrackerAnalytics _analytics;
 
-  CreateOrEditProfileUseCase(
-      this._profilesRepository, this._profilesCache, this._sessionRepository);
+  CreateOrEditProfileUseCase(this._profilesRepository, this._profilesCache,
+      this._sessionRepository, this._analytics);
 
   Future<Either<AppFailure, List<ProfileEntity>>> call(
       ProfileParams params) async {
@@ -35,6 +38,7 @@ class CreateOrEditProfileUseCase {
     var profile = ProfileEntity(null, userId, params.name);
     profile = (await _profilesRepository.createOrEditProfile(profile)).requireValue();
     _profilesCache.addProfile(profile);
+    if (profile.id != null) _analytics.logProfileCreated(profile.id!);
     return _profilesCache.profiles;
   }
 

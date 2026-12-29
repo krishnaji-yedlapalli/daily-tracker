@@ -29,48 +29,6 @@ class EventEntity {
     this.status = 'pending',
   });
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'eventType': eventType,
-      'title': title,
-      'description': description,
-      'selectedDateTime': selectedDateTime,
-      'actionList': actionCheckList.map((e) => e.toJson()).toList(),
-      'startDateTime': startDateTime,
-      'endDateTime': endDateTime,
-      'cutOffTime': cutOffTime?.millisecondsSinceEpoch,
-      'warningMessage': warningMessage,
-      'rank': rank,
-      'status': status,
-    };
-  }
-
-  factory EventEntity.fromJson(Map<String, dynamic> json) {
-    return EventEntity(
-      id: json['id'] as String?,
-      eventType: (json['eventType'] as String).toLowerCase(),
-      title: json['title'] as String,
-      description: json['description'] as String,
-      selectedDateTime: DateTime.parse(json['selectedDateTime']),
-      actionCheckList: ((json['actionList'] ?? []) as List<dynamic>)
-          .map((e) => ActionEventModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      startDateTime: json['startDateTime'] != null
-          ? DateTime.parse('${json['startDateTime']}Z').toLocal()
-          : null,
-      endDateTime: json['endDateTime'] != null
-          ? DateTime.parse('${json['endDateTime']}Z').toLocal()
-          : null,
-      cutOffTime: json['cutOffTime'] != null
-          ? DateTime.parse('${json['cutOffTime']}Z').toLocal()
-          : null,
-      warningMessage: json['warningMessage'] as String?,
-      rank: json['rank'] as int?,
-      status: json['status'] as String? ?? 'pending',
-    );
-  }
-
   EventEntity copyWith({
     String? id,
     String? eventType,

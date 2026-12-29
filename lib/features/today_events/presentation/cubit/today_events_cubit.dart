@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:app_core/core/services/cut_off_announcement_service.dart';
@@ -8,69 +5,56 @@ import 'package:daily_tracker_feature/domain/entities/event_entity.dart';
 
 import 'package:app_core/core/mixins/date_formats.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
+import '../../../../domain/repository/profile_cache.dart';
 import '../../../../domain/usecases/today_events/add_new_event_to_today_events_usecase.dart';
 import '../../../../domain/usecases/today_events/update_today_event_use_case.dart';
+import '../../../../core/analytics/daily_tracker_analytics.dart';
+import 'cut_off_announcer.dart';
 
 part 'today_event_cubit_state.dart';
 
 class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
   final UpdateTodayEventUseCase _updateTodayEventUseCase;
   final AddNewEventToTodayEventUseCase _addNewEventToTodayEventUseCase;
-  final CutOffAnnouncementService _announcementService;
+  final DailyTrackerAnalytics _analytics;
 
-  Timer? _cronTimer;
-
-  /// Tracks event IDs that have already been announced in the current session
-  /// so the warning message is spoken at most once per event per session.
-  final Set<String> _announcedEventIds = {};
+  /// Speaks cut-off warnings for the dashboard visit that is currently open.
+  late final CutOffAnnouncer _announcer;
 
   TodayEventsCubit(
     this._updateTodayEventUseCase,
     this._addNewEventToTodayEventUseCase,
-    this._announcementService,
-  ) : super(TodayEventsStateLoading());
+    CutOffAnnouncementService announcementService,
+    ProfileCache profileCache,
+    this._analytics,
+  ) : super(TodayEventsStateLoading()) {
+    _announcer = CutOffAnnouncer(
+      announcementService: announcementService,
+      profileCache: profileCache,
+      currentEvents: () {
+        final currentState = state;
+        return currentState is TodayEventsStateLoaded
+            ? currentState.events
+            : null;
+      },
+    );
+  }
 
+  /// Emits [events] as today's list. This does not touch cut-off monitoring,
+  /// so it is safe to call whenever the list changes.
   void loadTodayEvents(List<EventEntity> events) {
     final segregatedEvents = _categorizedEvents(events);
     emit(TodayEventsStateLoaded(
         events: events, categorizedEvents: segregatedEvents));
-
-    // Reset and restart the cron each time events are (re)loaded.
-    _cronTimer?.cancel();
-    _announcedEventIds.clear();
-
-    // Check immediately for already-overdue events, then poll every minute.
-    _checkCutOffs();
-    _cronTimer =
-        Timer.periodic(const Duration(minutes: 1), (_) => _checkCutOffs());
   }
 
-  /// Iterates today's events and speaks the warning message for any pending
-  /// event whose cut-off time-of-day has passed and has not yet been announced.
-  void _checkCutOffs() async {
-    final now = TimeOfDay.now();
-    final currentState = state;
-    if (currentState is! TodayEventsStateLoaded) return;
+  /// Starts cut-off announcements for one dashboard visit. Returns a token to
+  /// pass to [stopCutOffMonitoring]. See [CutOffAnnouncer.start].
+  int startCutOffMonitoring() => _announcer.start();
 
-    for (final event in currentState.events) {
-      if (event.status != EventStatus.pending.name) continue;
-      if (event.cutOffTime == null) continue;
-      if (!(event.warningMessage?.isNotEmpty ?? false)) continue;
-      if (_announcedEventIds.contains(event.id)) continue;
-
-      final cutOff = TimeOfDay.fromDateTime(event.cutOffTime!);
-
-      // Compare hour and minute only — ignore the date.
-      final nowInMinutes = now.hour * 60 + now.minute;
-      final cutOffInMinutes = cutOff.hour * 60 + cutOff.minute;
-
-      if (nowInMinutes >= cutOffInMinutes && nowInMinutes < cutOffInMinutes + 10) {
-        _announcedEventIds.add(event.id!);
-        await Future.delayed(const Duration(seconds: 2));
-        _announcementService.speak(event.warningMessage!);
-      }
-    }
-  }
+  /// Stops cut-off announcements and silences any message being spoken. See
+  /// [CutOffAnnouncer.stop].
+  void stopCutOffMonitoring([int? token]) => _announcer.stop(token);
 
   void addNewEvent(EventEntity event) async {
     final res = await _addNewEventToTodayEventUseCase.call(
@@ -142,10 +126,21 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
     res.fold((failure) {
       // print(failure);
     }, (events) {
+      _logTaskStatusChange(selectedEvent);
       final segregatedEvents = _categorizedEvents(events);
       emit(TodayEventsStateLoaded(
           events: events, categorizedEvents: segregatedEvents));
     });
+  }
+
+  void _logTaskStatusChange(EventEntity event) {
+    if (event.status == EventStatus.inProgress.name) {
+      _analytics.logTaskStarted(event.eventType);
+    } else if (event.status == EventStatus.completed.name) {
+      _analytics.logTaskCompleted(event.eventType);
+    } else if (event.status == EventStatus.skip.name) {
+      _analytics.logTaskSkipped(event.eventType);
+    }
   }
 
   CategorizedEvents _categorizedEvents(List<EventEntity> events) {
@@ -159,8 +154,7 @@ class TodayEventsCubit extends Cubit<TodayEventsState> with DateFormats {
 
   @override
   Future<void> close() {
-    _cronTimer?.cancel();
-    _announcementService.dispose();
+    _announcer.dispose();
     return super.close();
   }
 }

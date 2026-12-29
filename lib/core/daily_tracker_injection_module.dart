@@ -1,6 +1,8 @@
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
+import 'package:app_core/core/firebase/services/firebase_analytics_service.dart';
 import 'package:app_core/core/services/cut_off_announcement_service.dart';
+import 'package:daily_tracker_feature/core/analytics/daily_tracker_analytics.dart';
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
@@ -65,6 +67,11 @@ class DailyTrackerInjectionModule {
       injector.registerLazySingleton<CutOffAnnouncementService>(
           () => CutOffAnnouncementService());
     }
+    if (!injector.isRegistered<DailyTrackerAnalytics>()) {
+      injector.registerLazySingleton<DailyTrackerAnalytics>(() =>
+          DailyTrackerAnalytics(GetIt.instance<FirebaseAnalyticsService>(),
+              injector<SessionRepository>(), injector<ProfileCache>()));
+    }
   }
 
   void _registerCacheAndSession() {
@@ -105,12 +112,12 @@ class DailyTrackerInjectionModule {
   }
 
   void _registerRepositories() {
-    final client = injector<NetworkClient>(
-        instanceName: NetworkClientName.dailyTracker);
+    final client =
+        injector<NetworkClient>(instanceName: NetworkClientName.dailyTracker);
 
     if (!injector.isRegistered<AuthRepository>()) {
-      injector.registerFactory<AuthRepository>(
-          () => AuthRepositoryImpl(client));
+      injector
+          .registerFactory<AuthRepository>(() => AuthRepositoryImpl(client));
     }
     if (!injector.isRegistered<ProfilesRepository>()) {
       injector.registerFactory<ProfilesRepository>(
@@ -132,48 +139,51 @@ class DailyTrackerInjectionModule {
           () => AuthUseCase(injector(), injector()));
     }
     if (!injector.isRegistered<RegisterUseCase>()) {
-      injector.registerFactory<RegisterUseCase>(
-          () => RegisterUseCase(injector()));
+      injector
+          .registerFactory<RegisterUseCase>(() => RegisterUseCase(injector()));
     }
     if (!injector.isRegistered<ProfilesUseCase>()) {
       injector.registerFactory<ProfilesUseCase>(
           () => ProfilesUseCase(injector(), injector<ProfilesCache>()));
     }
     if (!injector.isRegistered<SelectProfileUseCase>()) {
-      injector.registerFactory<SelectProfileUseCase>(
-          () => SelectProfileUseCase(injector(), injector<ProfileCache>()));
+      injector.registerFactory<SelectProfileUseCase>(() => SelectProfileUseCase(
+          injector(), injector<ProfileCache>(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<CreateOrEditProfileUseCase>()) {
-      injector.registerFactory<CreateOrEditProfileUseCase>(
-          () => CreateOrEditProfileUseCase(injector(), injector<ProfilesCache>(), injector()));
+      injector.registerFactory<CreateOrEditProfileUseCase>(() =>
+          CreateOrEditProfileUseCase(injector(), injector<ProfilesCache>(),
+              injector(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<ProfileExistingEventsUseCase>()) {
-      injector.registerFactory<ProfileExistingEventsUseCase>(
-          () => ProfileExistingEventsUseCase(injector(), injector<ProfileCache>()));
+      injector.registerFactory<ProfileExistingEventsUseCase>(() =>
+          ProfileExistingEventsUseCase(injector(), injector<ProfileCache>()));
     }
     if (!injector.isRegistered<PerformUserCheckInUseCase>()) {
-      injector.registerFactory<PerformUserCheckInUseCase>(
-          () => PerformUserCheckInUseCase(injector(), injector<ProfileCache>()));
+      injector.registerFactory<PerformUserCheckInUseCase>(() =>
+          PerformUserCheckInUseCase(injector(), injector<ProfileCache>()));
     }
     if (!injector.isRegistered<CheckInStatusUseCase>()) {
       injector.registerFactory<CheckInStatusUseCase>(
           () => CheckInStatusUseCase(injector(), injector<ProfileCache>()));
     }
     if (!injector.isRegistered<CreateUpdateEventUseCase>()) {
-      injector.registerFactory<CreateUpdateEventUseCase>(
-          () => CreateUpdateEventUseCase(injector(), injector()));
+      injector.registerFactory<CreateUpdateEventUseCase>(() =>
+          CreateUpdateEventUseCase(
+              injector(), injector(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<UpdateTodayEventUseCase>()) {
       injector.registerFactory<UpdateTodayEventUseCase>(
           () => UpdateTodayEventUseCase(injector(), injector<ProfileCache>()));
     }
     if (!injector.isRegistered<DeleteEventUseCase>()) {
-      injector.registerFactory<DeleteEventUseCase>(
-          () => DeleteEventUseCase(injector(), injector()));
+      injector.registerFactory<DeleteEventUseCase>(() => DeleteEventUseCase(
+          injector(), injector(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<UpdateProfileExistingEventsOrderUseCase>()) {
-      injector.registerFactory<UpdateProfileExistingEventsOrderUseCase>(
-          () => UpdateProfileExistingEventsOrderUseCase(injector(), injector<ProfileCache>()));
+      injector.registerFactory<UpdateProfileExistingEventsOrderUseCase>(() =>
+          UpdateProfileExistingEventsOrderUseCase(
+              injector(), injector<ProfileCache>()));
     }
     if (!injector.isRegistered<AddNewEventToTodayEventUseCase>()) {
       injector.registerFactory<AddNewEventToTodayEventUseCase>(
@@ -183,20 +193,24 @@ class DailyTrackerInjectionModule {
 
   void _registerBlocs() {
     if (!injector.isRegistered<AuthCubit>()) {
-      injector.registerFactory<AuthCubit>(
-          () => AuthCubit(injector(), injector()));
+      injector.registerFactory<AuthCubit>(() => AuthCubit(
+          injector(), injector(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<SignUpCubit>()) {
       injector.registerFactory<SignUpCubit>(
-          () => SignUpCubit(injector()));
+          () => SignUpCubit(injector(), injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<ProfilesCubit>()) {
       injector.registerFactory<ProfilesCubit>(
           () => ProfilesCubit(injector(), injector(), injector()));
     }
     if (!injector.isRegistered<CheckInStatusCubit>()) {
-      injector.registerFactory<CheckInStatusCubit>(
-          () => CheckInStatusCubit(injector(), injector(), injector()));
+      injector.registerFactory<CheckInStatusCubit>(() => CheckInStatusCubit(
+          injector(),
+          injector(),
+          injector(),
+          injector<ProfileCache>(),
+          injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<ProfileEventsCubit>()) {
       injector.registerFactory<ProfileEventsCubit>(() => ProfileEventsCubit(
@@ -210,7 +224,9 @@ class DailyTrackerInjectionModule {
           (checkInStatusCubit, _) => TodayEventsCubit(
               injector<UpdateTodayEventUseCase>(),
               injector<AddNewEventToTodayEventUseCase>(),
-              injector<CutOffAnnouncementService>()));
+              injector<CutOffAnnouncementService>(),
+              injector<ProfileCache>(),
+              injector<DailyTrackerAnalytics>()));
     }
     if (!injector.isRegistered<InitializationCubit>()) {
       injector.registerFactory<InitializationCubit>(
@@ -272,6 +288,9 @@ class DailyTrackerInjectionModule {
     }
     if (injector.isRegistered<CutOffAnnouncementService>()) {
       injector.unregister<CutOffAnnouncementService>();
+    }
+    if (injector.isRegistered<DailyTrackerAnalytics>()) {
+      injector.unregister<DailyTrackerAnalytics>();
     }
     if (injector.isRegistered<InitializationCubit>()) {
       injector.unregister<InitializationCubit>();

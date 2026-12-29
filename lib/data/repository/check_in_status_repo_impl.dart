@@ -10,6 +10,7 @@ import 'package:daily_tracker_feature/domain/repository/session_repository.dart'
 
 import '../../domain/repository/check_in_status_repo.dart';
 import '../../shared/params/user_check_in_params.dart';
+import '../model/daily_tracker_event_converter.dart';
 import '../model/daily_tracker_event_model.dart';
 
 class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
@@ -31,9 +32,8 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
           return CheckInStatusEntity(events: [], status: false);
         }
         final events = data['profileEvents']
-            .map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)
-                    .toEntity())
+            .map<EventEntity>((e) => DailyTrackerEventConverter.toEntity(
+                DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)))
             .toList();
         return CheckInStatusEntity(events: events, status: true);
       },
@@ -49,10 +49,10 @@ class CheckInStatusRepositoryImpl implements CheckInStatusRepository {
     );
 
     return mapTrackerResult(result,
-      (response) =>  response.data.map<EventEntity>(
-                (e) => DailyTrackerEventModel.fromJson(
-                    e as Map<String, dynamic>).toEntity())
-            .toList()
+      (response) => response.data
+          .map<EventEntity>((e) => DailyTrackerEventConverter.toEntity(
+              DailyTrackerEventModel.fromJson(e as Map<String, dynamic>)))
+          .toList(),
     );
   }
 }

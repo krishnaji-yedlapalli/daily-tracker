@@ -4,17 +4,21 @@ import 'package:fpdart/fpdart.dart';
 
 import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:app_core/core/data/network/app_failure_mapper.dart';
+import '../../../core/analytics/daily_tracker_analytics.dart';
 import '../../../shared/params/create_or_update_event_input.dart';
 import '../../../shared/utils/event_sorter_converter.dart';
 import '../../entities/event_entity.dart';
 import '../../repository/events_repository.dart';
 
 class CreateUpdateEventUseCase {
-  CreateUpdateEventUseCase(this._eventsRepository, this._profileCache);
+  CreateUpdateEventUseCase(
+      this._eventsRepository, this._profileCache, this._analytics);
 
   final EventsRepository _eventsRepository;
 
   final ProfileCache _profileCache;
+
+  final DailyTrackerAnalytics _analytics;
 
   Future<
       Either<
@@ -49,8 +53,10 @@ class CreateUpdateEventUseCase {
       _profileCache.userEvents.add(event);
       _profileCache.todayEvents.add(event);
       _profileCache.userEvents = List.from(_profileCache.userEvents);
+      _analytics.logEventCreated(event.eventType);
     }else{
       _profileCache.userEvents[index] = event;
+      _analytics.logEventUpdated(event.eventType);
     }
     return event;
   }
