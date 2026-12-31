@@ -8,6 +8,7 @@ import 'package:ui_kit/mixins/loaders.dart';
 import 'package:app_core/core/common/sound_effects_player.dart';
 import 'package:daily_tracker_feature/core/analytics/daily_tracker_analytics.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_cancellation.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:daily_tracker_feature/features/dashboard/presentation/widgets/check_in_btn.dart';
 import 'package:daily_tracker_feature/features/dashboard/presentation/widgets/digital_clock.dart';
@@ -320,5 +321,6 @@ class _DailyTrackerHomeState extends State<DailyTrackerHome>
     if (mounted) {
       context.go(DailyTrackerRouterModule.logInPath);
     }
+    DailyTrackerNetworkCancellation.cancelAllRequests();
   }
 }

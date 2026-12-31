@@ -6,6 +6,7 @@ import 'package:daily_tracker_feature/core/analytics/daily_tracker_analytics.dar
 import 'package:daily_tracker_feature/core/cubit/initialization_cubit.dart';
 import 'package:daily_tracker_feature/core/daily_tracker_router_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_cancellation.dart';
 import 'package:daily_tracker_feature/core/network/daily_tracker_network_module.dart';
 import 'package:daily_tracker_feature/data/cache/profile_cache_impl.dart';
 import 'package:daily_tracker_feature/data/cache/profiles_cache_impl.dart';
@@ -104,6 +105,7 @@ class DailyTrackerInjectionModule {
             injector<ProfileCache>().reset();
             injector<ProfilesCache>().setProfiles([]);
             Routing.router.go(DailyTrackerRouterModule.logInPath);
+            DailyTrackerNetworkCancellation.cancelAllRequests();
           },
         ),
         instanceName: NetworkClientName.dailyTracker,

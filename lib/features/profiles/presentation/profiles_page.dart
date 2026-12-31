@@ -1,4 +1,5 @@
 import 'package:ui_kit/exception.dart';
+import 'package:daily_tracker_feature/core/network/daily_tracker_network_cancellation.dart';
 import 'package:daily_tracker_feature/domain/repository/session_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,6 +42,7 @@ class _ProfilesViewState extends State<ProfilesView>
                 if (mounted) {
                   context.go(DailyTrackerRouterModule.logInPath);
                 }
+                DailyTrackerNetworkCancellation.cancelAllRequests();
               },
               icon: const Icon(Icons.login_outlined))
         ],
