@@ -1,8 +1,6 @@
 import 'package:daily_tracker_feature/data/model/action_event.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
 
-import '../../domain/entities/event_entity.dart';
-
 class DailyTrackerEventModel {
   DailyTrackerEventModel(
     this.id,
@@ -71,23 +69,6 @@ class DailyTrackerEventModel {
       'rank': rank,
       'status': status,
     };
-  }
-
-  EventEntity toEntity() {
-    return EventEntity(
-      id: id,
-      eventType: eventType,
-      title: title,
-      description: description,
-      selectedDateTime: selectedDateTime,
-      actionCheckList: actionCheckList,
-      startDateTime: startDateTime,
-      endDateTime: endDateTime,
-      cutOffTime: cutOffTime,
-      warningMessage: warningMessage,
-      status: status,
-      rank: rank,
-    );
   }
 
   static DateTime? _toDateTime(dynamic value) {

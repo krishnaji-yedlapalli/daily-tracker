@@ -15,7 +15,13 @@ Verify that a successful create displays exactly once for the active profile wit
 ## Cutoffs
 
 - The [list item](../lib/features/today_events/presentation/widgets/event_list_item.dart) currently uses orange before cutoff. The requested pre-cutoff color is light red. Verify transitions on an idle screen.
-- The [daily Cubit](../lib/features/today_events/presentation/cubit/today_events_cubit.dart) polls every minute within a ten-minute window after cutoff. Reloading clears announcement tracking, so warnings may repeat. Check refresh, profile switch and status changes while speech is pending.
+- Announcements now follow one dashboard visit. The [daily page](../lib/features/today_events/presentation/today_events_page.dart) starts them when it appears and stops them when it is removed. The [daily Cubit](../lib/features/today_events/presentation/cubit/today_events_cubit.dart) checks at each minute boundary and once on entry, with no upper time limit, so an already overdue pending task is announced once. Rebuilds and list refreshes do not repeat a warning. Verify the following in a running host:
+  - Rapid rebuilds, such as the dashboard clock, never repeat a warning.
+  - Re-entering the dashboard or logging in again repeats it.
+  - Changing profile or logging out stops speech.
+  - Starting, completing or skipping a task while its warning is queued suppresses it.
+  - Several overdue tasks speak one at a time, in cutoff order.
+- Limits: the already-announced list lives in memory and resets on app restart. Checks compare time of day only, so midnight rollover is not handled. Speech depends on the device's text-to-speech support, which is unverified on Linux and Raspberry Pi.
 - The planned enhancement will allow multiple cutoffs per task. Each uses its own warning, falling back to the first cutoff's message. If neither exists, remain silent. Suppress later announcements once the task leaves pending status.
 
 ## Carryover rules for future implementation
@@ -39,4 +45,19 @@ Verify that a successful create displays exactly once for the active profile wit
 
 ## Verification before promising support
 
-Check automatic midnight reset, expired-session routing and saved selection cleanup in a running host. The [router](../lib/core/daily_tracker_router_module.dart) checks stored preferences during entry. Presence alone does not establish token validity.
+The dashboard now resets to check-in automatically once the local calendar day changes: the [check-in Cubit](../lib/features/dashboard/presentation/cubit/check_in_status_cubit.dart) watches for this once a minute while checked in, via [MidnightResetWatcher](../lib/features/dashboard/presentation/cubit/midnight_reset_watcher.dart), and also re-checks immediately when the app resumes from the background. The reset clears today's cached events and leaves the selected profile and the full event schedule untouched. Verify in a running host:
+- Leaving the dashboard open and checked in past a device-clock midnight flips it to check-in within a minute, with no navigation away from the dashboard.
+- Backgrounding the app while checked in, advancing the device clock, and resuming shows the check-in view immediately.
+- Checking in again afterward loads the new day's events normally.
+- Switching profiles does not leave a stale watcher running against the previous profile's day.
+
+Still to verify: expired-session routing and saved selection cleanup in a running host. The [router](../lib/core/daily_tracker_router_module.dart) checks stored preferences during entry. Presence alone does not establish token validity.
+
+## Analytics
+
+[DailyTrackerAnalytics](../lib/core/analytics/daily_tracker_analytics.dart) wraps the app-wide Firebase Analytics service for this feature. Screen views for all four routes were already automatic via the host's `AnalyticsRouteObserver`; this adds custom events and user identification, both previously unused anywhere in the host.
+
+- **Identity**: login sets Firebase's user id to the Daily Tracker account id. Selecting a profile sets a `profile_id` user property. Logout clears both. Every other event also carries `profile_id` as a parameter when a profile is selected.
+- **Events logged**: `dt_login`, `dt_sign_up`, `dt_logout`, `dt_profile_created`, `dt_profile_selected`, `dt_check_in` (with an `event_count` parameter), `dt_event_created` / `dt_event_updated` / `dt_event_deleted` (with an `event_type` parameter), `dt_task_started` / `dt_task_completed` / `dt_task_skipped` (with an `event_type` parameter).
+- **Privacy rule**: no event parameter or user property ever carries an email, a name, or any free text a user typed (profile name, event title, description, warning message). Only internal ids, event types and counts are logged.
+- **Limits**: analytics collection is disabled outside release builds (`FirebaseAnalyticsServiceImpl.initialize` only enables it in `kReleaseMode`), so none of this is observable in a debug run. Confirming events and user properties actually reach the Firebase console requires a release build against a real project, which hasn't been done yet.

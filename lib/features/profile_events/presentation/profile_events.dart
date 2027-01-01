@@ -35,8 +35,9 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
         }
         if (trackState is ExistingEventsStateFailed) {
           return ExceptionView(trackState.failure,
-            onRetry: () => context.read<ProfileEventsCubit>()
-              .loadEventsBasedOnTheProfile());
+              onRetry: () => context
+                  .read<ProfileEventsCubit>()
+                  .loadEventsBasedOnTheProfile());
         }
         if (trackState is ExistingEventsStateLoaded) {
           return _buildEvents(context, trackState.events);
@@ -56,7 +57,10 @@ class _ProfileEventsViewState extends State<ProfileEventsView>
 
   Widget _buildList(BuildContext context, List<EventEntity> events) {
     if (events.isEmpty) {
-      return const Center(child: Text('No events found.'));
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Text('No events found.'),
+      );
     }
     return SizedBox(
       width: double.maxFinite,
